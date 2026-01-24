@@ -18,6 +18,7 @@ class NavigationMenu extends StatelessWidget {
     final cubit = BlocProvider.of<NavigationMenuCubit>(context);
 
     return BlocBuilder<NavigationMenuCubit, NavigationMenuState>(
+      buildWhen: (previous, current) => current is PageLoaded,
       builder: (context, state) {
         int index = 0;
         if (state is PageLoaded) {
