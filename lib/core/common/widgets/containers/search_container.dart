@@ -11,6 +11,7 @@ class SearchContainer extends StatelessWidget {
   final IconData? icon;
   final bool showBackground, showBorder;
   final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
 
   const SearchContainer({
     super.key,
@@ -19,6 +20,7 @@ class SearchContainer extends StatelessWidget {
     this.showBackground = true,
     this.showBorder = true,
     this.onTap,
+    this.padding = const EdgeInsets.symmetric(horizontal: YSizes.defaultSpace),
   });
 
   @override
@@ -28,7 +30,7 @@ class SearchContainer extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: YSizes.defaultSpace),
+        padding: padding,
         child: Container(
           width: YDeviceUtils.getScreenWidth(context),
           padding: const EdgeInsets.all(YSizes.md),
@@ -38,7 +40,7 @@ class SearchContainer extends StatelessWidget {
                 ? isDarkMode
                       ? YAppColors.dark
                       : YAppColors.light
-                : Colors.tealAccent,
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(YSizes.cardRadiusLg),
           ),
           child: Row(

@@ -41,7 +41,11 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         /// -- Heading
-                        const SectionHeading(title: "Popular Categories"),
+                        const SectionHeading(
+                          title: "Popular Categories",
+                          showSectionButton: false,
+                          textColor: YAppColors.white,
+                        ),
                         const SizedBox(height: YSizes.spaceBtwItmes),
 
                         /// -- Categories
