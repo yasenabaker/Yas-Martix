@@ -8,4 +8,6 @@ class AppRoutes {
   static const String forgetPassword = "/forget-password";
   static const String resetPassword = "/reset-password";
   static const String navigationMenu= "/navigation_menu";
+
+  static const String userProfile = "/user-profile";
 }
