@@ -3,6 +3,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/common/widgets/tiles/settings_menu_tile.dart';
 import 'package:yas_martix/core/common/widgets/tiles/user_profile_tile.dart';
+import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../../../../core/common/widgets/app_bar/custom_app_bar.dart';
 import '../../../../../core/common/widgets/containers/primary_header_container.dart';
@@ -55,7 +57,7 @@ class SettingsScreen extends StatelessWidget {
                     title: "My Addresses",
                     subTitle: "Set shopping delivery address",
                     icon: Iconsax.safe_home,
-                    onTap: () {},
+                    onTap: () => YHelperFunctions.navigateToScreen(context, AppRoutes.address),
                   ),
                   SettingsMenuTile(
                     title: "My Cart",
