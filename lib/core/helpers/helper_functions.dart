@@ -22,6 +22,8 @@ class YHelperFunctions {
         return Colors.white;
       case "teal":
         return Colors.teal;
+      case "yellow":
+        return Colors.yellow;
       default:
         return null;
     }

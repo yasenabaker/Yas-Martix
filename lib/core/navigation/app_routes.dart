@@ -7,7 +7,9 @@ class AppRoutes {
   static const String successScreen = "/success";
   static const String forgetPassword = "/forget-password";
   static const String resetPassword = "/reset-password";
-  static const String navigationMenu= "/navigation_menu";
+  static const String navigationMenu = "/navigation_menu";
+  static const String productDetails = "/product-details";
+  static const String productReviews = "/product-reviews";
 
   static const String userProfile = "/user-profile";
 }

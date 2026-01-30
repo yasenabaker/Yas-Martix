@@ -7,6 +7,8 @@ import 'package:yas_martix/features/bottom_nav_bar/cubits/navigation_cubit/navig
 import 'package:yas_martix/features/onboarding_screens/screens/onboarding_screens.dart';
 import 'package:yas_martix/features/bottom_nav_bar/navigation_menu.dart';
 import 'package:yas_martix/features/personalization/presentation/screens/profile/user_profile_screen.dart';
+import 'package:yas_martix/features/product_details/presentation/screens/product_details_screen.dart';
+import 'package:yas_martix/features/product_details/presentation/screens/product_reviews_screen.dart';
 
 import '../../features/authentication/presentation/screens/forget_password_screen.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
@@ -75,6 +77,18 @@ class AppRouter {
       case AppRoutes.userProfile:
         return CupertinoPageRoute(
           builder: (_) => const UserProfileScreen(),
+          settings: settings,
+        );
+      
+      case AppRoutes.productDetails:
+        return CupertinoPageRoute(
+          builder: (_) => const ProductDetailsScreen(),
+          settings: settings,
+        );
+
+      case AppRoutes.productReviews:
+        return CupertinoPageRoute(
+          builder: (_) => const ProductReviewsScreen(),
           settings: settings,
         );
 

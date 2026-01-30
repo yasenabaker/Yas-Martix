@@ -11,6 +11,7 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 
 class VerticalProductCard extends StatelessWidget {
   const VerticalProductCard({super.key});
@@ -20,7 +21,7 @@ class VerticalProductCard extends StatelessWidget {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
 
     return GestureDetector(
-      onTap: () {},
+      onTap: () => YHelperFunctions.navigateToScreen(context, AppRoutes.productDetails),
       child: Container(
         width: 180,
         padding: EdgeInsets.all(1),
