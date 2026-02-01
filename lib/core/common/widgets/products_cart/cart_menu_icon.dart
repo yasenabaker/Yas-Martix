@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../../constants/app_colors.dart';
 
 class CartCounterIcon extends StatelessWidget {
   final Color? iconColor;
-  final VoidCallback onPressed;
 
-  const CartCounterIcon({super.key, this.iconColor, required this.onPressed});
+  const CartCounterIcon({super.key, this.iconColor});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +17,7 @@ class CartCounterIcon extends StatelessWidget {
     return Stack(
       children: [
         IconButton(
-          onPressed: onPressed,
+          onPressed: () => YHelperFunctions.navigateToScreen(context, AppRoutes.cart),
           icon: Icon(
             Iconsax.shopping_bag,
             color:

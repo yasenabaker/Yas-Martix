@@ -64,7 +64,8 @@ class ProductDetailsScreen extends StatelessWidget {
                   ReadMoreText(
                     "Designed for everyday use with reliable performance. Premium quality that delivers real value every day. Simple design. Powerful performance. Built with care to last longer and perform better. Everything you need, nothing you don’t. Smart design made for real life.",
                     trimLines: 3,
-                    trimMode: TrimMode.Line,
+                    trimLength: 120,
+                    trimMode: TrimMode.Length,
                     trimCollapsedText: "Show More",
                     trimExpandedText: "Show Less",
                     moreStyle: TextStyle(

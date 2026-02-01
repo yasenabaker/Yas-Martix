@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/images/circular_image.dart';
+import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_price_text.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
+import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
@@ -74,6 +76,12 @@ class ProductMetaData extends StatelessWidget {
               width: 32,
               height: 32,
               overlayColor: isDarkMode ? YAppColors.white : YAppColors.black,
+            ),
+            Expanded(
+              child: const BrandTitleWithVerifyIcon(
+                title: "Nike",
+                brandTextSize: TextSizes.medium,
+              ),
             ),
           ],
         ),
