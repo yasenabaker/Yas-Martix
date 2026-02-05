@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
-import 'package:yas_martix/features/cart/presentation/widgets/cart_item.dart';
+import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/features/cart/presentation/widgets/cart_items.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -16,20 +18,16 @@ class CartScreen extends StatelessWidget {
 
       body: Padding(
         padding: const EdgeInsets.all(YSizes.defaultSpace),
-        child: ListView.separated(
-          shrinkWrap: true,
-          separatorBuilder: (_, _) =>
-              const SizedBox(height: YSizes.spaceBtwSections),
-          itemCount: 10,
-          itemBuilder: (_, index) {
-            return const CartItem();
-          },
-        ),
+
+        /// -- Items in Cart --
+        child: const CartItems(),
       ),
+
+      /// Checkout Button
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(YSizes.defaultSpace),
         child: ElevatedButton(
-          onPressed: () {},
+          onPressed: () => YHelperFunctions.navigateToScreen(context, AppRoutes.checkout),
           child: Text("Checkout \$256.0"),
         ),
       ),
