@@ -72,7 +72,10 @@ class SettingsScreen extends StatelessWidget {
                     title: "My Orders",
                     subTitle: "In-progress and completed orders",
                     icon: Iconsax.bag_tick,
-                    onTap: () {},
+                    onTap: () => YHelperFunctions.navigateToScreen(
+                      context,
+                      AppRoutes.order,
+                    ),
                   ),
                   SettingsMenuTile(
                     title: "Bank Account",

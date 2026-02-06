@@ -11,6 +11,7 @@ class AppRoutes {
   static const String productDetails = "/product-details";
   static const String productReviews = "/product-reviews";
   static const String cart = "/cart";
+  static const String order= "/order";
   static const String checkout = "/checkout";
 
   static const String userProfile = "/user-profile";

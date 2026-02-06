@@ -8,6 +8,7 @@ import 'package:yas_martix/features/cart/presentation/screens/cart_screen.dart';
 import 'package:yas_martix/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:yas_martix/features/onboarding_screens/screens/onboarding_screens.dart';
 import 'package:yas_martix/features/bottom_nav_bar/navigation_menu.dart';
+import 'package:yas_martix/features/order/presentation/screens/order_screen.dart';
 import 'package:yas_martix/features/personalization/presentation/screens/profile/user_profile_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_reviews_screen.dart';
@@ -91,6 +92,12 @@ class AppRouter {
       case AppRoutes.checkout:
         return CupertinoPageRoute(
           builder: (_) => const CheckoutScreen(),
+          settings: settings,
+        );
+
+      case AppRoutes.order:
+        return CupertinoPageRoute(
+          builder: (_) => const OrderScreen(),
           settings: settings,
         );
       
