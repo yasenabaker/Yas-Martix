@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:yas_martix/core/common/widgets/styles/shadows.dart';
+import 'package:yas_martix/core/common/styles/shadows.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
@@ -21,7 +21,8 @@ class VerticalProductCard extends StatelessWidget {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
 
     return GestureDetector(
-      onTap: () => YHelperFunctions.navigateToScreen(context, AppRoutes.productDetails),
+      onTap: () =>
+          YHelperFunctions.navigateToScreen(context, AppRoutes.productDetails),
       child: Container(
         width: 180,
         padding: EdgeInsets.all(1),
@@ -90,7 +91,7 @@ class VerticalProductCard extends StatelessWidget {
                     smallSize: true,
                   ),
                   const SizedBox(height: YSizes.spaceBtwItmes / 2),
-                  const BrandTitleWithVerifyIcon(title: "Nike")
+                  const BrandTitleWithVerifyIcon(title: "Nike"),
                 ],
               ),
             ),

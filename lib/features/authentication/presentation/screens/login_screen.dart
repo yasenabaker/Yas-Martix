@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/login_sign_up/form_divider.dart';
 import 'package:yas_martix/core/common/widgets/login_sign_up/social_buttons.dart';
-import 'package:yas_martix/core/common/widgets/styles/spacing_styles.dart';
+import 'package:yas_martix/core/common/styles/spacing_styles.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 
