@@ -8,6 +8,7 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:yas_martix/features/home/presentation/widgets/home_categories.dart';
 import 'package:yas_martix/features/home/presentation/widgets/promo_slider.dart';
@@ -76,7 +77,7 @@ class HomeScreen extends StatelessWidget {
                   /// Heading
                   SectionHeading(
                     title: "Popular Products",
-                    onPressed: () {},
+                    onPressed: () => YHelperFunctions.navigateToScreen(context, AppRoutes.allProducts),
                     showSectionButton: true,
                     textColor: isDarkMode ? YAppColors.white : YAppColors.black,
                   ),

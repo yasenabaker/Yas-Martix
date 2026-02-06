@@ -9,14 +9,9 @@ import 'package:yas_martix/features/onboarding_screens/widgets/custom_page_indic
 import 'package:yas_martix/features/onboarding_screens/widgets/onboarding_screen.dart';
 import 'package:yas_martix/features/onboarding_screens/widgets/skip_button.dart';
 
-class OnboardingScreens extends StatefulWidget {
+class OnboardingScreens extends StatelessWidget {
   const OnboardingScreens({super.key});
 
-  @override
-  State<OnboardingScreens> createState() => _OnboardingScreensState();
-}
-
-class _OnboardingScreensState extends State<OnboardingScreens> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
