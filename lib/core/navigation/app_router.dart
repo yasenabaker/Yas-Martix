@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/success_screen/success_screen.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/features/all_brands/presentation/screens/all_brands_screen.dart';
+import 'package:yas_martix/features/all_brands/presentation/screens/brand_products_screen.dart';
 import 'package:yas_martix/features/all_products/presentation/screens/all_products_screen.dart';
 import 'package:yas_martix/features/bottom_nav_bar/cubits/navigation_cubit/navigation_menu_cubit.dart';
 import 'package:yas_martix/features/cart/presentation/screens/cart_screen.dart';
@@ -91,9 +93,21 @@ class AppRouter {
           settings: settings,
         );
 
+      case AppRoutes.branProducts:
+        return CupertinoPageRoute(
+          builder: (_) => const BrandProductsScreen(),
+          settings: settings,
+        );
+
       case AppRoutes.allProducts:
         return CupertinoPageRoute(
           builder: (_) => const AllProductsScreen(),
+          settings: settings,
+        );
+
+      case AppRoutes.allBrands:
+        return CupertinoPageRoute(
+          builder: (_) => const AllBrandsScreen(),
           settings: settings,
         );
 
