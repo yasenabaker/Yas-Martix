@@ -9,3 +9,9 @@ final class PageLoaded extends NavigationMenuState {
 
   PageLoaded({required this.index});
 }
+
+final class IndexUpdated extends NavigationMenuState {
+  final int index;
+
+  IndexUpdated({required this.index});
+}

@@ -11,4 +11,9 @@ class NavigationMenuCubit extends Cubit<NavigationMenuState> {
     currnetPageIndex = index;
     emit(PageLoaded(index: index));
   }
+
+  void updateIndicatorIndex(int index) {
+    currnetPageIndex = index;
+    emit(IndexUpdated(index: index));
+  }
 }

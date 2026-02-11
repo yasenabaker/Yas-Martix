@@ -8,10 +8,12 @@ class CircularContainer extends StatelessWidget {
   final Color backgroundColor;
   final double radius;
   final Widget? child;
+  final EdgeInsetsGeometry? margin;
 
   const CircularContainer({
     super.key,
     this.width = 400,
+    this.margin,
     this.height = 400,
     this.padding = 0,
     this.backgroundColor = YAppColors.white,
@@ -22,6 +24,7 @@ class CircularContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: margin,
       width: width,
       height: height,
       padding: EdgeInsets.all(padding),
