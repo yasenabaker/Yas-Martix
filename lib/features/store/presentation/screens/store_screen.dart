@@ -10,6 +10,7 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/store/presentation/widgets/category_tab.dart';
 
 class StoreScreen extends StatelessWidget {
@@ -62,7 +63,10 @@ class StoreScreen extends StatelessWidget {
                       /// Featured Brands
                       SectionHeading(
                         title: "Featured Brands",
-                        onPressed: () {},
+                        onPressed: () => YHelperFunctions.navigateToScreen(
+                          context,
+                          AppRoutes.allBrands,
+                        ),
                       ),
                       const SizedBox(height: YSizes.spaceBtwItmes / 1.5),
 
