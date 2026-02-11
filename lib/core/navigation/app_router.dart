@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/success_screen/success_screen.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/bottom_nav_bar/cubits/navigation_cubit/navigation_menu_cubit.dart';
+import 'package:yas_martix/features/cart/presentation/screens/cart_screen.dart';
 import 'package:yas_martix/features/onboarding_screens/screens/onboarding_screens.dart';
 import 'package:yas_martix/features/bottom_nav_bar/navigation_menu.dart';
 import 'package:yas_martix/features/personalization/presentation/screens/address/add_new_address.dart';
@@ -82,6 +83,7 @@ class AppRouter {
           settings: settings,
         );
 <<<<<<< HEAD
+<<<<<<< HEAD
       case AppRoutes.address:
         return CupertinoPageRoute(
           builder: (_) => const AddressScreen(),
@@ -91,6 +93,14 @@ class AppRouter {
         return CupertinoPageRoute(
           builder: (_) => const AddNewAddress(),
 =======
+=======
+
+      case AppRoutes.cart:
+        return CupertinoPageRoute(
+          builder: (_) => const CartScreen(),
+          settings: settings,
+        );
+>>>>>>> cart
       
       case AppRoutes.productDetails:
         return CupertinoPageRoute(

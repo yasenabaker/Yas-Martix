@@ -63,7 +63,10 @@ class SettingsScreen extends StatelessWidget {
                     title: "My Cart",
                     subTitle: "Add, remove product and move to checkout",
                     icon: Iconsax.shopping_cart,
-                    onTap: () {},
+                    onTap: () => YHelperFunctions.navigateToScreen(
+                      context,
+                      AppRoutes.cart,
+                    ),
                   ),
                   SettingsMenuTile(
                     title: "My Orders",
