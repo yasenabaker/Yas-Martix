@@ -14,6 +14,7 @@ import 'package:yas_martix/features/order/presentation/screens/order_screen.dart
 import 'package:yas_martix/features/personalization/presentation/screens/profile/user_profile_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_reviews_screen.dart';
+import 'package:yas_martix/features/sub_category/presentation/screens/sub_categories_screen.dart';
 
 import '../../features/authentication/presentation/screens/forget_password_screen.dart';
 import '../../features/authentication/presentation/screens/login_screen.dart';
@@ -99,6 +100,12 @@ class AppRouter {
       case AppRoutes.cart:
         return CupertinoPageRoute(
           builder: (_) => const CartScreen(),
+          settings: settings,
+        );
+
+      case AppRoutes.subCategories:
+        return CupertinoPageRoute(
+          builder: (_) => const SubCategoriesScreen(),
           settings: settings,
         );
 

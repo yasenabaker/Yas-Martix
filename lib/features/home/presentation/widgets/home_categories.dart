@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../../../core/common/widgets/image_text_widgets/vertical_image_text.dart';
 import '../../../../core/constants/image_strings.dart';
@@ -17,7 +19,7 @@ class HomeCategories extends StatelessWidget {
         itemBuilder: (_, index) {
           return VerticalImageText(
             image: YImageStrings.shoeIcon,
-            onTap: () {},
+            onTap: () => YHelperFunctions.navigateToScreen(context, AppRoutes.subCategories),
             title: "Shoes",
           );
         },
