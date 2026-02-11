@@ -35,7 +35,11 @@ class SearchContainer extends StatelessWidget {
           width: YDeviceUtils.getScreenWidth(context),
           padding: const EdgeInsets.all(YSizes.md),
           decoration: BoxDecoration(
-            border: showBorder ? Border.all(color: YAppColors.grey) : null,
+            border: showBorder
+                ? Border.all(
+                    color: isDarkMode ? YAppColors.darkerGrey : YAppColors.grey,
+                  )
+                : null,
             color: showBackground
                 ? isDarkMode
                       ? YAppColors.dark
