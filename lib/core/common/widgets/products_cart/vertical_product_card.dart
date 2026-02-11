@@ -4,6 +4,7 @@ import 'package:yas_martix/core/common/styles/shadows.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
+import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_price_text.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
@@ -88,22 +89,7 @@ class VerticalProductCard extends StatelessWidget {
                     smallSize: true,
                   ),
                   const SizedBox(height: YSizes.spaceBtwItmes / 2),
-                  Row(
-                    children: [
-                      Text(
-                        "Nike",
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      const SizedBox(width: YSizes.sm),
-                      const Icon(
-                        Iconsax.verify5,
-                        color: YAppColors.primary,
-                        size: YSizes.iconSx,
-                      ),
-                    ],
-                  ),
+                  const BrandTitleWithVerifyIcon(title: "Nike")
                 ],
               ),
             ),

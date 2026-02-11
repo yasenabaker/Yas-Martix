@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:yas_martix/core/constants/app_colors.dart';
 
 class SectionHeading extends StatelessWidget {
   final Color? textColor;
@@ -9,11 +8,11 @@ class SectionHeading extends StatelessWidget {
 
   const SectionHeading({
     super.key,
-    this.textColor = YAppColors.white,
+    this.textColor,
     required this.title,
     this.buttonTitle = "View All",
     this.onPressed,
-    this.showSectionButton = false,
+    this.showSectionButton = true,
   });
 
   @override
