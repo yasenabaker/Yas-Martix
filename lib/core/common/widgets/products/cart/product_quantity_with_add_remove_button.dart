@@ -4,7 +4,7 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
-import '../icons/circular_icon.dart';
+import '../../icons/circular_icon.dart';
 
 class ProductQuantityWithAddRemoveButton extends StatelessWidget {
   const ProductQuantityWithAddRemoveButton({super.key});

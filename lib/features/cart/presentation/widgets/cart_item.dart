@@ -4,14 +4,15 @@ import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
-import '../../../../core/common/widgets/cart/product_quantity_with_add_remove_button.dart';
+import '../../../../core/common/widgets/products/cart/product_quantity_with_add_remove_button.dart';
 import '../../../../core/common/widgets/images/rounded_image.dart';
 import '../../../../core/common/widgets/texts/brand_title_with_verify_icon.dart';
 import '../../../../core/common/widgets/texts/product_price_text.dart';
 import '../../../../core/common/widgets/texts/product_title_text.dart';
 
 class CartItem extends StatelessWidget {
-  const CartItem({super.key});
+  final bool showAddRemoveButton;
+  const CartItem({super.key, this.showAddRemoveButton = true});
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +24,8 @@ class CartItem extends StatelessWidget {
         /// Image
         RoundedImage(
           imageURL: YImageStrings.productImage22,
-          width: 80,
-          height: 110,
+          width: showAddRemoveButton ? 80 : 60,
+          height: showAddRemoveButton ? 105 : 70,
           padding: const EdgeInsets.all(YSizes.sm),
           backgroundColor: isDarkMode
               ? YAppColors.darkerGrey
@@ -63,21 +64,23 @@ class CartItem extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              if (showAddRemoveButton)
+                const SizedBox(height: YSizes.spaceBtwItmes),
 
               /// Add Remove Button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      /// Add Remove Button
-                      const ProductQuantityWithAddRemoveButton(),
-                    ],
-                  ),
-                  const ProductPriceText(price: "256"),
-                ],
-              ),
+              if (showAddRemoveButton)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        /// Add Remove Button
+                        const ProductQuantityWithAddRemoveButton(),
+                      ],
+                    ),
+                    const ProductPriceText(price: "256"),
+                  ],
+                ),
             ],
           ),
         ),

@@ -3,7 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
-import '../../../constants/app_colors.dart';
+import '../../../../constants/app_colors.dart';
 
 class CartCounterIcon extends StatelessWidget {
   final Color? iconColor;

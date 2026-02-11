@@ -3,7 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/layouts/grid_layout.dart';
-import 'package:yas_martix/core/common/widgets/products_cart/vertical_product_card.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/vertical_product_card.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 
 class WishlistScreen extends StatelessWidget {

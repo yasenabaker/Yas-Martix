@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/containers/primary_header_container.dart';
 import 'package:yas_martix/core/common/widgets/containers/search_container.dart';
 import 'package:yas_martix/core/common/widgets/layouts/grid_layout.dart';
-import 'package:yas_martix/core/common/widgets/products_cart/vertical_product_card.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/vertical_product_card.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
