@@ -12,7 +12,6 @@ class PrimaryHeaderContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomCurvedEdgeWidget(
       child: SizedBox(
-        height: 380,
         child: Container(
           color: YAppColors.primary,
           padding: const EdgeInsets.all(0),
@@ -20,8 +19,20 @@ class PrimaryHeaderContainer extends StatelessWidget {
           child: Stack(
             children: [
               /// -- Background custom shapes
-              Positioned( top: -150, right: -250, child: CircularContainer( backgroundColor: YAppColors.textWhite.withAlpha(20),),),
-              Positioned( top: 100, right: -300,  child: CircularContainer(  backgroundColor: YAppColors.textWhite.withAlpha(20),) ),
+              Positioned(
+                top: -150,
+                right: -250,
+                child: CircularContainer(
+                  backgroundColor: YAppColors.textWhite.withAlpha(20),
+                ),
+              ),
+              Positioned(
+                top: 100,
+                right: -300,
+                child: CircularContainer(
+                  backgroundColor: YAppColors.textWhite.withAlpha(20),
+                ),
+              ),
               child,
             ],
           ),

@@ -50,6 +50,7 @@ class HomeScreen extends StatelessWidget {
 
                         /// -- Categories
                         const HomeCategories(),
+                        const SizedBox(height: YSizes.spaceBtwSections),
                       ],
                     ),
                   ),

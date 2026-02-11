@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:yas_martix/core/common/styles/shadows.dart';
+import 'package:yas_martix/core/common/widgets/styles/shadows.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';

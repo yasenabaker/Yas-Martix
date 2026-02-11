@@ -42,6 +42,7 @@ flutter:
     - assets/icons/payment_methods/
     - assets/images/banners/
     - assets/images/products/
+    - assets/images/user/
 
   # example:
   fonts:
