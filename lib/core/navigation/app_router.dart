@@ -82,8 +82,7 @@ class AppRouter {
           builder: (_) => const UserProfileScreen(),
           settings: settings,
         );
-<<<<<<< HEAD
-<<<<<<< HEAD
+
       case AppRoutes.address:
         return CupertinoPageRoute(
           builder: (_) => const AddressScreen(),
@@ -92,15 +91,14 @@ class AppRouter {
       case AppRoutes.addNewAddress:
         return CupertinoPageRoute(
           builder: (_) => const AddNewAddress(),
-=======
-=======
+          settings: settings,
+        );
 
       case AppRoutes.cart:
         return CupertinoPageRoute(
           builder: (_) => const CartScreen(),
           settings: settings,
         );
->>>>>>> cart
       
       case AppRoutes.productDetails:
         return CupertinoPageRoute(
@@ -111,7 +109,6 @@ class AppRouter {
       case AppRoutes.productReviews:
         return CupertinoPageRoute(
           builder: (_) => const ProductReviewsScreen(),
->>>>>>> productDetails
           settings: settings,
         );
 
