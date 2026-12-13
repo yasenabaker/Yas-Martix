@@ -7,6 +7,9 @@ import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/auth_submit_button.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/password_field.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/remember_me_and_forgot_password.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -19,7 +22,6 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _hidePassword = true;
   bool _rememberMe = true;
 
   @override
@@ -69,72 +71,27 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: YSizes.spaceBtwInputFields),
 
                 /// Password
-                TextFormField(
+                PasswordField(
                   controller: _password,
-                  obscureText: _hidePassword,
                   validator: (value) =>
                       YValidator.validateEmptyText(YTexts.password, value),
                   onFieldSubmitted: (_) => _signIn(),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Iconsax.password_check),
-                    labelText: YTexts.password,
-                    suffixIcon: IconButton(
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
-                      icon: Icon(
-                        _hidePassword ? Iconsax.eye_slash : Iconsax.eye,
-                      ),
-                    ),
-                  ),
                 ),
                 const SizedBox(height: YSizes.spaceBtwInputFields / 2),
 
-                /// Remember Me & Forget Password
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    /// Remember Me
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: Checkbox(
-                            value: _rememberMe,
-                            onChanged: (value) =>
-                                setState(() => _rememberMe = value ?? false),
-                          ),
-                        ),
-                        const SizedBox(width: YSizes.spaceBtwItems),
-                        const Text(YTexts.rememberMe),
-                      ],
-                    ),
-
-                    /// Forget Password
-                    TextButton(
-                      onPressed: () => YHelperFunctions.navigateToScreen(
-                        context,
-                        AppRoutes.forgetPassword,
-                      ),
-                      child: const Text(YTexts.forgetPassword),
-                    ),
-                  ],
+                /// Remember Me & Forgot Password
+                RememberMeAndForgotPassword(
+                  rememberMe: _rememberMe,
+                  onRememberMeChanged: (value) =>
+                      setState(() => _rememberMe = value),
                 ),
                 const SizedBox(height: YSizes.spaceBtwSections),
 
                 /// Sign In Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: state.isLoading ? null : _signIn,
-                    child: state.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text(YTexts.signIn),
-                  ),
+                AuthSubmitButton(
+                  text: YTexts.signIn,
+                  isLoading: state.isLoading,
+                  onPressed: _signIn,
                 ),
                 const SizedBox(height: YSizes.spaceBtwItems),
 

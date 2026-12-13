@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
 
 part 'product_details_state.dart';
 
@@ -45,5 +46,15 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     if (state.quantity > 1) {
       emit(state.copyWith(quantity: state.quantity - 1));
     }
+  }
+
+  /// Adds the selected colour, size and quantity to the cart.
+  void addSelectionToCart(CartCubit cart) {
+    cart.addToCart(
+      product,
+      color: state.selectedColor,
+      size: state.selectedSize,
+      quantity: state.quantity,
+    );
   }
 }

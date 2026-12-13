@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/constants/text_strings.dart';
+import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
+
+class RememberMeAndForgotPassword extends StatelessWidget {
+  final bool rememberMe;
+  final ValueChanged<bool> onRememberMeChanged;
+
+  const RememberMeAndForgotPassword({
+    super.key,
+    required this.rememberMe,
+    required this.onRememberMeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        /// Remember Me
+        Row(
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: Checkbox(
+                value: rememberMe,
+                onChanged: (value) => onRememberMeChanged(value ?? false),
+              ),
+            ),
+            const SizedBox(width: YSizes.spaceBtwItems),
+            const Text(YTexts.rememberMe),
+          ],
+        ),
+
+        /// Forgot Password
+        TextButton(
+          onPressed: () => YHelperFunctions.navigateToScreen(
+            context,
+            AppRoutes.forgetPassword,
+          ),
+          child: const Text(YTexts.forgetPassword),
+        ),
+      ],
+    );
+  }
+}

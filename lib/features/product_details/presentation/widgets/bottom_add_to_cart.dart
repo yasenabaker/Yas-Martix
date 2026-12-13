@@ -11,18 +11,6 @@ import 'package:yas_martix/features/product_details/cubits/product_details_cubit
 class BottomAddToCart extends StatelessWidget {
   const BottomAddToCart({super.key});
 
-  /// Adds the selected colour, size and quantity to the cart.
-  static void addSelectionToCart(BuildContext context) {
-    final cubit = context.read<ProductDetailsCubit>();
-    final state = cubit.state;
-    context.read<CartCubit>().addToCart(
-      cubit.product,
-      color: state.selectedColor,
-      size: state.selectedSize,
-      quantity: state.quantity,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
@@ -82,7 +70,7 @@ class BottomAddToCart extends StatelessWidget {
                 ElevatedButton(
                   onPressed: inStock
                       ? () {
-                          addSelectionToCart(context);
+                          cubit.addSelectionToCart(context.read<CartCubit>());
                           YHelperFunctions.showSnackBar(
                             context,
                             "${cubit.product.title} added to cart",

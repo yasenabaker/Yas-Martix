@@ -10,6 +10,7 @@ import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/cart_item_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
+import 'package:yas_martix/features/cart/presentation/widgets/cart_item_attributes.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 class CartItem extends StatelessWidget {
@@ -25,12 +26,8 @@ class CartItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
-    final catalog = context.read<CatalogCubit>().state as CatalogLoaded;
+    final brand = context.read<CatalogCubit>().brandOf(item.product);
     final cartCubit = context.read<CartCubit>();
-    final attributes = [
-      if (item.color != null) ("Color: ", item.color!),
-      if (item.size != null) ("  Size: ", item.size!),
-    ];
 
     /// Item in Cart
     return Row(
@@ -53,40 +50,18 @@ class CartItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BrandTitleWithVerifyIcon(
-                title: catalog.brandOf(item.product).name,
-              ),
+              BrandTitleWithVerifyIcon(title: brand?.name ?? ""),
               ProductTitleText(title: item.product.title, maxLines: 1),
 
               /// Attributes
-              Text.rich(
-                TextSpan(
-                  children: [
-                    for (final (label, value) in attributes) ...[
-                      TextSpan(
-                        text: label,
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          color: YAppColors.darkGrey,
-                        ),
-                      ),
-                      TextSpan(
-                        text: value,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ],
-                    if (!showAddRemoveButton)
-                      TextSpan(
-                        text: "   x${item.quantity}",
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                  ],
-                ),
+              CartItemAttributes(
+                item: item,
+                showQuantity: !showAddRemoveButton,
               ),
-              if (showAddRemoveButton)
-                const SizedBox(height: YSizes.spaceBtwItems),
 
-              /// Add Remove Button
-              if (showAddRemoveButton)
+              /// Quantity & Price
+              if (showAddRemoveButton) ...[
+                const SizedBox(height: YSizes.spaceBtwItems),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -100,6 +75,7 @@ class CartItem extends StatelessWidget {
                     ProductPriceText(price: item.totalPrice.toStringAsFixed(0)),
                   ],
                 ),
+              ],
             ],
           ),
         ),

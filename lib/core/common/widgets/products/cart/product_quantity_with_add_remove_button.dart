@@ -6,6 +6,10 @@ import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
 class ProductQuantityWithAddRemoveButton extends StatelessWidget {
+  /// Keys used by widget tests.
+  static const removeButtonKey = ValueKey("quantity_remove_button");
+  static const addButtonKey = ValueKey("quantity_add_button");
+
   final int quantity;
   final VoidCallback? onAdd, onRemove;
 
@@ -24,6 +28,7 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CircularIcon(
+          key: removeButtonKey,
           icon: quantity == 1 ? Iconsax.trash : Iconsax.minus,
           width: 32,
           height: 32,
@@ -41,6 +46,7 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
         ),
         const SizedBox(width: YSizes.spaceBtwItems),
         CircularIcon(
+          key: addButtonKey,
           icon: Iconsax.add,
           width: 32,
           height: 32,

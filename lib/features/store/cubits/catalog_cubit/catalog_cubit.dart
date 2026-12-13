@@ -21,4 +21,10 @@ class CatalogCubit extends Cubit<CatalogState> {
       emit(CatalogError("Could not load the store. Please try again."));
     }
   }
+
+  /// Safe lookup for widgets: null until the catalogue has loaded.
+  BrandModel? brandOf(ProductModel product) {
+    final current = state;
+    return current is CatalogLoaded ? current.brandOf(product) : null;
+  }
 }

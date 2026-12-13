@@ -7,7 +7,7 @@ import 'package:yas_martix/core/common/widgets/products/favorite_icon.dart';
 import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_add_button.dart';
 import 'package:yas_martix/core/common/widgets/products/sale_tag.dart';
 import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
-import 'package:yas_martix/core/common/widgets/texts/product_price_text.dart';
+import 'package:yas_martix/core/common/widgets/texts/product_price_with_discount.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -24,7 +24,7 @@ class VerticalProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
-    final catalog = context.read<CatalogCubit>().state as CatalogLoaded;
+    final brand = context.read<CatalogCubit>().brandOf(product);
 
     return GestureDetector(
       onTap: () => YHelperFunctions.navigateToScreen(
@@ -87,9 +87,7 @@ class VerticalProductCard extends StatelessWidget {
                   children: [
                     ProductTitleText(title: product.title, smallSize: true),
                     const SizedBox(height: YSizes.spaceBtwItems / 2),
-                    BrandTitleWithVerifyIcon(
-                      title: catalog.brandOf(product).name,
-                    ),
+                    BrandTitleWithVerifyIcon(title: brand?.name ?? ""),
                   ],
                 ),
               ),
@@ -106,21 +104,7 @@ class VerticalProductCard extends StatelessWidget {
                       left: YSizes.sm,
                       bottom: YSizes.xs,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (product.isOnSale)
-                          Text(
-                            "\$${product.price.toStringAsFixed(0)}",
-                            style: Theme.of(context).textTheme.labelMedium!
-                                .apply(decoration: TextDecoration.lineThrough),
-                          ),
-                        ProductPriceText(
-                          price: product.finalPrice.toStringAsFixed(0),
-                        ),
-                      ],
-                    ),
+                    child: ProductPriceWithDiscount(product: product),
                   ),
                 ),
 

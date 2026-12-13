@@ -23,7 +23,7 @@ class HorizontalProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
-    final catalog = context.read<CatalogCubit>().state as CatalogLoaded;
+    final brand = context.read<CatalogCubit>().brandOf(product);
 
     return GestureDetector(
       onTap: () => YHelperFunctions.navigateToScreen(
@@ -87,9 +87,7 @@ class HorizontalProductCard extends StatelessWidget {
                       children: [
                         ProductTitleText(title: product.title, smallSize: true),
                         const SizedBox(height: YSizes.spaceBtwItems / 2),
-                        BrandTitleWithVerifyIcon(
-                          title: catalog.brandOf(product).name,
-                        ),
+                        BrandTitleWithVerifyIcon(title: brand?.name ?? ""),
                       ],
                     ),
 
