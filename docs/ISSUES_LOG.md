@@ -31,6 +31,9 @@ and add one line to the index.
 | APP-11 | Unused HTTP helper with a broken URL | Fixed |
 | APP-12 | Big screens with all UI in one `build` method | Fixed |
 | APP-13 | Add-to-cart logic lived inside a widget | Fixed |
+| APP-14 | No way to write a review | Fixed (new feature) |
+| APP-15 | Form errors stayed visible after the input was fixed | Fixed |
+| APP-16 | Short review comments were centred | Fixed |
 | TOOL-01 | `dart fix --apply` swapped imports for a package the project cannot use | Fixed, rule added |
 | TOOL-02 | Analyzer reports "material.dart is deprecated" | Expected, ignore |
 | TOOL-03 | `flutter pub get` edits `analysis_options.yaml` | Rule added |
@@ -41,6 +44,9 @@ and add one line to the index.
 | SHOT-03 | Tooltips, hover highlights and scrollbars in screenshots | Fixed |
 | SHOT-04 | Tapping "Nike" or "My Orders" by exact text failed | Fixed |
 | SHOT-05 | Order total looked wrong ($420.80 vs $383.00) | Not a bug |
+| SHOT-06 | 10 screens were missing from the README | Fixed |
+| SHOT-07 | Typing into the review box failed | Fixed |
+| SHOT-08 | A script step failed because the previous one ended on another screen | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 
 ---
@@ -101,6 +107,22 @@ and add one line to the index.
 - **Cause:** "add the selected colour/size/quantity to the cart" was a static method on a widget.
 - **Fix:** `ProductDetailsCubit.addSelectionToCart(CartCubit)`. Widgets call cubits; cubits hold the logic.
 
+### APP-14: No way to write a review
+- **Symptom:** the reviews screen only showed reviews; the original code had no "write" action.
+- **Fix:** `ReviewsCubit` (`features/product_details/cubits/reviews_cubit/`), `WriteReviewScreen` + `WriteReviewForm` + `StarRatingInput`, a "Write a Review" button on the reviews screen. `ReviewsState.summaryFor(product)` combines catalogue and new reviews, used by `RatingAndShare`, `ProductReviewsLink` and `RatingSummarySection`.
+- **Verify:** `test/cubits/reviews_cubit_test.dart`, `test/widgets/write_review_form_test.dart`.
+
+### APP-15: Errors stayed after fixing the input
+- **Symptom:** "Please write a few words" stayed under the review box after typing a valid comment, until Post was pressed again. Same behaviour in every form.
+- **Cause:** forms validated only on submit.
+- **Fix:** each form keeps `AutovalidateMode _autovalidateMode`, switched to `onUserInteraction` on the first submit (login, sign-up, forgot password, address, edit value, review).
+- **Verify:** "the comment error disappears as soon as it is fixed" in `write_review_form_test.dart`.
+- **Rule:** every new form follows the same pattern.
+
+### APP-16: Short review centred
+- **Cause:** the review card's `Column` used the default centre alignment; long texts hid it.
+- **Fix:** `crossAxisAlignment: CrossAxisAlignment.start` in `user_review_card.dart`.
+
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -158,6 +180,20 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 
 ### SHOT-05: "Wrong" order total
 - **Not an app bug.** In that run the coupon was not typed (SHOT-02), so the order was correctly placed without the discount. Checkout and the saved order always use the same `CheckoutSummary`.
+
+### SHOT-06: Screens missing from the README
+- **Cause:** the first script only followed the purchase journey; onboarding, auth screens, profile, add address, all products, all brands, brand page and reviews were skipped.
+- **Fix:** the script now opens screens that need no state by URL (`url_screens`) and the rest through steps (`lists`, `reviews`, `forgot_password`). The README groups them by journey.
+- **Rule:** when a route is added to `app_router.dart`, add it to the script and the README.
+
+### SHOT-07: Typing into the review box failed
+- **Cause:** `get_by_role("textbox").first` matched a hidden Flutter input.
+- **Fix:** click the box by position under its label ("Your review"), then type.
+
+### SHOT-08: Step depended on where the previous step ended
+- **Cause:** `tabs` ends on the search screen, so `lists` could not find "View All".
+- **Fix:** `lists` starts with `back(page)`.
+- **Rule:** each step should start by going to a known screen.
 
 ---
 

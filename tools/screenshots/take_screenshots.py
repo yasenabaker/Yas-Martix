@@ -87,10 +87,35 @@ def main() -> None:
         page = context.new_page()
 
         # Screens that need no app state can be opened by URL.
-        for route, name in [("/login", "login"), ("/sign-up", "sign-up")]:
+        url_screens = [
+            ("/login", "login"),
+            ("/sign-up", "sign-up"),
+            ("/onboarding", "onboarding"),
+            ("/verify-email", "verify_email"),
+            ("/success", "account_created"),
+            ("/user-profile", "profile"),
+            ("/add-new-address", "add_address"),
+        ]
+        for route, name in url_screens:
             page.goto(BASE_URL + route)
             time.sleep(5)
             shot(page, name)
+
+        # Add address: tap Save with an empty form to show the validation.
+        enable_semantics(page)
+        step("address_validation", lambda: (tap(page, "Save", exact=True), shot(page, "add_address_errors")))
+
+        # Forgot password -> reset password (the reset screen needs the e-mail).
+        def forgot_password():
+            page.goto(BASE_URL + "/forget-password")
+            time.sleep(5)
+            enable_semantics(page)
+            shot(page, "forgot_password")
+            type_into_first_textbox(page, "yassin@yasmartix.com")
+            tap(page, "Submit", exact=True)
+            shot(page, "reset_password")
+
+        step("forgot_password", forgot_password)
 
         # Everything else runs in ONE session: reloading the page resets the cubits.
         page.goto(BASE_URL + "/navigation_menu")
@@ -145,9 +170,53 @@ def main() -> None:
             time.sleep(1.5)
             shot(page, "21_search")
 
+        def lists():
+            back(page)  # "tabs" ends on the search screen
+            page.mouse.wheel(0, -2000)
+            time.sleep(1)
+            tap(page, "View All", exact=True)
+            shot(page, "all_products")
+            back(page)
+            tap(page, "Store", exact=True)
+            tap(page, "View All", exact=True)
+            shot(page, "all_brands")
+            tap(page, "4 products")
+            shot(page, "brand_products")
+            back(page)
+            back(page)
+            tap(page, "Home", exact=True)
+
+        def reviews():
+            page.mouse.wheel(0, 400)
+            time.sleep(1)
+            tap(page, "Nike Air Max")
+            page.mouse.wheel(0, 1500)
+            time.sleep(1)
+            tap(page, "Reviews (")
+            shot(page, "reviews")
+            tap(page, "Write a Review", exact=True)
+            shot(page, "write_review")
+            tap(page, "Post Review", exact=True)
+            shot(page, "write_review_errors")
+            # Five stars: the stars sit under "Your rating", 48 px apart.
+            label = page.get_by_text("Your rating", exact=True).bounding_box()
+            page.mouse.click(label["x"] + 4 * 48 + 24, label["y"] + label["height"] + 30)
+            time.sleep(0.6)
+            # SHOT-07: click the comment box by position (under "Your review").
+            box = page.get_by_text("Your review", exact=True).bounding_box()
+            page.mouse.click(box["x"] + 150, box["y"] + box["height"] + 50)
+            time.sleep(0.6)
+            page.keyboard.type("Very comfortable and light. True to size.", delay=40)
+            time.sleep(0.8)
+            shot(page, "write_review_filled")
+            tap(page, "Post Review", exact=True)
+            shot(page, "reviews_after_post")
+
         step("category", category)
         step("purchase", purchase)
         step("tabs", tabs)
+        step("lists", lists)
+        step("reviews", reviews)
         browser.close()
 
 
