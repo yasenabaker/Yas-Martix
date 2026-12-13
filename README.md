@@ -1,163 +1,116 @@
-# 🛒 Yas-Martix E-Commerce App
+# Yas-Martix: Flutter E-Commerce App
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
 ![Dart](https://img.shields.io/badge/Dart-3.x-blue)
-![Firebase](https://img.shields.io/badge/Firebase-Firestore-orange)
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-green)
-![Architecture](https://img.shields.io/badge/Architecture-Clean-success)
-![Status](https://img.shields.io/badge/Status-In%20Progress-yellow)
+![State](https://img.shields.io/badge/State-Cubit%20(flutter__bloc)-purple)
+![Tests](https://img.shields.io/badge/tests-23%20passing-success)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-green)
 
-A scalable **Flutter e-commerce application** built using **Clean Architecture** and a **feature-based folder structure**.  
-Designed to simulate real-world shopping flows with maintainable, production-ready code.
+A complete shopping app: browse products by category and brand, search, pick colour and size,
+manage a cart, apply a coupon, choose a payment method and address, and place an order.
+Light and dark themes are supported throughout.
 
----
-
-## ✨ Features
-
-- 🛍️ Product browsing & categories
-- 🛒 Shopping cart with quantity control
-- ❤️ Favorites (wishlist)
-- 📍 Address management
-- 💳 Payment method selection  
-- ⚙️ Settings screen
-- 🌐 Localization (multi-language ready)
-- 🔐 Firebase Authentication
-- ☁️ Firebase Firestore backend
-- 🎨 Centralized theming & constants
-- 🧱 Clean Architecture (feature-first)
+![Yas-Martix preview](screenshots/preview.jpg)
 
 ---
 
-## 🏗️ Architecture Overview
+## What works
 
-The project follows a **feature-based architecture** to ensure scalability, maintainability, and testability.
+| Area | Details |
+|---|---|
+| Catalogue | 13 products, 7 brands, 5 categories loaded from `assets/data/catalog.json` |
+| Browsing | Home, Store tabs per category, category pages grouped by brand, brand pages, "view all" lists with sorting |
+| Search | Live search by product name or brand |
+| Product details | Image gallery, colour and size choice (colour switches the photo), quantity, stock status, sale price and discount |
+| Cart | Same product + same variation merges, quantity limited by stock, live badge on the cart icon |
+| Checkout | Subtotal, shipping, tax and discount calculated in one place; coupons `YAS10` (10%) and `WELCOME20` (20%); payment method picker; selected address |
+| Orders | Placing an order saves it (newest first) and clears the cart |
+| Wishlist | Heart on any product, dedicated wishlist tab |
+| Account | Addresses (add with validation, select, delete), profile editing, logout |
+| Auth screens | Login, sign-up, forgot password with form validation and loading states |
 
-### Layers
-- **Presentation** → Handles UI and user interactions  
-- **Features** → Contains feature-specific logic and screens  
-- **Domain** → Business logic and use cases  
-- **Core** → Shared utilities, models, and helpers  
-- **Firebase** → Handles remote data, authentication, and Firestore  
+## Architecture
 
-### Architecture Principles
-- **Separation of concerns** – Each layer has a single responsibility  
-- **Feature-based scalability** – Easy to add or remove features without affecting others  
-- **Testable & maintainable code** – Layers are isolated for easier testing and updates  
-- **No tight coupling between layers** – Changes in one layer don’t break others
-
-
-## 📂 Project Structure
+Feature-first folders. Each feature keeps its screens, widgets and cubits together; shared code lives in `core/`.
 
 ```text
 lib/
-│
-├── app/                # App configuration & root widget
-├── core/               # Shared logic
-│   ├── common/
-│   ├── constants/
-│   ├── errors/
-│   ├── helpers/
-│   ├── navigation/
-│   ├── network/
-│   ├── services/
-│   ├── theme/
-│   └── utils/
-│
-├── features/           # Feature modules
-│   ├── home/
-│   ├── cart/
-│   ├── favorites/
-│   ├── checkout/
-│   ├── profile/
-│   └── settings/
-│
-├── localization/       # Localization files
-├── app.dart
-└── main.dart
+├── app.dart                      # MultiBlocProvider + MaterialApp
+├── core/
+│   ├── data/
+│   │   ├── models/               # Product, Brand, Category, Review, CartItem, Address, Order, User
+│   │   └── repositories/         # ShopRepository (contract) + LocalShopRepository (JSON)
+│   ├── common/widgets/           # Reusable UI: product cards, brand cards, empty state, ...
+│   ├── navigation/               # Named routes + typed route arguments
+│   ├── theme/ constants/ helpers/ utils/
+└── features/
+    ├── store/cubits/catalog_cubit/
+    ├── cart/cubits/cart_cubit/
+    ├── checkout/cubits/checkout_cubit/
+    ├── order/cubits/order_cubit/
+    ├── wishlist/cubits/wishlist_cubit/
+    ├── personalization/cubits/address_cubit/
+    ├── product_details/cubits/product_details_cubit/
+    ├── authentication/cubits/auth_cubit/
+    └── <feature>/presentation/{screens,widgets}/
 ```
 
-## ⚙️ Installation
+**Data flow:** `catalog.json` → `LocalShopRepository` → `CatalogCubit` → screens.
+Screens never read data directly. They depend on the `ShopRepository` contract, so moving to
+Firebase or a REST API means writing one new repository class. No screen changes.
 
-### Prerequisites
-- Flutter SDK  
-- Dart SDK  
-- Android Studio or VS Code  
-- Firebase project  
+**State:** app-wide cubits (catalogue, cart, wishlist, addresses, checkout, orders, auth) are
+provided once in `App`. `ProductDetailsCubit` is created per product page by the router.
 
-### Clone & Run Locally
+## Tests
+
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-
-# Enter the project directory
-cd yas-martix
-
-# Install dependencies
-flutter pub get
-
-# Run the app
-flutter run
+flutter test
 ```
 
-## 🔥 Firebase Setup
+23 unit tests cover the catalogue file (every product points to a real brand, category and image),
+pricing rules, the cart (merging, stock limit, removal), coupons and checkout totals, orders,
+addresses and the wishlist.
 
-1. **Create a Firebase project**  
+## Run it
 
-2. **Enable services:**  
-   - Authentication  
-   - Firestore Database  
+```bash
+flutter pub get
+flutter run            # Android / iOS
+flutter run -d chrome  # Web
+```
 
-3. **Add platform configuration files:**  
-   - `android/app/google-services.json`  
-   - `ios/Runner/GoogleService-Info.plist`  
+No API keys or backend are needed: the app runs fully offline with the bundled catalogue.
 
-4. **Important:**  
-   - Never commit secrets or config files containing sensitive data 🚫
+## Screenshots
 
----
+| | | | |
+|---|---|---|---|
+| ![](screenshots/01_login.jpg) | ![](screenshots/02_home.jpg) | ![](screenshots/03_store.jpg) | ![](screenshots/04_category.jpg) |
+| ![](screenshots/05_product_details.jpg) | ![](screenshots/06_product_options.jpg) | ![](screenshots/07_cart.jpg) | ![](screenshots/08_checkout.jpg) |
+| ![](screenshots/09_payment_methods.jpg) | ![](screenshots/10_order_success.jpg) | ![](screenshots/11_orders.jpg) | ![](screenshots/12_wishlist.jpg) |
+| ![](screenshots/13_search.jpg) | ![](screenshots/14_account.jpg) | ![](screenshots/15_addresses.jpg) | ![](screenshots/16_home_dark.jpg) |
 
-## 🚀 Usage
+## Current limits
 
-- Launch the app
-- Browse products
-- Add items to cart
-- Manage favorites
-- Add address & payment method
-- Checkout securely
-- Customize settings
+- Data is local: the cart, orders and addresses reset when the app restarts.
+- Authentication is a local demo (any valid e-mail signs in). Payments are not processed.
+- Reviews are sample data shared by all products.
 
----
+## Roadmap
 
-## 🔐 Security Notes
+- Firebase implementation of `ShopRepository` and Firebase Auth behind `AuthCubit`
+- Persist cart and wishlist locally (Hive or shared_preferences)
+- Order details screen and order status updates
 
-- No secrets committed
-- Sensitive data masked
-- Firebase rules enforced
-- `.gitignore` excludes build & config files
+## Credits
 
----
+The UI design and the reusable theme/widget toolkit follow the e-commerce course by
+**Coding with T** on YouTube. I rebuilt the state management with Cubit (`flutter_bloc`) and added
+the data layer, repositories, business logic, search, coupons, validation and tests.
 
-## 🛣️ Roadmap
+## Author
 
-- 🔔 Push notifications
-- 🧪 Unit & widget tests
-- 🌙 Dark mode
-- 📦 Order history
-- 🧑‍💼 Admin dashboard
+**Yasen Abaker**, Flutter Developer. [LinkedIn](https://www.linkedin.com/in/yasen-abaker-581b7529a)
 
----
-
-## 📜 License
-
-This project is licensed under the **MIT License**.
-
----
-
-## 👨‍💻 Author
-
-**Yasen Abaker**  
-Flutter Developer  
-
-> _“Build it clean today so it scales tomorrow.”_
-
-
+Licensed under the MIT License.
