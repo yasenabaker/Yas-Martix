@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/status_page_layout.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lottie/lottie.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
 import 'package:yas_martix/core/common/styles/spacing_styles.dart';
-import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
-import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
@@ -52,44 +51,18 @@ class SuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = YHelperFunctions.screenWidth(context) * 0.6;
-
     return Scaffold(
       body: SingleChildScrollView(
         child: Padding(
           padding: YSpacingStyles.paddingWithAppBarHeight * 1.4,
-          child: Column(
-            children: [
-              /// Image
-              args.image.endsWith(".json")
-                  ? Lottie.asset(args.image, width: width, fit: BoxFit.contain)
-                  : Image(image: AssetImage(args.image), width: width),
-              const SizedBox(height: YSizes.spaceBtwSections),
-
-              /// Title & Sub-Title
-              Text(
-                args.title,
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: YSizes.spaceBtwItems),
-              Text(
-                args.subTitle,
-                style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                  color: YAppColors.darkGrey,
-                  fontWeight: FontWeight.w700,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: YSizes.spaceBtwSections),
-
-              /// Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => args.onPressed(context),
-                  child: Text(args.buttonText),
-                ),
+          child: StatusPageLayout(
+            image: args.image,
+            title: args.title,
+            subTitle: args.subTitle,
+            actions: [
+              AppButton(
+                text: args.buttonText,
+                onPressed: () => args.onPressed(context),
               ),
             ],
           ),

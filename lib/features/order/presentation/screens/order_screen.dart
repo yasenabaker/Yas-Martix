@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/empty_state/empty_state.dart';
-import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/features/order/cubits/order_cubit/order_cubit.dart';
 import 'package:yas_martix/features/order/presentation/widgets/orders_list.dart';
 
@@ -34,12 +34,7 @@ class OrderScreen extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(),
             );
           }
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(YSizes.defaultSpace),
-              child: OrdersList(orders: state.orders),
-            ),
-          );
+          return PageBody(child: OrdersList(orders: state.orders));
         },
       ),
     );

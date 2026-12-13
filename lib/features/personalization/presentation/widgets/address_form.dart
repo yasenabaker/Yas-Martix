@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -132,10 +133,7 @@ class _AddressFormState extends State<AddressForm> {
           ),
 
           const SizedBox(height: YSizes.spaceBtwSections),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(onPressed: _save, child: const Text("Save")),
-          ),
+          AppButton(text: "Save", onPressed: _save),
         ],
       ),
     );

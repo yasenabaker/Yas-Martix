@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 
@@ -40,13 +41,7 @@ class EmptyState extends StatelessWidget {
             ),
             if (buttonText != null) ...[
               const SizedBox(height: YSizes.spaceBtwSections),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: onPressed,
-                  child: Text(buttonText!),
-                ),
-              ),
+              AppButton(text: buttonText!, onPressed: onPressed),
             ],
           ],
         ),

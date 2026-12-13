@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/brands/brand_cart.dart';
 import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
@@ -17,28 +18,25 @@ class BrandProductsScreen extends StatelessWidget {
       /// Appbar
       appBar: CustomAppBar(title: Text(brand.name), showBackArrow: true),
 
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(YSizes.defaultSpace),
-          child: CatalogBuilder(
-            builder: (context, catalog) {
-              final products = catalog.productsByBrand(brand.id);
-              return Column(
-                children: [
-                  /// Brand Details
-                  BrandCart(
-                    brand: brand,
-                    productsCount: products.length,
-                    showBorder: true,
-                  ),
-                  const SizedBox(height: YSizes.spaceBtwSections),
+      body: PageBody(
+        child: CatalogBuilder(
+          builder: (context, catalog) {
+            final products = catalog.productsByBrand(brand.id);
+            return Column(
+              children: [
+                /// Brand Details
+                BrandCart(
+                  brand: brand,
+                  productsCount: products.length,
+                  showBorder: true,
+                ),
+                const SizedBox(height: YSizes.spaceBtwSections),
 
-                  /// Brand Products
-                  SortableProducts(products: products),
-                ],
-              );
-            },
-          ),
+                /// Brand Products
+                SortableProducts(products: products),
+              ],
+            );
+          },
         ),
       ),
     );

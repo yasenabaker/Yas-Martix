@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/price_extension.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:iconsax/iconsax.dart';
@@ -62,7 +63,7 @@ class OrderCard extends StatelessWidget {
 
               /// 3- Icon
               Text(
-                "\$${order.total.toStringAsFixed(2)}",
+                order.total.asPrice,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ],

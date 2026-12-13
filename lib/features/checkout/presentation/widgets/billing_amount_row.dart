@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/price_extension.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 
 /// One "label .... $amount" line of the bill.
@@ -25,7 +26,7 @@ class BillingAmountRow extends StatelessWidget {
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
           Text(
-            "${isDeduction ? "-" : ""}\$${amount.toStringAsFixed(2)}",
+            "${isDeduction ? "-" : ""}${amount.asPrice}",
             style: amountStyle ?? Theme.of(context).textTheme.labelLarge,
           ),
         ],

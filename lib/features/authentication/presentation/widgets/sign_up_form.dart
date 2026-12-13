@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/email_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -7,7 +8,7 @@ import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
-import 'package:yas_martix/features/authentication/presentation/widgets/auth_submit_button.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/password_field.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/terms_and_conditions_checkbox.dart';
 
@@ -121,15 +122,7 @@ class _SignUpFormState extends State<SignUpForm> {
           const SizedBox(height: YSizes.spaceBtwInputFields),
 
           /// E-Mail
-          TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            validator: YValidator.validateEmail,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Iconsax.direct_right),
-              labelText: YTexts.email,
-            ),
-          ),
+          EmailField(controller: _email),
           const SizedBox(height: YSizes.spaceBtwInputFields),
 
           /// PhoneNumber
@@ -162,7 +155,7 @@ class _SignUpFormState extends State<SignUpForm> {
           BlocBuilder<AuthCubit, AuthState>(
             buildWhen: (previous, current) =>
                 previous.isLoading != current.isLoading,
-            builder: (context, state) => AuthSubmitButton(
+            builder: (context, state) => AppButton(
               text: YTexts.signUp,
               isLoading: state.isLoading,
               onPressed: _signUp,

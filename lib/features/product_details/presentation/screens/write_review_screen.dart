@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/my_review_extension.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -16,22 +18,21 @@ class WriteReviewScreen extends StatelessWidget {
       appBar: CustomAppBar(
         showBackArrow: true,
         title: Text(
-          "Write a Review",
+          context.readMyReview(product.id) == null
+              ? "Write a Review"
+              : "Edit Your Review",
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(YSizes.defaultSpace),
-          child: Column(
-            children: [
-              ReviewProductHeader(product: product),
-              const SizedBox(height: YSizes.spaceBtwSections),
-              const Divider(),
-              const SizedBox(height: YSizes.spaceBtwItems),
-              WriteReviewForm(product: product),
-            ],
-          ),
+      body: PageBody(
+        child: Column(
+          children: [
+            ReviewProductHeader(product: product),
+            const SizedBox(height: YSizes.spaceBtwSections),
+            const Divider(),
+            const SizedBox(height: YSizes.spaceBtwItems),
+            WriteReviewForm(product: product),
+          ],
         ),
       ),
     );

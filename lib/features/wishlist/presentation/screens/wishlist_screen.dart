@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
@@ -7,7 +8,6 @@ import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
 import 'package:yas_martix/core/common/widgets/layouts/grid_layout.dart';
 import 'package:yas_martix/core/common/widgets/products/products_cart/vertical_product_card.dart';
-import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/all_products/presentation/screens/all_products_screen.dart';
@@ -63,14 +63,11 @@ class WishlistScreen extends StatelessWidget {
                   onPressed: () => _openAllProducts(context),
                 );
               }
-              return SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(YSizes.defaultSpace),
-                  child: GridLayout(
-                    itemCount: products.length,
-                    itemBuilder: (_, index) =>
-                        VerticalProductCard(product: products[index]),
-                  ),
+              return PageBody(
+                child: GridLayout(
+                  itemCount: products.length,
+                  itemBuilder: (_, index) =>
+                      VerticalProductCard(product: products[index]),
                 ),
               );
             },

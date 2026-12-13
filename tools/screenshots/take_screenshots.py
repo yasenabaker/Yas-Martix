@@ -211,6 +211,20 @@ def main() -> None:
             shot(page, "write_review_filled")
             tap(page, "Post Review", exact=True)
             shot(page, "reviews_after_post")
+            # One review per user: the button now edits the same review.
+            tap(page, "Edit Your Review", exact=True)
+            shot(page, "edit_review")
+            box = page.get_by_text("Your review", exact=True).bounding_box()
+            page.mouse.click(box["x"] + 150, box["y"] + box["height"] + 50)
+            # SHOT-09: wait for focus, then clear the old text before typing.
+            time.sleep(0.8)
+            page.keyboard.press("Control+End")
+            for _ in range(80):
+                page.keyboard.press("Backspace")
+            page.keyboard.type("Still comfortable after two weeks. True to size.", delay=30)
+            time.sleep(0.8)
+            tap(page, "Update Review", exact=True)
+            shot(page, "reviews_after_edit")
 
         step("category", category)
         step("purchase", purchase)

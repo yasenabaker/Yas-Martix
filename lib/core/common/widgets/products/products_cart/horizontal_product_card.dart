@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/product_title_and_brand.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_footer.dart';
+import 'package:yas_martix/core/navigation/app_navigator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
 import 'package:yas_martix/core/common/widgets/products/favorite_icon.dart';
-import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_add_button.dart';
 import 'package:yas_martix/core/common/widgets/products/sale_tag.dart';
-import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
-import 'package:yas_martix/core/common/widgets/texts/product_price_text.dart';
-import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
-import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 class HorizontalProductCard extends StatelessWidget {
@@ -26,11 +24,7 @@ class HorizontalProductCard extends StatelessWidget {
     final brand = context.read<CatalogCubit>().brandOf(product);
 
     return GestureDetector(
-      onTap: () => YHelperFunctions.navigateToScreen(
-        context,
-        AppRoutes.productDetails,
-        arguments: product,
-      ),
+      onTap: () => AppNavigator.openProduct(context, product),
       child: Container(
         width: 310,
         padding: const EdgeInsets.all(1),
@@ -82,30 +76,10 @@ class HorizontalProductCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: YSizes.sm, left: YSizes.sm),
                 child: Column(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ProductTitleText(title: product.title, smallSize: true),
-                        const SizedBox(height: YSizes.spaceBtwItems / 2),
-                        BrandTitleWithVerifyIcon(title: brand?.name ?? ""),
-                      ],
-                    ),
+                    ProductTitleAndBrand(product: product, brand: brand),
 
                     const Spacer(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        /// Pricing
-                        Flexible(
-                          child: ProductPriceText(
-                            price: product.finalPrice.toStringAsFixed(0),
-                          ),
-                        ),
-
-                        /// Add To Cart Button
-                        ProductCardAddButton(product: product),
-                      ],
-                    ),
+                    ProductCardFooter(product: product),
                   ],
                 ),
               ),

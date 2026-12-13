@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/navigation/app_navigator.dart';
 import 'package:yas_martix/core/common/widgets/brands/brand_cart.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
@@ -6,7 +7,6 @@ import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
-import 'package:yas_martix/core/navigation/app_routes.dart';
 
 /// A brand with up to three of its product images.
 class BrandShowCase extends StatelessWidget {
@@ -18,11 +18,7 @@ class BrandShowCase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
-    void openBrand() => YHelperFunctions.navigateToScreen(
-      context,
-      AppRoutes.brandProducts,
-      arguments: brand,
-    );
+    void openBrand() => AppNavigator.openBrand(context, brand);
 
     return GestureDetector(
       onTap: openBrand,

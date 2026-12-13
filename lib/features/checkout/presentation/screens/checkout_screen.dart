@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
@@ -40,23 +41,20 @@ class CheckoutScreen extends StatelessWidget {
               title: "Nothing to check out",
               subTitle: "Your cart is empty.",
             )
-          : SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(YSizes.defaultSpace),
-                child: Column(
-                  children: [
-                    /// -- Product List
-                    const CartItems(showAddRemoveButton: false),
-                    const SizedBox(height: YSizes.spaceBtwSections),
+          : PageBody(
+              child: Column(
+                children: [
+                  /// -- Product List
+                  const CartItems(showAddRemoveButton: false),
+                  const SizedBox(height: YSizes.spaceBtwSections),
 
-                    /// -- Coupon TextField
-                    const CouponCode(),
-                    const SizedBox(height: YSizes.spaceBtwSections),
+                  /// -- Coupon TextField
+                  const CouponCode(),
+                  const SizedBox(height: YSizes.spaceBtwSections),
 
-                    /// -- Billing, Payment & Address
-                    BillingDetailsCard(summary: summary),
-                  ],
-                ),
+                  /// -- Billing, Payment & Address
+                  BillingDetailsCard(summary: summary),
+                ],
               ),
             ),
 

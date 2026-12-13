@@ -81,4 +81,32 @@ void main() {
     expect(reviews.first.rating, 5);
     expect(reviews.first.comment, "Comfortable and true to size.");
   });
+
+  testWidgets("an existing review opens for editing and is updated", (
+    tester,
+  ) async {
+    final product = cubits.loaded.productById("p001")!;
+    cubits.reviews.submitReview(
+      product: product,
+      user: cubits.auth.state.user!,
+      rating: 2,
+      comment: "My first opinion here.",
+    );
+    await pumpForm(tester);
+
+    // The form starts with the saved review and offers to update it.
+    expect(find.text("My first opinion here."), findsOneWidget);
+    expect(find.text("Update Review"), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(WriteReviewForm.commentFieldKey),
+      "Changed my mind, very good.",
+    );
+    await submit(tester);
+
+    final reviews = cubits.reviews.state.reviewsFor("p001");
+    expect(reviews.length, 1);
+    expect(reviews.single.comment, "Changed my mind, very good.");
+    expect(reviews.single.rating, 2);
+  });
 }

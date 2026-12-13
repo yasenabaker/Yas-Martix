@@ -1,10 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/email_field.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
-import 'package:yas_martix/core/utils/validators/validation.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/navigation/app_routes.dart';
@@ -52,53 +53,36 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(YSizes.defaultSpace),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Title & Sub-Title
-              Text(
-                YTexts.forgetPasswordTitle,
-                style: Theme.of(context).textTheme.headlineMedium,
+      body: PageBody(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// Title & Sub-Title
+            Text(
+              YTexts.forgetPasswordTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: YSizes.spaceBtwItems),
+            Text(
+              YTexts.forgetPasswordSubTitle,
+              style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                color: YAppColors.darkGrey,
+                fontWeight: FontWeight.w500,
               ),
-              const SizedBox(height: YSizes.spaceBtwItems),
-              Text(
-                YTexts.forgetPasswordSubTitle,
-                style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                  color: YAppColors.darkGrey,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: YSizes.spaceBtwSections * 2),
+            ),
+            const SizedBox(height: YSizes.spaceBtwSections * 2),
 
-              /// Text Field
-              Form(
-                key: _formKey,
-                autovalidateMode: _autovalidateMode,
-                child: TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: YValidator.validateEmail,
-                  decoration: InputDecoration(
-                    labelText: YTexts.email,
-                    prefixIcon: Icon(Iconsax.direct_right),
-                  ),
-                ),
-              ),
-              const SizedBox(height: YSizes.spaceBtwSections),
+            /// Text Field
+            Form(
+              key: _formKey,
+              autovalidateMode: _autovalidateMode,
+              child: EmailField(controller: _email),
+            ),
+            const SizedBox(height: YSizes.spaceBtwSections),
 
-              /// Submit Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _submit,
-                  child: Text(YTexts.submit),
-                ),
-              ),
-            ],
-          ),
+            /// Submit Button
+            AppButton(text: YTexts.submit, onPressed: _submit),
+          ],
         ),
       ),
     );

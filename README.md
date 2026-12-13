@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
 ![Dart](https://img.shields.io/badge/Dart-3.x-blue)
 ![State](https://img.shields.io/badge/State-Cubit%20(flutter__bloc)-purple)
-![Tests](https://img.shields.io/badge/tests-39%20passing-success)
+![Tests](https://img.shields.io/badge/tests-41%20passing-success)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-green)
 
 A complete shopping app: browse products by category and brand, search, pick colour and size,
@@ -22,7 +22,7 @@ Light and dark themes are supported throughout.
 | Browsing | Home, Store tabs per category, category pages grouped by brand, brand pages, "view all" lists with sorting |
 | Search | Live search by product name or brand |
 | Product details | Image gallery, colour and size choice (colour switches the photo), quantity, stock status, sale price and discount |
-| Reviews | Rating breakdown, review list, **write a review** (1–5 stars + comment with validation); the product's average and count update immediately |
+| Reviews | Rating breakdown, review list, **write a review** (1–5 stars + comment with validation), **one review per user** that can be edited; the product's average and count update immediately |
 | Cart | Same product + same variation merges, quantity limited by stock, live badge on the cart icon |
 | Checkout | Subtotal, shipping, tax and discount calculated in one place; coupons `YAS10` (10%) and `WELCOME20` (20%); payment method picker; selected address |
 | Orders | Placing an order saves it (newest first) and clears the cart |
@@ -65,6 +65,12 @@ Firebase or a REST API means writing one new repository class. No screen changes
 `presentation/widgets/` (for example `checkout_screen.dart` →
 `billing_details_card.dart`, `place_order_button.dart`, `payment_methods_bottom_sheet.dart`).
 
+**Don't repeat yourself:** anything used twice is built once in `core/common/widgets/` and
+screens only pass what changes. `AppButton` is the only button style, `PageBody` gives every
+screen the same scroll and padding, `StatusPageLayout` draws the success / verify / reset screens,
+`ExpandableText` handles every "Read More", `asPrice` formats every price and `AppNavigator`
+opens products and brands. Changing the design in one of these changes it everywhere.
+
 **State:** app-wide cubits (catalogue, cart, wishlist, addresses, checkout, orders, reviews, auth) are
 provided once in `App`. `ProductDetailsCubit` is created per product page by the router.
 
@@ -74,14 +80,14 @@ provided once in `App`. `ProductDetailsCubit` is created per product page by the
 flutter test
 ```
 
-39 tests:
+41 tests:
 
-- **28 unit tests:** the catalogue file (every product points to a real brand, category and image),
+- **29 unit tests:** the catalogue file (every product points to a real brand, category and image),
   pricing rules, the cart (merging, stock limit, removal), coupons and checkout totals, orders,
-  addresses, the wishlist and reviews (average rating, count, validation).
-- **11 widget tests:** product card (title, brand, sale tag, prices, add to cart, wishlist heart),
+  addresses, the wishlist and reviews (average rating, count, validation, one review per user).
+- **12 widget tests:** product card (title, brand, sale tag, prices, add to cart, wishlist heart),
   cart screen (empty state, totals, + and − buttons) and the review form (errors, error clears
-  when fixed, posting). They use a fake repository.
+  when fixed, posting, editing your own review). They use a fake repository.
 
 ## Run it
 
@@ -119,20 +125,21 @@ Every screen in the app, taken from the running build. Light mode first, then da
 | | | | |
 |---|---|---|---|
 | ![](screenshots/light/17_reviews.jpg) | ![](screenshots/light/18_write_review_errors.jpg) | ![](screenshots/light/19_write_review_filled.jpg) | ![](screenshots/light/20_reviews_after_post.jpg) |
+| ![](screenshots/light/21_edit_review.jpg) | ![](screenshots/light/22_reviews_after_edit.jpg) |   |   |
 
 #### Cart & checkout
 
 | | | | |
 |---|---|---|---|
-| ![](screenshots/light/21_cart.jpg) | ![](screenshots/light/22_checkout.jpg) | ![](screenshots/light/23_payment_methods.jpg) | ![](screenshots/light/24_order_success.jpg) |
-| ![](screenshots/light/25_orders.jpg) |   |   |   |
+| ![](screenshots/light/23_cart.jpg) | ![](screenshots/light/24_checkout.jpg) | ![](screenshots/light/25_payment_methods.jpg) | ![](screenshots/light/26_order_success.jpg) |
+| ![](screenshots/light/27_orders.jpg) |   |   |   |
 
 #### Account
 
 | | | | |
 |---|---|---|---|
-| ![](screenshots/light/26_wishlist.jpg) | ![](screenshots/light/27_account.jpg) | ![](screenshots/light/28_profile.jpg) | ![](screenshots/light/29_addresses.jpg) |
-| ![](screenshots/light/30_add_address_errors.jpg) |   |   |   |
+| ![](screenshots/light/28_wishlist.jpg) | ![](screenshots/light/29_account.jpg) | ![](screenshots/light/30_profile.jpg) | ![](screenshots/light/31_addresses.jpg) |
+| ![](screenshots/light/32_add_address_errors.jpg) |   |   |   |
 
 ### Dark mode
 
@@ -145,7 +152,8 @@ Every screen in the app, taken from the running build. Light mode first, then da
 
 Screenshots are taken from the web build by `tools/screenshots/take_screenshots.py`,
 which taps through the app like a user (open a product, pick a size, add to cart, apply a coupon,
-place an order, write a review).
+place an order, write a review, then edit it).
+`tools/screenshots/export.py` turns them into the images above.
 
 ## Current limits
 

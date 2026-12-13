@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
@@ -23,9 +24,10 @@ class CatalogBuilder extends StatelessWidget {
               children: [
                 Text(message, textAlign: TextAlign.center),
                 const SizedBox(height: YSizes.spaceBtwItems),
-                OutlinedButton(
+                AppButton.outlined(
+                  text: "Try again",
+                  fullWidth: false,
                   onPressed: () => context.read<CatalogCubit>().loadCatalog(),
-                  child: const Text("Try again"),
                 ),
               ],
             ),

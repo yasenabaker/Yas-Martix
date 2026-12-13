@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
@@ -44,25 +45,22 @@ class AddressScreen extends StatelessWidget {
               subTitle: "Tap + to add your first delivery address.",
             );
           }
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(YSizes.defaultSpace),
-              child: Column(
-                children: [
-                  Text(
-                    "Tap an address to deliver your orders there.",
-                    style: Theme.of(context).textTheme.bodyMedium,
+          return PageBody(
+            child: Column(
+              children: [
+                Text(
+                  "Tap an address to deliver your orders there.",
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: YSizes.spaceBtwItems),
+                for (final address in state.addresses)
+                  AddressCard(
+                    address: address,
+                    isSelected: address.id == state.selectedId,
+                    onTap: () => cubit.selectAddress(address.id),
+                    onDelete: () => cubit.deleteAddress(address.id),
                   ),
-                  const SizedBox(height: YSizes.spaceBtwItems),
-                  for (final address in state.addresses)
-                    AddressCard(
-                      address: address,
-                      isSelected: address.id == state.selectedId,
-                      onTap: () => cubit.selectAddress(address.id),
-                      onDelete: () => cubit.deleteAddress(address.id),
-                    ),
-                ],
-              ),
+              ],
             ),
           );
         },

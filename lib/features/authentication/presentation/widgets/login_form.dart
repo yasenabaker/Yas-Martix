@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/email_field.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
-import 'package:yas_martix/features/authentication/presentation/widgets/auth_submit_button.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/password_field.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/remember_me_and_forgot_password.dart';
 
@@ -65,15 +65,7 @@ class _LoginFormState extends State<LoginForm> {
             child: Column(
               children: [
                 /// Email
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: YValidator.validateEmail,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Iconsax.direct_right),
-                    labelText: YTexts.email,
-                  ),
-                ),
+                EmailField(controller: _email),
                 const SizedBox(height: YSizes.spaceBtwInputFields),
 
                 /// Password
@@ -94,7 +86,7 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: YSizes.spaceBtwSections),
 
                 /// Sign In Button
-                AuthSubmitButton(
+                AppButton(
                   text: YTexts.signIn,
                   isLoading: state.isLoading,
                   onPressed: _signIn,
@@ -102,14 +94,11 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: YSizes.spaceBtwItems),
 
                 /// Create Account Button
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => YHelperFunctions.navigateToScreen(
-                      context,
-                      AppRoutes.signUpScreen,
-                    ),
-                    child: const Text(YTexts.createAccount),
+                AppButton.outlined(
+                  text: YTexts.createAccount,
+                  onPressed: () => YHelperFunctions.navigateToScreen(
+                    context,
+                    AppRoutes.signUpScreen,
                   ),
                 ),
               ],

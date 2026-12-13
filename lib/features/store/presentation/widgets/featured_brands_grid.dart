@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/navigation/app_navigator.dart';
 import 'package:yas_martix/core/common/widgets/brands/brand_cart.dart';
 import 'package:yas_martix/core/common/widgets/layouts/grid_layout.dart';
-import 'package:yas_martix/core/helpers/helper_functions.dart';
-import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 /// Up to four featured brands; each opens its brand page.
@@ -24,11 +23,7 @@ class FeaturedBrandsGrid extends StatelessWidget {
           brand: brand,
           productsCount: catalog.productsByBrand(brand.id).length,
           showBorder: true,
-          onTap: () => YHelperFunctions.navigateToScreen(
-            context,
-            AppRoutes.brandProducts,
-            arguments: brand,
-          ),
+          onTap: () => AppNavigator.openBrand(context, brand),
         );
       },
     );

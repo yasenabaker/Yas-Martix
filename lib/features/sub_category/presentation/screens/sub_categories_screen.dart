@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
 import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
@@ -25,34 +26,31 @@ class SubCategoriesScreen extends StatelessWidget {
       ),
 
       /// Body
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(YSizes.defaultSpace),
-          child: CatalogBuilder(
-            builder: (context, catalog) {
-              final products = catalog.productsByCategory(category.id);
-              return Column(
-                children: [
-                  /// Banner
-                  RoundedImage(
-                    imageURL: category.banner,
-                    applyImageRadius: true,
-                    width: double.infinity,
-                  ),
-                  const SizedBox(height: YSizes.spaceBtwSections),
+      body: PageBody(
+        child: CatalogBuilder(
+          builder: (context, catalog) {
+            final products = catalog.productsByCategory(category.id);
+            return Column(
+              children: [
+                /// Banner
+                RoundedImage(
+                  imageURL: category.banner,
+                  applyImageRadius: true,
+                  width: double.infinity,
+                ),
+                const SizedBox(height: YSizes.spaceBtwSections),
 
-                  /// One row per brand
-                  for (final brand in catalog.brandsInCategory(category.id))
-                    BrandProductsRow(
-                      title: brand.name,
-                      products: products
-                          .where((product) => product.brandId == brand.id)
-                          .toList(),
-                    ),
-                ],
-              );
-            },
-          ),
+                /// One row per brand
+                for (final brand in catalog.brandsInCategory(category.id))
+                  BrandProductsRow(
+                    title: brand.name,
+                    products: products
+                        .where((product) => product.brandId == brand.id)
+                        .toList(),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

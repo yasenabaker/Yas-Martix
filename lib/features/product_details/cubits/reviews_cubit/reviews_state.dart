@@ -9,6 +9,16 @@ class ReviewsState {
   List<ReviewModel> reviewsFor(String productId) =>
       userReviews.where((review) => review.productId == productId).toList();
 
+  /// The review [userId] wrote for [productId], or null if they have not yet.
+  ReviewModel? reviewOf(String productId, String userId) {
+    for (final review in userReviews) {
+      if (review.productId == productId && review.userId == userId) {
+        return review;
+      }
+    }
+    return null;
+  }
+
   /// The catalogue rating and count combined with the reviews written in the app.
   RatingSummary summaryFor(ProductModel product) {
     final written = reviewsFor(product.id);

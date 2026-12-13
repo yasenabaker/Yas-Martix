@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
@@ -20,17 +21,16 @@ class SignOutButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (outlined) {
-      return SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: () => _signOut(context),
-          child: const Text("Logout"),
-        ),
+      return AppButton.outlined(
+        text: "Logout",
+        onPressed: () => _signOut(context),
       );
     }
-    return TextButton(
+    return AppButton.text(
+      text: "Sign Out",
+      foregroundColor: YAppColors.red,
+      fullWidth: false,
       onPressed: () => _signOut(context),
-      child: const Text("Sign Out", style: TextStyle(color: YAppColors.red)),
     );
   }
 }

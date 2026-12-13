@@ -34,6 +34,9 @@ and add one line to the index.
 | APP-14 | No way to write a review | Fixed (new feature) |
 | APP-15 | Form errors stayed visible after the input was fixed | Fixed |
 | APP-16 | Short review comments were centred | Fixed |
+| APP-17 | The store reply was centred, not aligned with the store name | Fixed |
+| APP-18 | Same UI code repeated across screens (buttons, page padding, status screens, email field, price text, navigation) | Fixed |
+| APP-19 | A user could post several reviews on the same product | Fixed |
 | TOOL-01 | `dart fix --apply` swapped imports for a package the project cannot use | Fixed, rule added |
 | TOOL-02 | Analyzer reports "material.dart is deprecated" | Expected, ignore |
 | TOOL-03 | `flutter pub get` edits `analysis_options.yaml` | Rule added |
@@ -47,6 +50,7 @@ and add one line to the index.
 | SHOT-06 | 10 screens were missing from the README | Fixed |
 | SHOT-07 | Typing into the review box failed | Fixed |
 | SHOT-08 | A script step failed because the previous one ended on another screen | Fixed |
+| SHOT-09 | Editing a review mixed the new text into the old one | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 
 ---
@@ -123,6 +127,32 @@ and add one line to the index.
 - **Cause:** the review card's `Column` used the default centre alignment; long texts hid it.
 - **Fix:** `crossAxisAlignment: CrossAxisAlignment.start` in `user_review_card.dart`.
 
+### APP-17: Store reply centred
+- **Symptom:** in the grey "Yas-Martix Store" box the reply text sat in the middle instead of starting under the name.
+- **Cause:** the box's inner `Column` had no `crossAxisAlignment`, so it centred; APP-16 fixed only the outer column.
+- **Fix:** the box is now its own widget, `store_reply_card.dart`, with `CrossAxisAlignment.start` and full width.
+- **Rule:** a `Column` of text inside a card always sets `crossAxisAlignment`.
+
+### APP-18: Repeated UI code (Don't Repeat Yourself)
+- **Symptom:** the same blocks were copied into many files: 16 full-width buttons (`SizedBox` + `ElevatedButton`), 16 screens with the same `SingleChildScrollView` + `Padding`, 3 status screens with the same image/title/subtitle layout, 3 email fields, 3 "Read More" texts, 6 price strings, 7 copies of the same navigation call, and the title/price block in both product cards. A design change had to be made in every copy.
+- **Fix:** one shared widget per pattern; screens only pass what changes:
+  - `core/common/widgets/buttons/app_button.dart`: `AppButton`, `AppButton.outlined`, `AppButton.text` (icon, loading, full width). Replaces `AuthSubmitButton`.
+  - `core/common/widgets/buttons/bottom_action_bar.dart`: the bottom button area (Checkout, Place Order, Write a Review).
+  - `core/common/widgets/layouts/page_body.dart`: scroll + default padding for 16 screens.
+  - `core/common/widgets/layouts/status_page_layout.dart`: success, verify email, reset password.
+  - `core/common/widgets/texts/expandable_text.dart`: description, review, store reply.
+  - `features/authentication/presentation/widgets/email_field.dart`.
+  - `core/extensions/price_extension.dart`: `240.asPrice` → `$240.00`.
+  - `core/navigation/app_navigator.dart`: `openProduct`, `openBrand`, `writeReview`.
+  - `products_cart/product_title_and_brand.dart` and `product_card_footer.dart` for both product cards (the horizontal card now also shows the old price on sale items).
+- **Verify:** no `ElevatedButton`/`OutlinedButton` left in feature code except special shapes (onboarding circle, coupon Apply, black Add To Cart) and dialog/link `TextButton`s.
+- **Rule:** before writing UI, look in `core/common/widgets/`. If a block appears a second time, make it a widget.
+
+### APP-19: Several reviews from the same user
+- **Symptom:** the same user could post unlimited reviews on one product, which inflated the count and skewed the average.
+- **Fix:** like Google Play and Amazon, one review per user per product. `ReviewModel.userId` (account email); `ReviewsCubit.submitReview` updates the existing review instead of adding one; `ReviewsState.reviewOf(productId, userId)`; `my_review_extension.dart` (`watchMyReview` / `readMyReview`). The button reads "Edit Your Review" and the form opens with the saved stars and text and an "Update Review" button.
+- **Verify:** "one review per user per product" in `reviews_cubit_test.dart`; "an existing review opens for editing" in `write_review_form_test.dart`.
+
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -194,6 +224,12 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** `tabs` ends on the search screen, so `lists` could not find "View All".
 - **Fix:** `lists` starts with `back(page)`.
 - **Rule:** each step should start by going to a known screen.
+
+### SHOT-09: Edited review text mixed with the old text
+- **Symptom:** in the dark run the edited review read "Very comfortable atill comfortable…".
+- **Cause:** `Control+A` was pressed before the Flutter text field had focus, so nothing was selected.
+- **Fix:** wait 0.8 s after clicking, go to the end and delete with Backspace, then type.
+- **Also:** README images are now produced by `tools/screenshots/export.py`; its lists decide which screens appear and their order (no manual renaming).
 
 ---
 

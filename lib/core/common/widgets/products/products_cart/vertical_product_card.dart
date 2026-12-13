@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/product_title_and_brand.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_footer.dart';
+import 'package:yas_martix/core/navigation/app_navigator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/styles/shadows.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
 import 'package:yas_martix/core/common/widgets/products/favorite_icon.dart';
-import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_add_button.dart';
 import 'package:yas_martix/core/common/widgets/products/sale_tag.dart';
-import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
-import 'package:yas_martix/core/common/widgets/texts/product_price_with_discount.dart';
-import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
-import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 class VerticalProductCard extends StatelessWidget {
@@ -27,11 +25,7 @@ class VerticalProductCard extends StatelessWidget {
     final brand = context.read<CatalogCubit>().brandOf(product);
 
     return GestureDetector(
-      onTap: () => YHelperFunctions.navigateToScreen(
-        context,
-        AppRoutes.productDetails,
-        arguments: product,
-      ),
+      onTap: () => AppNavigator.openProduct(context, product),
       child: Container(
         width: 180,
         padding: const EdgeInsets.all(1),
@@ -82,35 +76,16 @@ class VerticalProductCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: YSizes.sm),
               child: SizedBox(
                 width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ProductTitleText(title: product.title, smallSize: true),
-                    const SizedBox(height: YSizes.spaceBtwItems / 2),
-                    BrandTitleWithVerifyIcon(title: brand?.name ?? ""),
-                  ],
-                ),
+                child: ProductTitleAndBrand(product: product, brand: brand),
               ),
             ),
             const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                /// Price
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: YSizes.sm,
-                      bottom: YSizes.xs,
-                    ),
-                    child: ProductPriceWithDiscount(product: product),
-                  ),
-                ),
-
-                /// Add To Cart
-                ProductCardAddButton(product: product),
-              ],
+            ProductCardFooter(
+              product: product,
+              pricePadding: const EdgeInsets.only(
+                left: YSizes.sm,
+                bottom: YSizes.xs,
+              ),
             ),
           ],
         ),

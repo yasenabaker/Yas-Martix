@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -29,32 +30,29 @@ class UserProfileScreen extends StatelessWidget {
           final user = state.user;
           if (user == null) return const SizedBox.shrink();
 
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(YSizes.defaultSpace),
-              child: Column(
-                children: [
-                  /// Profile Picture
-                  ProfilePicture(image: user.image),
-                  const SizedBox(height: YSizes.spaceBtwItems / 2),
-                  const Divider(),
-                  const SizedBox(height: YSizes.spaceBtwItems),
+          return PageBody(
+            child: Column(
+              children: [
+                /// Profile Picture
+                ProfilePicture(image: user.image),
+                const SizedBox(height: YSizes.spaceBtwItems / 2),
+                const Divider(),
+                const SizedBox(height: YSizes.spaceBtwItems),
 
-                  /// Name & Username
-                  ProfileInformationSection(user: user),
-                  const SizedBox(height: YSizes.spaceBtwItems / 2),
-                  const Divider(),
-                  const SizedBox(height: YSizes.spaceBtwItems),
+                /// Name & Username
+                ProfileInformationSection(user: user),
+                const SizedBox(height: YSizes.spaceBtwItems / 2),
+                const Divider(),
+                const SizedBox(height: YSizes.spaceBtwItems),
 
-                  /// E-mail & Phone
-                  PersonalInformationSection(user: user),
-                  const Divider(),
-                  const SizedBox(height: YSizes.spaceBtwItems),
+                /// E-mail & Phone
+                PersonalInformationSection(user: user),
+                const Divider(),
+                const SizedBox(height: YSizes.spaceBtwItems),
 
-                  /// Sign Out
-                  const SignOutButton(),
-                ],
-              ),
+                /// Sign Out
+                const SignOutButton(),
+              ],
             ),
           );
         },

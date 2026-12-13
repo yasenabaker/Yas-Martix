@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/price_extension.dart';
+import 'package:yas_martix/core/common/widgets/buttons/bottom_action_bar.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/success_screen/success_screen.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
-import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
@@ -54,13 +56,10 @@ class PlaceOrderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(YSizes.defaultSpace),
-        child: ElevatedButton(
-          onPressed: () => _placeOrder(context),
-          child: Text("Place Order \$${summary.total.toStringAsFixed(2)}"),
-        ),
+    return BottomActionBar(
+      child: AppButton(
+        text: "Place Order ${summary.total.asPrice}",
+        onPressed: () => _placeOrder(context),
       ),
     );
   }

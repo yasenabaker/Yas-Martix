@@ -31,14 +31,23 @@ void main() {
   setUp(() => cubit = ReviewsCubit());
   tearDown(() => cubit.close());
 
+  const _otherUser = UserModel(
+    firstName: "Other",
+    lastName: "Buyer",
+    userName: "other",
+    email: "other@example.com",
+    phoneNumber: "01100000000",
+    image: "other.png",
+  );
+
   test("a new review is stored first and linked to the product", () {
-    cubit.addReview(
+    cubit.submitReview(
       product: _product,
-      user: _user,
+      user: _otherUser,
       rating: 3,
       comment: "First review here",
     );
-    final second = cubit.addReview(
+    final mine = cubit.submitReview(
       product: _product,
       user: _user,
       rating: 5,
@@ -47,15 +56,39 @@ void main() {
 
     final reviews = cubit.state.reviewsFor("p1");
     expect(reviews.length, 2);
-    expect(reviews.first.id, second.id);
-    expect(second.comment, "Second review here");
-    expect(second.userName, "Test User");
+    expect(reviews.first.id, mine.id);
+    expect(mine.comment, "Second review here");
+    expect(mine.userName, "Test User");
+    expect(cubit.state.reviewOf("p1", _user.email)?.id, mine.id);
     expect(cubit.state.reviewsFor("other"), isEmpty);
+  });
+
+  test("one review per user per product: submitting again updates it", () {
+    final first = cubit.submitReview(
+      product: _product,
+      user: _user,
+      rating: 2,
+      comment: "Not great at first",
+    );
+    final updated = cubit.submitReview(
+      product: _product,
+      user: _user,
+      rating: 5,
+      comment: "Better after a week",
+    );
+
+    final reviews = cubit.state.reviewsFor("p1");
+    expect(reviews.length, 1);
+    expect(updated.id, first.id);
+    expect(reviews.single.rating, 5);
+    expect(reviews.single.comment, "Better after a week");
+    // The count does not grow when a review is edited.
+    expect(cubit.state.summaryFor(_product).count, 5);
   });
 
   test("average and count include the new review", () {
     // catalogue: 4 reviews averaging 4.0 -> total 16; add a 5 -> 21 / 5 = 4.2
-    cubit.addReview(
+    cubit.submitReview(
       product: _product,
       user: _user,
       rating: 5,
@@ -68,15 +101,15 @@ void main() {
   });
 
   test("rating is kept between 1 and 5", () {
-    final low = cubit.addReview(
+    final low = cubit.submitReview(
       product: _product,
       user: _user,
       rating: 0,
       comment: "Low rating test",
     );
-    final high = cubit.addReview(
+    final high = cubit.submitReview(
       product: _product,
-      user: _user,
+      user: _otherUser,
       rating: 9,
       comment: "High rating test",
     );

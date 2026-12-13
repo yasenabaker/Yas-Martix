@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
@@ -13,17 +14,14 @@ class BuyNowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<ProductDetailsCubit>();
 
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: cubit.product.inStock
-            ? () {
-                cubit.addSelectionToCart(context.read<CartCubit>());
-                YHelperFunctions.navigateToScreen(context, AppRoutes.cart);
-              }
-            : null,
-        child: const Text("Buy Now"),
-      ),
+    return AppButton(
+      text: "Buy Now",
+      onPressed: cubit.product.inStock
+          ? () {
+              cubit.addSelectionToCart(context.read<CartCubit>());
+              YHelperFunctions.navigateToScreen(context, AppRoutes.cart);
+            }
+          : null,
     );
   }
 }

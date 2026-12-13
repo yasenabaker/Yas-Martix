@@ -6,6 +6,9 @@ class ReviewModel {
 
   /// The reviewed product, or [anyProduct] for the shared sample reviews.
   final String productId;
+
+  /// Who wrote it (the account email). Empty for catalogue reviews.
+  final String userId;
   final String userName;
   final String userImage;
   final double rating;
@@ -18,6 +21,7 @@ class ReviewModel {
   const ReviewModel({
     required this.id,
     this.productId = anyProduct,
+    this.userId = "",
     required this.userName,
     required this.userImage,
     required this.rating,
@@ -30,6 +34,7 @@ class ReviewModel {
     return ReviewModel(
       id: json["id"] as String,
       productId: json["productId"] as String? ?? anyProduct,
+      userId: json["userId"] as String? ?? "",
       userName: json["userName"] as String,
       userImage: json["userImage"] as String,
       rating: (json["rating"] as num).toDouble(),

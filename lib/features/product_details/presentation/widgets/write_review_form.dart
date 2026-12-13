@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/my_review_extension.dart';
+import 'package:iconsax/iconsax.dart';
+import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -32,6 +35,21 @@ class _WriteReviewFormState extends State<WriteReviewForm> {
   double _rating = 0;
   bool _showRatingError = false;
 
+  /// True when the user already reviewed this product: the form opens
+  /// with their review and saving updates it.
+  bool _isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final myReview = context.readMyReview(widget.product.id);
+    if (myReview != null) {
+      _isEditing = true;
+      _rating = myReview.rating;
+      _comment.text = myReview.comment;
+    }
+  }
+
   @override
   void dispose() {
     _comment.dispose();
@@ -53,13 +71,18 @@ class _WriteReviewFormState extends State<WriteReviewForm> {
       );
       return;
     }
-    context.read<ReviewsCubit>().addReview(
+    context.read<ReviewsCubit>().submitReview(
       product: widget.product,
       user: user,
       rating: _rating,
       comment: _comment.text,
     );
-    YHelperFunctions.showSnackBar(context, "Thank you! Your review is posted");
+    YHelperFunctions.showSnackBar(
+      context,
+      _isEditing
+          ? "Your review is updated"
+          : "Thank you! Your review is posted",
+    );
     Navigator.of(context).pop();
   }
 
@@ -111,13 +134,11 @@ class _WriteReviewFormState extends State<WriteReviewForm> {
           const SizedBox(height: YSizes.spaceBtwSections),
 
           /// Submit
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              key: WriteReviewForm.submitButtonKey,
-              onPressed: _submit,
-              child: const Text("Post Review"),
-            ),
+          AppButton(
+            key: WriteReviewForm.submitButtonKey,
+            text: _isEditing ? "Update Review" : "Post Review",
+            icon: Iconsax.send_1,
+            onPressed: _submit,
           ),
         ],
       ),
