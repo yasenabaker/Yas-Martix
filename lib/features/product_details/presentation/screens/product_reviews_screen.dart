@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
-import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
-import 'package:yas_martix/features/product_details/presentation/widgets/overall_product_ratings.dart';
-import 'package:yas_martix/features/product_details/presentation/widgets/product_rating_bar_indicator.dart';
-import 'package:yas_martix/features/product_details/presentation/widgets/user_review_card.dart';
+import 'package:yas_martix/features/product_details/presentation/widgets/rating_summary_section.dart';
+import 'package:yas_martix/features/product_details/presentation/widgets/reviews_list.dart';
+import 'package:yas_martix/features/product_details/presentation/widgets/write_review_button.dart';
 
 class ProductReviewsScreen extends StatelessWidget {
   final ProductModel product;
@@ -37,27 +36,19 @@ class ProductReviewsScreen extends StatelessWidget {
               ),
               const SizedBox(height: YSizes.spaceBtwItems),
 
-              /// Overall Product Ratings
-              OverallProductRatings(rating: product.rating),
-              ProductRatingBarIndicator(rating: product.rating),
-              Text(
-                "${product.reviewsCount} reviews",
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              /// Average, star bars & count
+              RatingSummarySection(product: product),
               const SizedBox(height: YSizes.spaceBtwSections),
 
-              /// User Reviews List
-              CatalogBuilder(
-                builder: (context, catalog) => Column(
-                  children: catalog.reviews
-                      .map((review) => UserReviewCard(review: review))
-                      .toList(),
-                ),
-              ),
+              /// Reviews
+              ReviewsList(product: product),
             ],
           ),
         ),
       ),
+
+      /// Write a Review
+      bottomNavigationBar: WriteReviewButton(product: product),
     );
   }
 }

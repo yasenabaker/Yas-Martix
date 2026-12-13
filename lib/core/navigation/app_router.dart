@@ -27,6 +27,7 @@ import 'package:yas_martix/features/personalization/presentation/screens/profile
 import 'package:yas_martix/features/product_details/cubits/product_details_cubit/product_details_cubit.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_reviews_screen.dart';
+import 'package:yas_martix/features/product_details/presentation/screens/write_review_screen.dart';
 import 'package:yas_martix/features/sub_category/presentation/screens/sub_categories_screen.dart';
 
 class AppRouter {
@@ -107,6 +108,9 @@ class AppRouter {
 
       case AppRoutes.productReviews when args is ProductModel:
         return page(ProductReviewsScreen(product: args));
+
+      case AppRoutes.writeReview when args is ProductModel:
+        return page(WriteReviewScreen(product: args));
 
       case AppRoutes.productDetails when args is ProductModel:
         return page(

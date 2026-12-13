@@ -10,6 +10,7 @@ class AppRoutes {
   static const String navigationMenu = "/navigation_menu";
   static const String productDetails = "/product-details";
   static const String productReviews = "/product-reviews";
+  static const String writeReview = "/write-review";
   static const String cart = "/cart";
   static const String order = "/order";
   static const String checkout = "/checkout";

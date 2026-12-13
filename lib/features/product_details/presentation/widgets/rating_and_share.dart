@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/reviews_cubit.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -12,6 +14,8 @@ class RatingAndShare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final summary = context.watch<ReviewsCubit>().state.summaryFor(product);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -24,10 +28,10 @@ class RatingAndShare extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: product.rating.toStringAsFixed(1),
+                    text: summary.rating.toStringAsFixed(1),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  TextSpan(text: " (${product.reviewsCount})"),
+                  TextSpan(text: " (${summary.count})"),
                 ],
               ),
             ),

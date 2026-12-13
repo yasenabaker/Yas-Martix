@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
+import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
 import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/reviews_cubit.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 import 'package:yas_martix/features/wishlist/cubits/wishlist_cubit/wishlist_cubit.dart';
 
@@ -22,6 +24,8 @@ class TestCubits {
   final CatalogCubit catalog = CatalogCubit(FakeShopRepository());
   final CartCubit cart = CartCubit();
   final WishlistCubit wishlist = WishlistCubit();
+  final AuthCubit auth = AuthCubit();
+  final ReviewsCubit reviews = ReviewsCubit();
 
   Future<void> load() => catalog.loadCatalog();
 
@@ -34,6 +38,8 @@ class TestCubits {
         BlocProvider.value(value: catalog),
         BlocProvider.value(value: cart),
         BlocProvider.value(value: wishlist),
+        BlocProvider.value(value: auth),
+        BlocProvider.value(value: reviews),
       ],
       child: MaterialApp(
         theme: YAppTheme.lightTheme,
@@ -46,5 +52,7 @@ class TestCubits {
     catalog.close();
     cart.close();
     wishlist.close();
+    auth.close();
+    reviews.close();
   }
 }

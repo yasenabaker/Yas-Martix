@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/reviews_cubit.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
@@ -12,6 +14,7 @@ class ProductReviewsLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final count = context.watch<ReviewsCubit>().state.summaryFor(product).count;
     void openReviews() => YHelperFunctions.navigateToScreen(
       context,
       AppRoutes.productReviews,
@@ -23,10 +26,7 @@ class ProductReviewsLink extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SectionHeading(
-            title: "Reviews (${product.reviewsCount})",
-            showSectionButton: false,
-          ),
+          SectionHeading(title: "Reviews ($count)", showSectionButton: false),
           IconButton(
             onPressed: openReviews,
             tooltip: "Open reviews",

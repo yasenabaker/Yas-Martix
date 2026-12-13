@@ -10,6 +10,7 @@ import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
 import 'package:yas_martix/features/checkout/cubits/checkout_cubit/checkout_cubit.dart';
 import 'package:yas_martix/features/order/cubits/order_cubit/order_cubit.dart';
 import 'package:yas_martix/features/personalization/cubits/address_cubit/address_cubit.dart';
+import 'package:yas_martix/features/product_details/cubits/reviews_cubit/reviews_cubit.dart';
 import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 import 'package:yas_martix/features/wishlist/cubits/wishlist_cubit/wishlist_cubit.dart';
 
@@ -34,6 +35,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => AddressCubit()),
         BlocProvider(create: (_) => CheckoutCubit()),
         BlocProvider(create: (_) => OrderCubit()),
+        BlocProvider(create: (_) => ReviewsCubit()),
       ],
       child: MaterialApp(
         title: "Yas-Martix",

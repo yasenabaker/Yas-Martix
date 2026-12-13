@@ -1,5 +1,11 @@
 class ReviewModel {
+  /// Matches every product in the demo catalogue.
+  static const String anyProduct = "*";
+
   final String id;
+
+  /// The reviewed product, or [anyProduct] for the shared sample reviews.
+  final String productId;
   final String userName;
   final String userImage;
   final double rating;
@@ -11,6 +17,7 @@ class ReviewModel {
 
   const ReviewModel({
     required this.id,
+    this.productId = anyProduct,
     required this.userName,
     required this.userImage,
     required this.rating,
@@ -22,6 +29,7 @@ class ReviewModel {
   factory ReviewModel.fromJson(Map<String, dynamic> json) {
     return ReviewModel(
       id: json["id"] as String,
+      productId: json["productId"] as String? ?? anyProduct,
       userName: json["userName"] as String,
       userImage: json["userImage"] as String,
       rating: (json["rating"] as num).toDouble(),
@@ -30,4 +38,6 @@ class ReviewModel {
       storeReply: json["storeReply"] as String? ?? "",
     );
   }
+
+  bool isFor(String id) => productId == anyProduct || productId == id;
 }
