@@ -20,6 +20,10 @@ class SignUpForm extends StatefulWidget {
 
 class _SignUpFormState extends State<SignUpForm> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
   final _userName = TextEditingController();
@@ -44,6 +48,7 @@ class _SignUpFormState extends State<SignUpForm> {
   }
 
   Future<void> _signUp() async {
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
     if (!_acceptedTerms) {
       YHelperFunctions.showSnackBar(
@@ -69,6 +74,7 @@ class _SignUpFormState extends State<SignUpForm> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

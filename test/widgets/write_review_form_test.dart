@@ -41,6 +41,28 @@ void main() {
     expect(cubits.reviews.state.userReviews, isEmpty);
   });
 
+  testWidgets("the comment error disappears as soon as it is fixed", (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await submit(tester);
+    expect(
+      find.text("Please write a few words about the product"),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(WriteReviewForm.commentFieldKey),
+      "A long enough comment",
+    );
+    await tester.pump();
+
+    expect(
+      find.text("Please write a few words about the product"),
+      findsNothing,
+    );
+  });
+
   testWidgets("a rating and a comment post the review", (tester) async {
     await pumpForm(tester);
 

@@ -20,6 +20,10 @@ class LoginForm extends StatefulWidget {
 
 class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _rememberMe = true;
@@ -32,6 +36,7 @@ class _LoginFormState extends State<LoginForm> {
   }
 
   void _signIn() {
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     context.read<AuthCubit>().login(
@@ -52,6 +57,7 @@ class _LoginFormState extends State<LoginForm> {
       builder: (context, state) {
         return Form(
           key: _formKey,
+          autovalidateMode: _autovalidateMode,
           child: Padding(
             padding: const EdgeInsets.symmetric(
               vertical: YSizes.spaceBtwSections,

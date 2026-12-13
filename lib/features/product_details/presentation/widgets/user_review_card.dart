@@ -17,6 +17,7 @@ class UserReviewCard extends StatelessWidget {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

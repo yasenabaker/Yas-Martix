@@ -17,6 +17,10 @@ class AddressForm extends StatefulWidget {
 
 class _AddressFormState extends State<AddressForm> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _street = TextEditingController();
@@ -42,6 +46,7 @@ class _AddressFormState extends State<AddressForm> {
   }
 
   void _save() {
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
     context.read<AddressCubit>().addAddress(
       name: _name.text,
@@ -60,6 +65,7 @@ class _AddressFormState extends State<AddressForm> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         children: [
           AddressTextField(

@@ -18,6 +18,10 @@ class ForgetPasswordScreen extends StatefulWidget {
 
 class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _email = TextEditingController();
 
   @override
@@ -27,6 +31,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   }
 
   void _submit() {
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
     YHelperFunctions.navigateToScreen(
       context,
@@ -71,6 +76,7 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
               /// Text Field
               Form(
                 key: _formKey,
+                autovalidateMode: _autovalidateMode,
                 child: TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,

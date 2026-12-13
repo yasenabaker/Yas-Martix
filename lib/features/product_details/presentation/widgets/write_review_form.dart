@@ -24,6 +24,10 @@ class WriteReviewForm extends StatefulWidget {
 
 class _WriteReviewFormState extends State<WriteReviewForm> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _comment = TextEditingController();
   double _rating = 0;
   bool _showRatingError = false;
@@ -37,6 +41,7 @@ class _WriteReviewFormState extends State<WriteReviewForm> {
   void _submit() {
     final ratingMissing = _rating < 1;
     setState(() => _showRatingError = ratingMissing);
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     final commentValid = _formKey.currentState!.validate();
     if (ratingMissing || !commentValid) return;
 
@@ -64,6 +69,7 @@ class _WriteReviewFormState extends State<WriteReviewForm> {
 
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

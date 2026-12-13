@@ -39,6 +39,10 @@ class EditValueDialog extends StatefulWidget {
 
 class _EditValueDialogState extends State<EditValueDialog> {
   final _formKey = GlobalKey<FormState>();
+
+  /// Validate only after the first submit, then on every change,
+  /// so errors disappear as soon as the user fixes them.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialValue,
   );
@@ -50,6 +54,7 @@ class _EditValueDialogState extends State<EditValueDialog> {
   }
 
   void _save() {
+    setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
     widget.onSave(_controller.text.trim());
     Navigator.of(context).pop();
@@ -61,6 +66,7 @@ class _EditValueDialogState extends State<EditValueDialog> {
       title: Text("Edit ${widget.title}"),
       content: Form(
         key: _formKey,
+        autovalidateMode: _autovalidateMode,
         child: TextFormField(
           controller: _controller,
           autofocus: true,
