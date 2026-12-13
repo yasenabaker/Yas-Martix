@@ -1,0 +1,183 @@
+# Issues Log
+
+Every problem found while working on Yas-Martix: what happened, why, how it was fixed,
+and where the fix lives. **Before debugging something, search this file first** (by ID or keyword).
+
+How to add an entry: copy the template at the end, give it the next ID in its group,
+and add one line to the index.
+
+| Group | Meaning |
+|---|---|
+| `APP` | Bug or weakness in the app code |
+| `TOOL` | Flutter / Dart tooling behaviour |
+| `GIT` | Git and GitHub |
+| `SHOT` | Screenshots and the screenshot script |
+| `ENV` | The build environment |
+
+## Index
+
+| ID | Problem | Status |
+|---|---|---|
+| APP-01 | Screens showed the same hard-coded product everywhere | Fixed |
+| APP-02 | 35 buttons did nothing (`onPressed: () {}`) | Fixed |
+| APP-03 | Misspelled names (`spaceBtwItmes`, `Horizental`, ...) | Fixed |
+| APP-04 | README promised Firebase, code had none | Fixed |
+| APP-05 | Login and splash used the course's "T" logo | Fixed |
+| APP-06 | Yas Martix logo looked tiny | Fixed |
+| APP-07 | Phone validator rejected Egyptian numbers | Fixed |
+| APP-08 | Risk of navigating twice after sign-up | Fixed |
+| APP-09 | Widgets cast `state as CatalogLoaded` (crash risk) | Fixed |
+| APP-10 | Default counter test always failed | Fixed |
+| APP-11 | Unused HTTP helper with a broken URL | Fixed |
+| APP-12 | Big screens with all UI in one `build` method | Fixed |
+| APP-13 | Add-to-cart logic lived inside a widget | Fixed |
+| TOOL-01 | `dart fix --apply` swapped imports for a package the project cannot use | Fixed, rule added |
+| TOOL-02 | Analyzer reports "material.dart is deprecated" | Expected, ignore |
+| TOOL-03 | `flutter pub get` edits `analysis_options.yaml` | Rule added |
+| TOOL-04 | `dart format lib` reformatted files nobody changed | Rule added |
+| GIT-01 | Pushed to `main`, but the default branch is `master` | Fixed, one cleanup left |
+| SHOT-01 | README mixed light and dark screenshots | Fixed |
+| SHOT-02 | Coupon code was not typed in the light run | Fixed |
+| SHOT-03 | Tooltips, hover highlights and scrollbars in screenshots | Fixed |
+| SHOT-04 | Tapping "Nike" or "My Orders" by exact text failed | Fixed |
+| SHOT-05 | Order total looked wrong ($420.80 vs $383.00) | Not a bug |
+| ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
+
+---
+
+## APP: app code
+
+### APP-01: Same hard-coded product on every screen
+- **Symptom:** every card said "Green Nike Air Shoes", every category was "Shoes".
+- **Cause:** widgets had no parameters; text and prices were written inside them.
+- **Fix:** added models, `ShopRepository` + `LocalShopRepository` (`assets/data/catalog.json`) and `CatalogCubit`. Widgets now take a `ProductModel` / `BrandModel` / `CategoryModel`.
+- **Where:** `lib/core/data/`, `lib/features/store/cubits/catalog_cubit/`, product cards in `lib/core/common/widgets/products/products_cart/`.
+- **Verify:** `test/data/catalog_test.dart`, `test/widgets/product_card_test.dart`.
+
+### APP-02: Buttons that did nothing
+- **Symptom:** 35 handlers were `() {}`.
+- **Fix:** each one now calls a cubit or opens a screen. Features not built yet show "coming in the next version".
+- **Find more:** `grep -rn "onPressed: () {}\|onTap: () {}" lib`.
+
+### APP-03: Misspelled names
+- **Cause:** typos copied across the project (`spaceBtwItmes` ×87, `Horizental`, `Elvated`, `Profress`, `branProducts`, `api_contants`, ...).
+- **Fix:** renamed files with `git mv` and identifiers with `sed` in one commit (`refactor: fix misspelled ...`).
+- **Rule:** fix a misspelled name everywhere at once, then run `flutter analyze`.
+
+### APP-04: README described features that did not exist
+- **Fix:** README rewritten to list only what works, with a "Current limits" section.
+- **Rule:** never claim a feature in the README before it is in the code.
+
+### APP-05 / APP-06: Logo
+- **Cause:** `YImageStrings.lightAppLogo/darkAppLogo` pointed to `t-store-*` files; the real logo PNGs had large empty margins.
+- **Fix:** cropped copies `assets/logos/yas_martix_logo_light.png` / `_dark.png`, used in `image_strings.dart` and the `flutter_native_splash` section of `pubspec.yaml` (then `dart run flutter_native_splash:create`).
+
+### APP-07: Phone validator
+- **Cause:** regex accepted exactly 10 digits (US format). `01012345678` has 11.
+- **Fix:** `YValidator.validatePhoneNumber` accepts 10–15 digits with optional `+`, spaces and dashes.
+
+### APP-08: Double navigation after sign-up
+- **Cause:** `LoginForm` listens for `isLoggedIn` and navigates. If sign-up set `isLoggedIn` while the login screen was still in the stack, both would navigate.
+- **Fix:** `signUp` saves the user without logging in. The success screen first removes all auth screens, then calls `AuthCubit.completeSignUp()`.
+- **Where:** `auth_cubit.dart`, `SuccessScreenArgs.accountCreated()` in `success_screen.dart`.
+
+### APP-09: Unsafe `as CatalogLoaded` casts
+- **Cause:** cards did `context.read<CatalogCubit>().state as CatalogLoaded`, which throws if the catalogue is not loaded.
+- **Fix:** `CatalogCubit.brandOf(product)` returns `null` until loaded; widgets handle `null`.
+- **Find more:** `grep -rn "as CatalogLoaded" lib` should only match test helpers.
+
+### APP-10: Failing default test
+- **Fix:** deleted `test/widget_test.dart`; added unit tests (`test/data`, `test/cubits`) and widget tests (`test/widgets`). Run `flutter test`.
+
+### APP-11: Placeholder HTTP helper
+- **Cause:** `core/network/http_client.dart` had `https//your-base-api-url.com` (missing `:`) and was unused.
+- **Fix:** removed it, the empty `api_constants.dart` and the `http` dependency.
+
+### APP-12: Large screens
+- **Rule (project style):** a screen only arranges sections; each section is its own widget file in `presentation/widgets/`.
+- **Done for:** profile, settings, add address, checkout, home, store, category, product details, cart, search, login and sign-up forms.
+
+### APP-13: Logic inside widgets
+- **Cause:** "add the selected colour/size/quantity to the cart" was a static method on a widget.
+- **Fix:** `ProductDetailsCubit.addSelectionToCart(CartCubit)`. Widgets call cubits; cubits hold the logic.
+
+---
+
+## TOOL: Flutter / Dart tooling
+
+### TOOL-01: `dart fix --apply` swapped the imports
+- **Symptom:** 139 files suddenly imported `package:material_ui/material_ui.dart`; the analyzer showed many errors.
+- **Cause:** a newer Flutter (3.47+) moved Material to a separate package, and `dart fix` migrated to it. The project's SDK does not have that package.
+- **Fix:** `sed` back to `package:flutter/material.dart` and `package:flutter/cupertino.dart`.
+- **Rule:** **do not run `dart fix --apply`** on this project with a newer SDK than the one in `pubspec.yaml`.
+
+### TOOL-02: "material.dart is deprecated" infos
+- **Cause:** same as TOOL-01, only on Flutter 3.47+.
+- **Action:** ignore them. When checking the code, filter them out:
+  `flutter analyze | grep -v "is deprecated and shouldn't"`.
+
+### TOOL-03: `analysis_options.yaml` changes by itself
+- **Cause:** newer `flutter pub get` / `flutter analyze` adds an `analyzer: exclude:` block.
+- **Rule:** `git checkout analysis_options.yaml` before committing, unless you meant to change it.
+
+### TOOL-04: `dart format lib` touched untouched files
+- **Rule:** format only the files you changed:
+  `dart format $(git status --short | awk '{print $2}' | grep '\.dart$')`.
+
+---
+
+## GIT
+
+### GIT-01: Pushed to `main`, default branch is `master`
+- **Cause:** assumed the default branch was `main`.
+- **Fix:** pushed to `master`. Check first with `git ls-remote --symref origin HEAD`.
+- **Left to do:** delete the extra remote branch `main` from GitHub (Branches page). Deleting it from the build environment was refused by its network proxy.
+
+---
+
+## SHOT: screenshots
+
+The script is `tools/screenshots/take_screenshots.py`. The comments in it point back to these IDs.
+
+### SHOT-01: Light and dark mixed together
+- **Cause:** a dark checkout image was used in the light gallery because the light run missed the coupon (SHOT-02).
+- **Fix:** `screenshots/light/` and `screenshots/dark/`, separate README sections, separate preview images.
+- **Rule:** never mix themes in one gallery; retake instead of substituting.
+
+### SHOT-02: Coupon not typed
+- **Cause:** Playwright `fill()` does not reach Flutter web text fields.
+- **Fix:** `type_into_first_textbox()`: click the field, then `keyboard.type(..., delay=80)`.
+
+### SHOT-03: Tooltips, highlights and scrollbars
+- **Cause:** the mouse stayed on the last tapped button (tooltip), on a tab (hover highlight) or over a scroll area (web scrollbar).
+- **Fix:** `shot()` moves the mouse outside the page (`1500,1500`) and waits 1.8 s before capturing.
+
+### SHOT-04: Exact-text taps failed on tiles
+- **Cause:** Flutter merges a tile's title and subtitle (or brand name and product count) into one semantics node, so exact text "Nike" does not exist on its own.
+- **Fix:** tap a unique part, e.g. "In-progress and completed orders" or "4 products".
+
+### SHOT-05: "Wrong" order total
+- **Not an app bug.** In that run the coupon was not typed (SHOT-02), so the order was correctly placed without the discount. Checkout and the saved order always use the same `CheckoutSummary`.
+
+---
+
+## ENV: build environment
+
+### ENV-01: Flutter could not be downloaded
+- **Cause:** the workspace network blocked `storage.googleapis.com` (Flutter SDK) and `pub.dev` (packages).
+- **Fix:** both hosts were allowed in Claude settings → Capabilities.
+- **Also:** build the web version with `--no-web-resources-cdn` so CanvasKit is bundled instead of loaded from Google's CDN.
+
+---
+
+## Template
+
+```markdown
+### GROUP-NN: short title
+- **Symptom:** what you saw
+- **Cause:** why it happened
+- **Fix:** what changed
+- **Where:** files / commit
+- **Verify:** test or command
+- **Rule:** how to avoid it next time (optional)
+```
