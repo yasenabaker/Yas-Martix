@@ -53,8 +53,17 @@ class YHelperFunctions {
     );
   }
 
-  static void navigateToScreen(BuildContext context, String rout) {
-    Navigator.of(context, rootNavigator: true).pushNamed(rout);
+  static void navigateToScreen(
+    BuildContext context,
+    String route, {
+    Object? arguments,
+  }) {
+    Navigator.of(context, rootNavigator: true).pushNamed(route, arguments: arguments);
+  }
+
+  /// Opens a screen and removes every screen behind it (used after login / logout).
+  static void navigateAndRemoveUntil(BuildContext context, String route) {
+    Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(route, (_) => false);
   }
 
   static String truncateText(String text, int maxLength) {

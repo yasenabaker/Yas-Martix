@@ -1,0 +1,26 @@
+import 'package:yas_martix/core/data/models/brand_model.dart';
+import 'package:yas_martix/core/data/models/category_model.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/models/review_model.dart';
+
+/// Everything the UI needs from the store catalogue.
+///
+/// The app depends on this contract only, so the local JSON source can be
+/// replaced by Firebase or a REST API without touching any screen or cubit.
+abstract class ShopRepository {
+  Future<CatalogData> fetchCatalog();
+}
+
+class CatalogData {
+  final List<CategoryModel> categories;
+  final List<BrandModel> brands;
+  final List<ProductModel> products;
+  final List<ReviewModel> reviews;
+
+  const CatalogData({
+    required this.categories,
+    required this.brands,
+    required this.products,
+    required this.reviews,
+  });
+}

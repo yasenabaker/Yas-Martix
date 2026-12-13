@@ -1,0 +1,117 @@
+{
+  "categories": [
+    { "id": "shoes", "name": "Shoes", "image": "assets/icons/categories/icons8-shoes-64.png", "banner": "assets/images/banners/banner_3.jpg", "isFeatured": true },
+    { "id": "clothes", "name": "Clothes", "image": "assets/icons/categories/icons8-tailors-dummy-64.png", "banner": "assets/images/banners/banner_2.jpg", "isFeatured": true },
+    { "id": "electronics", "name": "Electronics", "image": "assets/icons/categories/icons8-smartphone-64.png", "banner": "assets/images/banners/banner_4.jpg", "isFeatured": true },
+    { "id": "animals", "name": "Animals", "image": "assets/icons/categories/icons8-dog-heart-64.png", "banner": "assets/images/banners/banner_2.jpg", "isFeatured": true },
+    { "id": "sports", "name": "Sports", "image": "assets/icons/categories/icons8-bowling-64.png", "banner": "assets/images/banners/banner_3.jpg", "isFeatured": true },
+    { "id": "furniture", "name": "Furniture", "image": "assets/icons/categories/icons8-dining-chair-64.png", "banner": "assets/images/banners/banner_4.jpg", "isFeatured": false }
+  ],
+  "brands": [
+    { "id": "nike", "name": "Nike", "image": "assets/icons/brands/nike.png", "isFeatured": true },
+    { "id": "jordan", "name": "Jordan", "image": "assets/icons/brands/jordan-logo.png", "isFeatured": true },
+    { "id": "adidas", "name": "Adidas", "image": "assets/icons/brands/adidas-logo.png", "isFeatured": true },
+    { "id": "zara", "name": "Zara", "image": "assets/icons/brands/zara-logo.png", "isFeatured": true },
+    { "id": "puma", "name": "Puma", "image": "assets/icons/brands/puma-logo.png", "isFeatured": false },
+    { "id": "samsung", "name": "Samsung", "image": "assets/icons/categories/icons8-smartphone-64.png", "isFeatured": false },
+    { "id": "tomi", "name": "Tomi", "image": "assets/icons/categories/icons8-dog-heart-64.png", "isFeatured": false }
+  ],
+  "products": [
+    {
+      "id": "p001", "title": "Air Jordan High Black & Red", "brandId": "jordan", "categoryIds": ["shoes", "sports"],
+      "price": 220, "salePrice": 189, "stock": 14, "rating": 4.8, "reviewsCount": 128, "isFeatured": true,
+      "description": "A modern take on a basketball classic. Full-grain leather upper, cushioned midsole and a grippy rubber outsole for all-day comfort on and off the court.",
+      "images": ["assets/images/products/NikeAirJOrdonBlackRed.png", "assets/images/products/NikeAirJOrdonWhiteRed.png", "assets/images/products/NikeAirJOrdonOrange.png"],
+      "colors": ["Black", "Red", "White"], "sizes": ["EU 40", "EU 41", "EU 42", "EU 43", "EU 44"]
+    },
+    {
+      "id": "p002", "title": "Air Jordan Low Blue", "brandId": "jordan", "categoryIds": ["shoes"],
+      "price": 175, "salePrice": 0, "stock": 9, "rating": 4.6, "reviewsCount": 74, "isFeatured": false,
+      "description": "Low-top silhouette with a soft padded collar. Lightweight and easy to pair with everyday outfits.",
+      "images": ["assets/images/products/NikeAirJordonSingleBlue.png", "assets/images/products/NikeAirJordonSingleOrange.png"],
+      "colors": ["Blue", "Yellow"], "sizes": ["EU 39", "EU 40", "EU 41", "EU 42"]
+    },
+    {
+      "id": "p003", "title": "Air Jordan White & Magenta", "brandId": "jordan", "categoryIds": ["shoes"],
+      "price": 199, "salePrice": 159, "stock": 5, "rating": 4.5, "reviewsCount": 41, "isFeatured": false,
+      "description": "Bold colour blocking with premium materials. A statement sneaker built for comfort.",
+      "images": ["assets/images/products/NikeAirJordonwhiteMagenta.png"],
+      "colors": ["White", "Pink"], "sizes": ["EU 38", "EU 39", "EU 40"]
+    },
+    {
+      "id": "p004", "title": "Nike Air Max", "brandId": "nike", "categoryIds": ["shoes", "sports"],
+      "price": 150, "salePrice": 120, "stock": 22, "rating": 4.7, "reviewsCount": 210, "isFeatured": true,
+      "description": "Visible Air cushioning under the heel and a breathable mesh upper. Made for long walks and light training.",
+      "images": ["assets/images/products/NikeAirMax.png"],
+      "colors": ["Green", "Black"], "sizes": ["EU 40", "EU 41", "EU 42", "EU 43"]
+    },
+    {
+      "id": "p005", "title": "Nike Basketball Shoe Green", "brandId": "nike", "categoryIds": ["shoes", "sports"],
+      "price": 135, "salePrice": 0, "stock": 11, "rating": 4.4, "reviewsCount": 56, "isFeatured": false,
+      "description": "Supportive high-top design with responsive cushioning for quick cuts on the court.",
+      "images": ["assets/images/products/NikeBasketballShoeGreenBlack.png"],
+      "colors": ["Green", "Black"], "sizes": ["EU 41", "EU 42", "EU 43", "EU 44", "EU 45"]
+    },
+    {
+      "id": "p006", "title": "Nike Wildhorse Trail", "brandId": "nike", "categoryIds": ["shoes", "sports"],
+      "price": 110, "salePrice": 95, "stock": 0, "rating": 4.2, "reviewsCount": 33, "isFeatured": false,
+      "description": "A trail running shoe with a rugged outsole and a rock plate for rough terrain.",
+      "images": ["assets/images/products/NikeWildhorse.png"],
+      "colors": ["Grey", "Teal"], "sizes": ["EU 40", "EU 41", "EU 42"]
+    },
+    {
+      "id": "p007", "title": "Nike Running Shoes", "brandId": "nike", "categoryIds": ["shoes", "sports"],
+      "price": 99, "salePrice": 79, "stock": 30, "rating": 4.6, "reviewsCount": 187, "isFeatured": true,
+      "description": "Everyday running shoe with a soft foam midsole and a secure, breathable fit.",
+      "images": ["assets/images/products/nike-shoes.png"],
+      "colors": ["Teal", "Blue"], "sizes": ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43"]
+    },
+    {
+      "id": "p008", "title": "Classic Leather Jacket", "brandId": "zara", "categoryIds": ["clothes"],
+      "price": 250, "salePrice": 199, "stock": 7, "rating": 4.9, "reviewsCount": 92, "isFeatured": true,
+      "description": "Soft leather jacket with a clean biker cut, zip pockets and a quilted lining. A timeless layer for every season.",
+      "images": ["assets/images/products/leather_jacket_1.png", "assets/images/products/leather_jacket_2.png", "assets/images/products/leather_jacket_3.png", "assets/images/products/leather_jacket_4.png"],
+      "colors": ["Black", "Grey"], "sizes": ["S", "M", "L", "XL"]
+    },
+    {
+      "id": "p009", "title": "Collar Polo T-Shirt", "brandId": "adidas", "categoryIds": ["clothes", "sports"],
+      "price": 35, "salePrice": 29, "stock": 40, "rating": 4.3, "reviewsCount": 64, "isFeatured": true,
+      "description": "Cotton piqué polo with a ribbed collar. Available in four colours.",
+      "images": ["assets/images/products/tshirt_red_collar.png", "assets/images/products/tshirt_yellow_collar.png", "assets/images/products/tshirt_green_collar.png", "assets/images/products/tshirt_blue_collar.png"],
+      "colors": ["Red", "Yellow", "Green", "Blue"], "sizes": ["S", "M", "L", "XL"]
+    },
+    {
+      "id": "p010", "title": "Basic Crew T-Shirt", "brandId": "puma", "categoryIds": ["clothes"],
+      "price": 25, "salePrice": 0, "stock": 55, "rating": 4.1, "reviewsCount": 29, "isFeatured": false,
+      "description": "Relaxed crew-neck tee made from breathable cotton.",
+      "images": ["assets/images/products/tshirt_blue_without_collar_front.png", "assets/images/products/tshirt_blue_without_collar_back.png"],
+      "colors": ["Blue"], "sizes": ["S", "M", "L"]
+    },
+    {
+      "id": "p011", "title": "Slim Fit Shirt", "brandId": "zara", "categoryIds": ["clothes"],
+      "price": 45, "salePrice": 39, "stock": 18, "rating": 4.0, "reviewsCount": 17, "isFeatured": false,
+      "description": "Lightweight slim fit shirt that works for the office and the weekend.",
+      "images": ["assets/images/products/product-shirt.png"],
+      "colors": ["Blue"], "sizes": ["M", "L", "XL"]
+    },
+    {
+      "id": "p012", "title": "Samsung Galaxy S9", "brandId": "samsung", "categoryIds": ["electronics"],
+      "price": 499, "salePrice": 449, "stock": 6, "rating": 4.5, "reviewsCount": 302, "isFeatured": true,
+      "description": "5.8-inch display, dual aperture camera and all-day battery life in a sleek glass body.",
+      "images": ["assets/images/products/samsung_s9_mobile.png", "assets/images/products/samsung_s9_mobile_back.png", "assets/images/products/samsung_s9_mobile_withback.png"],
+      "colors": ["Black"], "sizes": ["64 GB", "128 GB"]
+    },
+    {
+      "id": "p013", "title": "Tomi Dog Food 5 kg", "brandId": "tomi", "categoryIds": ["animals"],
+      "price": 18, "salePrice": 0, "stock": 60, "rating": 4.7, "reviewsCount": 48, "isFeatured": false,
+      "description": "Complete dry food for adult dogs with real chicken, vitamins and minerals.",
+      "images": ["assets/images/products/tomi_dogfood.png"],
+      "colors": [], "sizes": ["5 kg"]
+    }
+  ],
+  "reviews": [
+    { "id": "r1", "productId": "*", "userName": "Sara Ahmed", "userImage": "assets/images/user/user.png", "rating": 5, "date": "2026-11-02", "comment": "Exactly as shown in the pictures. Delivery was fast and the packaging was great.", "storeReply": "Thank you Sara! We are happy you liked it." },
+    { "id": "r2", "productId": "*", "userName": "Omar Khaled", "userImage": "assets/images/user/user.png", "rating": 4, "date": "2026-10-18", "comment": "Good quality for the price. The size runs a little small, so order one size up.", "storeReply": "" },
+    { "id": "r3", "productId": "*", "userName": "Mona Hassan", "userImage": "assets/images/user/user.png", "rating": 5, "date": "2026-09-27", "comment": "Second time ordering from this store. Very reliable.", "storeReply": "" }
+  ]
+}

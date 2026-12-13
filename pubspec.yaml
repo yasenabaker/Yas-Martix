@@ -1,5 +1,5 @@
 name: yas_martix
-description: "A new Flutter project."
+description: "Yas-Martix: a Flutter e-commerce app built with Cubit and a repository-based data layer."
 
 publish_to: 'none'
 version: 1.0.0+1
@@ -35,6 +35,7 @@ flutter:
 
   # -------------  Local Assets  ------------- #
   assets:
+    - assets/data/
     - assets/fonts/
     - assets/icons/
     - assets/logos/
