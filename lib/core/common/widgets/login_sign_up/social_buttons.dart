@@ -30,7 +30,7 @@ class YSocialButtons extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: YSizes.spaceBtwItmes),
+        const SizedBox(width: YSizes.spaceBtwItems),
         Container(
           decoration: BoxDecoration(
             border: Border.all(

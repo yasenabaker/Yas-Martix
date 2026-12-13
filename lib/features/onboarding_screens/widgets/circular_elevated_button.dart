@@ -6,9 +6,9 @@ import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/utils/device/device_utility.dart';
 import 'package:yas_martix/features/onboarding_screens/cubits/onboarding_cubit/onboarding_cubit.dart';
 
-class CircularElvatedButton extends StatelessWidget {
+class CircularElevatedButton extends StatelessWidget {
   final OnboardingCubit cubit;
-  const CircularElvatedButton({super.key, required this.cubit});
+  const CircularElevatedButton({super.key, required this.cubit});
 
   @override
   Widget build(BuildContext context) {

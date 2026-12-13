@@ -50,7 +50,7 @@ class SearchContainer extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, color: YAppColors.darkerGrey),
-              const SizedBox(width: YSizes.spaceBtwItmes),
+              const SizedBox(width: YSizes.spaceBtwItems),
               Text(text, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),

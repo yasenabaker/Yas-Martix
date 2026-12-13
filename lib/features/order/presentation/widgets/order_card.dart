@@ -25,7 +25,7 @@ class OrderCard extends StatelessWidget {
             children: [
               ///1- Icon
               const Icon(Iconsax.ship),
-              const SizedBox(width: YSizes.spaceBtwItmes / 2),
+              const SizedBox(width: YSizes.spaceBtwItems / 2),
 
               ///2- Status & Date
               Expanded(
@@ -34,7 +34,7 @@ class OrderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Prosessing",
+                      "Processing",
                       style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                         color: YAppColors.primary,
                       ),
@@ -54,7 +54,7 @@ class OrderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: YSizes.spaceBtwItmes),
+          const SizedBox(height: YSizes.spaceBtwItems),
 
           /// Row 2
           Row(
@@ -64,7 +64,7 @@ class OrderCard extends StatelessWidget {
                   children: [
                     ///1- Icon
                     const Icon(Iconsax.tag),
-                    const SizedBox(width: YSizes.spaceBtwItmes / 2),
+                    const SizedBox(width: YSizes.spaceBtwItems / 2),
 
                     ///2- Status & Date
                     Expanded(
@@ -92,7 +92,7 @@ class OrderCard extends StatelessWidget {
                   children: [
                     ///1- Icon
                     const Icon(Iconsax.calendar),
-                    const SizedBox(width: YSizes.spaceBtwItmes / 2),
+                    const SizedBox(width: YSizes.spaceBtwItems / 2),
 
                     ///2- Status & Date
                     Expanded(

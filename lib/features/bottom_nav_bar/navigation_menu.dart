@@ -28,7 +28,7 @@ class NavigationMenu extends StatelessWidget {
           bottomNavigationBar: NavigationBar(
             height: 80,
             elevation: 0,
-            selectedIndex: cubit.currnetPageIndex,
+            selectedIndex: cubit.currentPageIndex,
             onDestinationSelected: cubit.goToPage,
             backgroundColor: isDark ? YAppColors.dark : YAppColors.white,
             indicatorColor: isDark

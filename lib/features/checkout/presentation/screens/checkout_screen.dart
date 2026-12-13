@@ -51,19 +51,19 @@ class CheckoutScreen extends StatelessWidget {
                   children: const [
                     /// Pricing
                     BillingAmountSection(),
-                    SizedBox(height: YSizes.spaceBtwItmes),
+                    SizedBox(height: YSizes.spaceBtwItems),
 
                     /// Divider
                     Divider(),
-                    SizedBox(height: YSizes.spaceBtwItmes),
+                    SizedBox(height: YSizes.spaceBtwItems),
 
                     /// Payment Methods
                     BillingPaymentSection(),
-                    SizedBox(height: YSizes.spaceBtwItmes),
+                    SizedBox(height: YSizes.spaceBtwItems),
 
                     /// Address
                     BillingAddressSection(),
-                    SizedBox(height: YSizes.spaceBtwItmes),
+                    SizedBox(height: YSizes.spaceBtwItems),
                   ],
                 ),
               ),

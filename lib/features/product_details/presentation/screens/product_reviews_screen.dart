@@ -31,7 +31,7 @@ class ProductReviewsScreen extends StatelessWidget {
                   context,
                 ).textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               /// Overall Product Ratings
               const OverallProductRatings(),

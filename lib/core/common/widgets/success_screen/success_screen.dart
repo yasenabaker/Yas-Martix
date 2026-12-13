@@ -22,7 +22,7 @@ class SuccessScreen extends StatelessWidget {
               /// Image
               Lottie.asset(
                 YImageStrings.emailVerified,
-                width: YHelperFunctions.screenWidtht(context) * 0.6,
+                width: YHelperFunctions.screenWidth(context) * 0.6,
                 //height: YHelperFunctions.screenHeight(context) * 0.6,
                 fit: BoxFit.contain,
               ),
@@ -33,7 +33,7 @@ class SuccessScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
               Text(
                 YTexts.yourAccountCreatedSubTitle,
                 style: Theme.of(context).textTheme.labelLarge!.copyWith(

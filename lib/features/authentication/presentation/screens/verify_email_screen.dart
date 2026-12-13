@@ -29,22 +29,22 @@ class VerifyEmailScreen extends StatelessWidget {
               /// Image
               Lottie.asset(
             YImageStrings.verifyEmail,
-            width: YHelperFunctions.screenWidtht(context) * 0.6,
+            width: YHelperFunctions.screenWidth(context) * 0.6,
             fit: BoxFit.contain,
           ),
 
               /// Title & Sub-Title
               Text(YTexts.confirmEmailTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center,),
-              const SizedBox(height: YSizes.spaceBtwItmes,),
+              const SizedBox(height: YSizes.spaceBtwItems,),
               Text("support@gmail.com", style: Theme.of(context).textTheme.labelLarge,),
-              const SizedBox(height: YSizes.spaceBtwItmes,),
+              const SizedBox(height: YSizes.spaceBtwItems,),
               Text(YTexts.confirmEmailSubTitle, style: Theme.of(context).textTheme.labelLarge!.copyWith( color: YAppColors.darkGrey,
                   fontWeight: FontWeight.w700,), textAlign: TextAlign.center,),
               const SizedBox(height: YSizes.spaceBtwSections,),
 
               /// Buttons
               SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => YHelperFunctions.navigateToScreen(context, AppRoutes.successScreen), child: Text(YTexts.continueText)),),
-              const SizedBox(height: YSizes.spaceBtwItmes,),
+              const SizedBox(height: YSizes.spaceBtwItems,),
               SizedBox(width: double.infinity, child: TextButton(onPressed: (){}, child: Text(YTexts.resendEmail)),),
 
             ],

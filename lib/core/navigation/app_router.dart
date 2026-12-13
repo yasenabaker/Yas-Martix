@@ -106,7 +106,7 @@ class AppRouter {
           settings: settings,
         );
 
-      case AppRoutes.branProducts:
+      case AppRoutes.brandProducts:
         return CupertinoPageRoute(
           builder: (_) => const BrandProductsScreen(),
           settings: settings,

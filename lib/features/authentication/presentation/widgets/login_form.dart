@@ -46,7 +46,7 @@ class LoginForm extends StatelessWidget {
                       height: 24,
                       child: Checkbox(value: true, onChanged: (value) {}),
                     ),
-                    const SizedBox(width: YSizes.spaceBtwItmes),
+                    const SizedBox(width: YSizes.spaceBtwItems),
                     const Text(YTexts.rememberMe),
                   ],
                 ),
@@ -68,14 +68,14 @@ class LoginForm extends StatelessWidget {
                 child: const Text(YTexts.signIn),
               ),
             ),
-            const SizedBox(height: YSizes.spaceBtwItmes),
+            const SizedBox(height: YSizes.spaceBtwItems),
 
             /// Create Account Button
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () => YHelperFunctions.navigateToScreen(context, AppRoutes.signUpScreen),
-                child: const Text(YTexts.creatAccount),
+                child: const Text(YTexts.createAccount),
               ),
             ),
           ],

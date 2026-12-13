@@ -93,7 +93,7 @@ class AddNewAddress extends StatelessWidget {
                 const SizedBox(height: YSizes.spaceBtwSections),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(onPressed: () {}, child: Text("Svae")),
+                  child: ElevatedButton(onPressed: () {}, child: Text("Save")),
                 ),
               ],
             ),

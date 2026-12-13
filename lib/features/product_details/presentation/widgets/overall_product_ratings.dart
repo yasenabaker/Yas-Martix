@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'product_rating_profress_indicator.dart';
+import 'product_rating_progress_indicator.dart';
 
 class OverallProductRatings extends StatelessWidget {
   const OverallProductRatings({super.key});
@@ -17,11 +17,11 @@ class OverallProductRatings extends StatelessWidget {
           flex: 7,
           child: Column(
             children: [
-              ProductRatingProfressIndicator(text: "5", value: 1.0),
-              ProductRatingProfressIndicator(text: "4", value: 0.8),
-              ProductRatingProfressIndicator(text: "3", value: 0.6),
-              ProductRatingProfressIndicator(text: "2", value: 0.4),
-              ProductRatingProfressIndicator(text: "1", value: 0.2),
+              ProductRatingProgressIndicator(text: "5", value: 1.0),
+              ProductRatingProgressIndicator(text: "4", value: 0.8),
+              ProductRatingProgressIndicator(text: "3", value: 0.6),
+              ProductRatingProgressIndicator(text: "2", value: 0.4),
+              ProductRatingProgressIndicator(text: "1", value: 0.2),
             ],
           ),
         ),

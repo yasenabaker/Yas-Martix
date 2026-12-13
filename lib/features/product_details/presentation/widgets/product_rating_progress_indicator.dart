@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/utils/device/device_utility.dart';
 
-class ProductRatingProfressIndicator extends StatelessWidget {
-  const ProductRatingProfressIndicator({
+class ProductRatingProgressIndicator extends StatelessWidget {
+  const ProductRatingProgressIndicator({
     super.key,
     required this.text,
     required this.value,

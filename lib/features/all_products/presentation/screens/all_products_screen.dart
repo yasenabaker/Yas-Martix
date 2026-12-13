@@ -12,7 +12,7 @@ class AllProductsScreen extends StatelessWidget {
       /// Appbar
       appBar: CustomAppBar(
         showBackArrow: true,
-        title: Text("Popualar Products"),
+        title: Text("Popular Products"),
       ),
 
       /// Body

@@ -22,7 +22,7 @@ class BillingPaymentSection extends StatelessWidget {
           buttonTitle: "Change",
           onPressed: () {},
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 2),
+        const SizedBox(height: YSizes.spaceBtwItems / 2),
 
         Row(
           children: [
@@ -36,7 +36,7 @@ class BillingPaymentSection extends StatelessWidget {
                 fit: BoxFit.contain,
               ),
             ),
-            const SizedBox(width: YSizes.spaceBtwItmes / 2),
+            const SizedBox(width: YSizes.spaceBtwItems / 2),
             Text("Paypal", style: Theme.of(context).textTheme.bodyLarge),
           ],
         ),

@@ -34,7 +34,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                 YTexts.forgetPasswordTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
               Text(
                 YTexts.forgetPasswordSubTitle,
                 style: Theme.of(context).textTheme.labelLarge!.copyWith(

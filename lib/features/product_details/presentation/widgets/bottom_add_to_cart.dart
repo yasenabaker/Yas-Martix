@@ -10,7 +10,7 @@ class BottomAddToCart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDrakMode = YHelperFunctions.isDarkMode(context);
+    final bool isDarkMode = YHelperFunctions.isDarkMode(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -18,7 +18,7 @@ class BottomAddToCart extends StatelessWidget {
         vertical: YSizes.defaultSpace / 2,
       ),
       decoration: BoxDecoration(
-        color: isDrakMode ? YAppColors.darkerGrey : YAppColors.light,
+        color: isDarkMode ? YAppColors.darkerGrey : YAppColors.light,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(YSizes.cardRadiusLg),
           topRight: Radius.circular(YSizes.cardRadiusLg),
@@ -36,9 +36,9 @@ class BottomAddToCart extends StatelessWidget {
                 height: 40,
                 iconColor: YAppColors.white,
               ),
-              const SizedBox(width: YSizes.spaceBtwItmes),
+              const SizedBox(width: YSizes.spaceBtwItems),
               Text("2", style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(width: YSizes.spaceBtwItmes),
+              const SizedBox(width: YSizes.spaceBtwItems),
               CircularIcon(
                 icon: Iconsax.add,
                 backgroundColor: YAppColors.black,

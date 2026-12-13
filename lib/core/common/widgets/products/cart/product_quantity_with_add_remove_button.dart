@@ -26,9 +26,9 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
               ? YAppColors.darkerGrey
               : YAppColors.light,
         ),
-        const SizedBox(width: YSizes.spaceBtwItmes),
+        const SizedBox(width: YSizes.spaceBtwItems),
         Text("2", style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(width: YSizes.spaceBtwItmes),
+        const SizedBox(width: YSizes.spaceBtwItems),
 
         const CircularIcon(
           icon: Iconsax.add,

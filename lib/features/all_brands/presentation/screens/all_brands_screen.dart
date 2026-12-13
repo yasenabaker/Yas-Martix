@@ -23,7 +23,7 @@ class AllBrandsScreen extends StatelessWidget {
             children: [
               /// Heading
               const SectionHeading(title: "Brands", showSectionButton: false),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               /// Brands List
               GridLayout(
@@ -33,7 +33,7 @@ class AllBrandsScreen extends StatelessWidget {
                   showBorder: true,
                   onTap: () => YHelperFunctions.navigateToScreen(
                     context,
-                    AppRoutes.branProducts,
+                    AppRoutes.brandProducts,
                   ),
                 ),
               ),

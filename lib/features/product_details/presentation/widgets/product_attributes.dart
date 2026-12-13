@@ -30,7 +30,7 @@ class ProductAttributes extends StatelessWidget {
                     title: "Variation",
                     showSectionButton: false,
                   ),
-                  const SizedBox(width: YSizes.spaceBtwItmes),
+                  const SizedBox(width: YSizes.spaceBtwItems),
 
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,7 +48,7 @@ class ProductAttributes extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleSmall!
                                 .apply(decoration: TextDecoration.lineThrough),
                           ),
-                          const SizedBox(width: YSizes.spaceBtwItmes),
+                          const SizedBox(width: YSizes.spaceBtwItems),
 
                           /// Sale Price
                           ProductPriceText(price: "20"),
@@ -83,7 +83,7 @@ class ProductAttributes extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes),
+        const SizedBox(height: YSizes.spaceBtwItems),
 
         /// Attributes
         Column(
@@ -93,7 +93,7 @@ class ProductAttributes extends StatelessWidget {
               runSpacing: 8,
               children: [
                 const SectionHeading(title: "Colors", showSectionButton: false),
-                const SizedBox(height: YSizes.spaceBtwItmes / 2),
+                const SizedBox(height: YSizes.spaceBtwItems / 2),
                 ProductChoiceChip(
                   text: "Green",
                   selected: true,
@@ -113,7 +113,7 @@ class ProductAttributes extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes),
+        const SizedBox(height: YSizes.spaceBtwItems),
 
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +122,7 @@ class ProductAttributes extends StatelessWidget {
               runSpacing: 8,
               children: [
                 const SectionHeading(title: "Size", showSectionButton: false),
-                const SizedBox(height: YSizes.spaceBtwItmes / 2),
+                const SizedBox(height: YSizes.spaceBtwItems / 2),
                 ProductChoiceChip(
                   text: "EU 34",
                   selected: true,

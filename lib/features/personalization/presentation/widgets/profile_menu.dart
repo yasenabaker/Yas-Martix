@@ -21,7 +21,7 @@ class ProfileMenu extends StatelessWidget {
       onTap: onPressed,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          vertical: YSizes.spaceBtwItmes / 1.5,
+          vertical: YSizes.spaceBtwItems / 1.5,
         ),
         child: Row(
           children: [

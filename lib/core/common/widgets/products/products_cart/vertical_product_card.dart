@@ -78,7 +78,7 @@ class VerticalProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: YSizes.spaceBtwItmes / 2),
+            const SizedBox(height: YSizes.spaceBtwItems / 2),
 
             /// Details
             Padding(
@@ -90,7 +90,7 @@ class VerticalProductCard extends StatelessWidget {
                     title: "Green Nike Air Shoes",
                     smallSize: true,
                   ),
-                  const SizedBox(height: YSizes.spaceBtwItmes / 2),
+                  const SizedBox(height: YSizes.spaceBtwItems / 2),
                   const BrandTitleWithVerifyIcon(title: "Nike"),
                 ],
               ),

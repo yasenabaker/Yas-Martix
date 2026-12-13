@@ -14,7 +14,7 @@ class RatingAndShare extends StatelessWidget {
         Row(
           children: [
             const Icon(Iconsax.star5, color: Colors.amber, size: 24),
-            const SizedBox(width: YSizes.spaceBtwItmes / 2),
+            const SizedBox(width: YSizes.spaceBtwItems / 2),
             Text.rich(
               TextSpan(
                 children: [

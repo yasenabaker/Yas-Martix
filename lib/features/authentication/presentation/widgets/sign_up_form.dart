@@ -89,7 +89,7 @@ class SignUpForm extends StatelessWidget {
                 height: 24,
                 child: Checkbox(value: true, onChanged: (value) {}),
               ),
-              const SizedBox(width: YSizes.spaceBtwItmes),
+              const SizedBox(width: YSizes.spaceBtwItems),
               Text.rich(
                 TextSpan(
                   children: [
@@ -100,7 +100,7 @@ class SignUpForm extends StatelessWidget {
                       ).textTheme.bodySmall!.copyWith(fontSize: 12),
                     ),
                     TextSpan(
-                      text: YTexts.privcyPloicy,
+                      text: YTexts.privacyPolicy,
                       style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                         fontSize: 13,
                         color: isDark ? YAppColors.light : YAppColors.primary,

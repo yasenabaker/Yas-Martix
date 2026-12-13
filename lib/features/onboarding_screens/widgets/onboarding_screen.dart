@@ -20,7 +20,7 @@ class OnboardingScreen extends StatelessWidget {
         children: [
           Lottie.asset(
             imageUrl,
-            width: YHelperFunctions.screenWidtht(context) * 0.8,
+            width: YHelperFunctions.screenWidth(context) * 0.8,
             height: YHelperFunctions.screenHeight(context) * 0.6,
             fit: BoxFit.contain,
           ),
@@ -29,7 +29,7 @@ class OnboardingScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineMedium,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: YSizes.spaceBtwItmes),
+          const SizedBox(height: YSizes.spaceBtwItems),
           Text(
             subTitle,
             style: Theme.of(context).textTheme.bodyMedium,

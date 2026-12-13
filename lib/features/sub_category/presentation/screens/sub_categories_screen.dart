@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
-import 'package:yas_martix/core/common/widgets/products/products_cart/horizental_product_card.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/horizontal_product_card.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -39,21 +39,21 @@ class SubCategoriesScreen extends StatelessWidget {
                   children: [
                     /// Heading
                     SectionHeading(
-                      title: "Popualar Products",
+                      title: "Popular Products",
                       onPressed: () {},
                     ),
-                    const SizedBox(height: YSizes.spaceBtwItmes / 2),
+                    const SizedBox(height: YSizes.spaceBtwItems / 2),
 
-                    /// Horizental Product Card
+                    /// Horizontal Product Card
                     SizedBox(
                       height: 120,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: 4,
                         separatorBuilder: (_, _) =>
-                            const SizedBox(width: YSizes.spaceBtwItmes),
+                            const SizedBox(width: YSizes.spaceBtwItems),
                         itemBuilder: (_, index) =>
-                            const HorizentalProductCard(),
+                            const HorizontalProductCard(),
                       ),
                     ),
                     const SizedBox(height: YSizes.spaceBtwSections),

@@ -16,7 +16,7 @@ class BillingAmountSection extends StatelessWidget {
             Text("\$256.6", style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 2),
+        const SizedBox(height: YSizes.spaceBtwItems / 2),
 
         /// Subtotal
         Row(
@@ -26,7 +26,7 @@ class BillingAmountSection extends StatelessWidget {
             Text("\$6.6", style: Theme.of(context).textTheme.labelLarge),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 2),
+        const SizedBox(height: YSizes.spaceBtwItems / 2),
 
         /// Subtotal
         Row(
@@ -36,7 +36,7 @@ class BillingAmountSection extends StatelessWidget {
             Text("\$6.6", style: Theme.of(context).textTheme.labelLarge),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 2),
+        const SizedBox(height: YSizes.spaceBtwItems / 2),
 
         /// Subtotal
         Row(

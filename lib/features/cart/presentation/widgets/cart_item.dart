@@ -31,7 +31,7 @@ class CartItem extends StatelessWidget {
               ? YAppColors.darkerGrey
               : YAppColors.light,
         ),
-        const SizedBox(width: YSizes.spaceBtwItmes),
+        const SizedBox(width: YSizes.spaceBtwItems),
 
         /// Title, Price & Size
         Expanded(
@@ -65,7 +65,7 @@ class CartItem extends StatelessWidget {
                 ),
               ),
               if (showAddRemoveButton)
-                const SizedBox(height: YSizes.spaceBtwItmes),
+                const SizedBox(height: YSizes.spaceBtwItems),
 
               /// Add Remove Button
               if (showAddRemoveButton)

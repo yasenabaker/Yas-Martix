@@ -13,8 +13,8 @@ import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../icons/circular_icon.dart' show CircularIcon;
 
-class HorizentalProductCard extends StatelessWidget {
-  const HorizentalProductCard({super.key});
+class HorizontalProductCard extends StatelessWidget {
+  const HorizontalProductCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +95,7 @@ class HorizentalProductCard extends StatelessWidget {
                           title: "Green Nike have sleaver shirt",
                           smallSize: true,
                         ),
-                        const SizedBox(height: YSizes.spaceBtwItmes / 2),
+                        const SizedBox(height: YSizes.spaceBtwItems / 2),
                         BrandTitleWithVerifyIcon(title: "Nike"),
                       ],
                     ),

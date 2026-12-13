@@ -6,7 +6,7 @@ class YValidator {
 
     final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
     if (!emailRegExp.hasMatch(email)) {
-      return "Invalid pemail address";
+      return "Invalid email address";
     }
     return null;
   }
@@ -16,7 +16,7 @@ class YValidator {
       return "Password is required";
     }
     if (password.length < 6) {
-      return "Password must be at least 6 charcters long.";
+      return "Password must be at least 6 characters long.";
     }
     if (!password.contains(RegExp(r"[A-Z]"))) {
       return "Password must contain at least one uppercase letter.";
@@ -25,7 +25,7 @@ class YValidator {
       return "Password must contain at least one number.";
     }
     if (!password.contains(RegExp(r'[!@#\$%^&*(),.?":<>{}]'))) {
-      return "Password must contain at least one special charcter.";
+      return "Password must contain at least one special character.";
     }
     return null;
   }
@@ -37,7 +37,7 @@ class YValidator {
 
     final phoneRegExp = RegExp(r'^\d{10}$');
     if (!phoneRegExp.hasMatch(value)) {
-      return "Invalid phone numbe format (10 digits required)";
+      return "Invalid phone number format (10 digits required)";
     }
     return null;
   }

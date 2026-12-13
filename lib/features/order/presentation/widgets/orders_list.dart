@@ -12,7 +12,7 @@ class OrdersList extends StatelessWidget {
       physics: NeverScrollableScrollPhysics(),
       itemCount: 4,
       separatorBuilder: (_, index) =>
-          const SizedBox(height: YSizes.spaceBtwItmes),
+          const SizedBox(height: YSizes.spaceBtwItems),
       itemBuilder: (_, index) => const OrderCard(),
     );
   }

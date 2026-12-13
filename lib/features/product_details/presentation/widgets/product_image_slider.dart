@@ -54,7 +54,7 @@ class ProductImageSlider extends StatelessWidget {
                     imageURL: YImageStrings.productImage64,
                   ),
                   separatorBuilder: (_, _) =>
-                      SizedBox(width: YSizes.spaceBtwItmes),
+                      SizedBox(width: YSizes.spaceBtwItems),
                   itemCount: 4,
                 ),
               ),

@@ -51,9 +51,9 @@ class StoreScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
                       /// Serch Bar
-                      const SizedBox(height: YSizes.spaceBtwItmes),
+                      const SizedBox(height: YSizes.spaceBtwItems),
                       SearchContainer(
-                        text: "Serch In Store",
+                        text: "Search in Store",
                         onTap: () {},
                         showBackground: false,
                         padding: EdgeInsetsGeometry.zero,
@@ -68,7 +68,7 @@ class StoreScreen extends StatelessWidget {
                           AppRoutes.allBrands,
                         ),
                       ),
-                      const SizedBox(height: YSizes.spaceBtwItmes / 1.5),
+                      const SizedBox(height: YSizes.spaceBtwItems / 1.5),
 
                       /// Brands
                       GridLayout(

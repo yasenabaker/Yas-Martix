@@ -60,7 +60,7 @@ class ProductDetailsScreen extends StatelessWidget {
                     title: "Description",
                     showSectionButton: false,
                   ),
-                  const SizedBox(height: YSizes.spaceBtwItmes),
+                  const SizedBox(height: YSizes.spaceBtwItems),
                   ReadMoreText(
                     "Designed for everyday use with reliable performance. Premium quality that delivers real value every day. Simple design. Powerful performance. Built with care to last longer and perform better. Everything you need, nothing you don’t. Smart design made for real life.",
                     trimLines: 3,
@@ -82,7 +82,7 @@ class ProductDetailsScreen extends StatelessWidget {
 
                   /// -- Reviews
                   const Divider(),
-                  const SizedBox(height: YSizes.spaceBtwItmes),
+                  const SizedBox(height: YSizes.spaceBtwItems),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

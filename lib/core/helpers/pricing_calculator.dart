@@ -1,5 +1,5 @@
 class YPricingCalculator {
-  /// -- Calculate price based on tax and shiping
+  /// -- Calculate price based on tax and shipping
   static double calculateTotalPrice(double productPrice, String location) {
     double taxRate = getTaxRateForLocation(location);
     double taxAmount = productPrice * taxRate;
@@ -23,7 +23,7 @@ class YPricingCalculator {
   }
 
   static double getTaxRateForLocation(String location) {
-    // lookup the tax rate for the given location from a tax rate datbase or API
+    // lookup the tax rate for the given location from a tax rate database or API
     // return the appropriate tax rate
     return 0.10; // tax rate of 10%
   }

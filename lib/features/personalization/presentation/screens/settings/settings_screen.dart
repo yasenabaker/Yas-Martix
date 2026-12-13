@@ -51,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
                     title: "Account Settings",
                     showSectionButton: false,
                   ),
-                  const SizedBox(height: YSizes.spaceBtwItmes),
+                  const SizedBox(height: YSizes.spaceBtwItems),
 
                   SettingsMenuTile(
                     title: "My Addresses",
@@ -79,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   SettingsMenuTile(
                     title: "Bank Account",
-                    subTitle: "Withdraw balance to regisered bank account",
+                    subTitle: "Withdraw balance to registered bank account",
                     icon: Iconsax.bank,
                     onTap: () {},
                   ),
@@ -96,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () {},
                   ),
                   SettingsMenuTile(
-                    title: "Account Privcy",
+                    title: "Account Privacy",
                     subTitle: "Manage data usage and connected accounts",
                     icon: Iconsax.security_card,
                     onTap: () {},
@@ -108,7 +108,7 @@ class SettingsScreen extends StatelessWidget {
                     title: "App Settings",
                     showSectionButton: false,
                   ),
-                  const SizedBox(height: YSizes.spaceBtwItmes),
+                  const SizedBox(height: YSizes.spaceBtwItems),
                   SettingsMenuTile(
                     title: "Load Data",
                     subTitle: "Upload data to your cloud Firebase",

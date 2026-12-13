@@ -22,13 +22,13 @@ class CategoryTab extends StatelessWidget {
             children: [
               /// -- Brands
               BrandShowCase(images: images),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
               BrandShowCase(images: images),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               /// -- Products
               SectionHeading(title: "You might like", onPressed: () {}),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               GridLayout(
                 itemCount: 4,

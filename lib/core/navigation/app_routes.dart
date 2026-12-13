@@ -15,7 +15,7 @@ class AppRoutes {
   static const String checkout = "/checkout";
   static const String allProducts = "/all-products";
   static const String allBrands = "/all-brands";
-  static const String branProducts = "/brand-products";
+  static const String brandProducts = "/brand-products";
   static const String subCategories = "/sub-category";
 
   static const String userProfile = "/user-profile";

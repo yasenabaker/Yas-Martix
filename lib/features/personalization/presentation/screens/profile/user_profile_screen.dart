@@ -48,14 +48,14 @@ class UserProfileScreen extends StatelessWidget {
               ),
 
               /// Details
-              const SizedBox(height: YSizes.spaceBtwItmes / 2),
+              const SizedBox(height: YSizes.spaceBtwItems / 2),
               const Divider(),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
               const SectionHeading(
                 title: "Profile Information",
                 showSectionButton: false,
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               ProfileMenu(
                 onPressed: () {},
@@ -68,16 +68,16 @@ class UserProfileScreen extends StatelessWidget {
                 value: "Tikno_21",
               ),
 
-              const SizedBox(height: YSizes.spaceBtwItmes / 2),
+              const SizedBox(height: YSizes.spaceBtwItems / 2),
               const Divider(),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               /// User Info Heading
               const SectionHeading(
                 title: "Personal Information",
                 showSectionButton: false,
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               ProfileMenu(
                 onPressed: () {},
@@ -102,7 +102,7 @@ class UserProfileScreen extends StatelessWidget {
                 value: "10 Oct, 1994",
               ),
               const Divider(),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               /// Close Account Text Button
               TextButton(

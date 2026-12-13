@@ -19,7 +19,7 @@ class BrandShowCase extends StatelessWidget {
       showBorder: true,
       borderColor: YAppColors.darkGrey,
       backgroundColor: Colors.transparent,
-      margin: const EdgeInsets.only(bottom: YSizes.spaceBtwItmes),
+      margin: const EdgeInsets.only(bottom: YSizes.spaceBtwItems),
       padding: const EdgeInsets.all(YSizes.md),
       child: Column(
         children: [

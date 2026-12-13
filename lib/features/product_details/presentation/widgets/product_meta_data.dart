@@ -39,7 +39,7 @@ class ProductMetaData extends StatelessWidget {
                 ).textTheme.labelLarge!.apply(color: YAppColors.black),
               ),
             ),
-            const SizedBox(width: YSizes.spaceBtwItmes),
+            const SizedBox(width: YSizes.spaceBtwItems),
 
             /// Price
             Text(
@@ -48,25 +48,25 @@ class ProductMetaData extends StatelessWidget {
                 decoration: TextDecoration.lineThrough,
               ),
             ),
-            const SizedBox(width: YSizes.spaceBtwItmes),
+            const SizedBox(width: YSizes.spaceBtwItems),
             const ProductPriceText(price: "175", isLarge: true),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 1.5),
+        const SizedBox(height: YSizes.spaceBtwItems / 1.5),
 
         /// Title
         ProductTitleText(title: "Green Nike Sports T-shirt"),
-        const SizedBox(height: YSizes.spaceBtwItmes / 1.5),
+        const SizedBox(height: YSizes.spaceBtwItems / 1.5),
 
         /// Stock Status
         Row(
           children: [
             ProductTitleText(title: "Status"),
-            const SizedBox(width: YSizes.spaceBtwItmes),
+            const SizedBox(width: YSizes.spaceBtwItems),
             Text("In Stock", style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes / 1.5),
+        const SizedBox(height: YSizes.spaceBtwItems / 1.5),
 
         /// Brand
         Row(

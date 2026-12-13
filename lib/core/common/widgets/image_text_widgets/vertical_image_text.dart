@@ -26,7 +26,7 @@ class VerticalImageText extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.only(right: YSizes.spaceBtwItmes),
+        padding: const EdgeInsets.only(right: YSizes.spaceBtwItems),
         child: Column(
           children: [
             /// Circular Icon
@@ -46,7 +46,7 @@ class VerticalImageText extends StatelessWidget {
             ),
 
             /// Text
-            const SizedBox(height: YSizes.spaceBtwItmes / 2),
+            const SizedBox(height: YSizes.spaceBtwItems / 2),
             SizedBox(
               width: 55,
               child: Text(

@@ -77,7 +77,7 @@ class YHelperFunctions {
     return MediaQuery.of(context).size.height;
   }
 
-  static double screenWidtht(BuildContext context) {
+  static double screenWidth(BuildContext context) {
     return MediaQuery.of(context).size.width;
   }
 
@@ -88,7 +88,7 @@ class YHelperFunctions {
     return DateFormat(format).format(date);
   }
 
-  static List<T> removeDublicates<T>(List<T> list) {
+  static List<T> removeDuplicates<T>(List<T> list) {
     return list.toSet().toList();
   }
 

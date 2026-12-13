@@ -47,7 +47,7 @@ class HomeScreen extends StatelessWidget {
                           showSectionButton: false,
                           textColor: YAppColors.white,
                         ),
-                        const SizedBox(height: YSizes.spaceBtwItmes),
+                        const SizedBox(height: YSizes.spaceBtwItems),
 
                         /// -- Categories
                         const HomeCategories(),
@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
                   /// Popular Products
                   GridLayout(
                     itemCount: 2,
-                    itemBuilder: (_, indexr) => const VerticalProductCard(),
+                    itemBuilder: (_, index) => const VerticalProductCard(),
                   ),
                 ],
               ),

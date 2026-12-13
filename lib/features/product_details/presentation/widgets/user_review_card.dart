@@ -12,7 +12,7 @@ class UserReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDrakMode = YHelperFunctions.isDarkMode(context);
+    final bool isDarkMode = YHelperFunctions.isDarkMode(context);
 
     return Column(
       children: [
@@ -24,24 +24,24 @@ class UserReviewCard extends StatelessWidget {
                 const CircleAvatar(
                   backgroundImage: AssetImage(YImageStrings.user),
                 ),
-                const SizedBox(width: YSizes.spaceBtwItmes),
+                const SizedBox(width: YSizes.spaceBtwItems),
                 Text("John Doe", style: Theme.of(context).textTheme.titleLarge),
               ],
             ),
             IconButton(onPressed: () {}, icon: Icon(Icons.more_vert)),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes),
+        const SizedBox(height: YSizes.spaceBtwItems),
 
         /// Reviews
         Row(
           children: [
             const ProductRatingBarIndicator(rating: 5),
-            const SizedBox(width: YSizes.spaceBtwItmes),
+            const SizedBox(width: YSizes.spaceBtwItems),
             Text("01 Jan, 2026", style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes),
+        const SizedBox(height: YSizes.spaceBtwItems),
         ReadMoreText(
           "Designed for everyday use with reliable performance. Premium quality that delivers real value every day. Simple design. Powerful performance. Built with care to last longer and perform better. Everything you need, nothing you don’t. Smart design made for real life.",
           //trimLines: 2,
@@ -60,10 +60,10 @@ class UserReviewCard extends StatelessWidget {
             color: YAppColors.primary,
           ),
         ),
-        const SizedBox(height: YSizes.spaceBtwItmes),
+        const SizedBox(height: YSizes.spaceBtwItems),
 
         RoundedContainer(
-          backgroundColor: isDrakMode ? YAppColors.darkerGrey : YAppColors.grey,
+          backgroundColor: isDarkMode ? YAppColors.darkerGrey : YAppColors.grey,
           padding: const EdgeInsets.all(YSizes.md),
           child: Column(
             children: [
@@ -80,7 +80,7 @@ class UserReviewCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: YSizes.spaceBtwItmes),
+              const SizedBox(height: YSizes.spaceBtwItems),
 
               ReadMoreText(
                 "Designed for everyday use with reliable performance. Premium quality that delivers real value every day. Simple design. Powerful performance. Built with care to last longer and perform better. Everything you need, nothing you don’t. Smart design made for real life.",

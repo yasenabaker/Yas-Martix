@@ -4,7 +4,7 @@ import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/features/onboarding_screens/cubits/onboarding_cubit/onboarding_cubit.dart';
-import 'package:yas_martix/features/onboarding_screens/widgets/circular_elvated_button.dart';
+import 'package:yas_martix/features/onboarding_screens/widgets/circular_elevated_button.dart';
 import 'package:yas_martix/features/onboarding_screens/widgets/custom_page_indicator.dart';
 import 'package:yas_martix/features/onboarding_screens/widgets/onboarding_screen.dart';
 import 'package:yas_martix/features/onboarding_screens/widgets/skip_button.dart';
@@ -69,7 +69,7 @@ class OnboardingScreens extends StatelessWidget {
                 CustomPageIndicator(cubit: cubit),
 
                 /// Circular button
-                CircularElvatedButton(cubit: cubit),
+                CircularElevatedButton(cubit: cubit),
               ],
             );
           },
