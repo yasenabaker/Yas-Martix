@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
-import '../../icons/circular_icon.dart';
-
 class ProductQuantityWithAddRemoveButton extends StatelessWidget {
-  const ProductQuantityWithAddRemoveButton({super.key});
+  final int quantity;
+  final VoidCallback? onAdd, onRemove;
+
+  const ProductQuantityWithAddRemoveButton({
+    super.key,
+    required this.quantity,
+    this.onAdd,
+    this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +24,7 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CircularIcon(
-          icon: Iconsax.minus,
+          icon: quantity == 1 ? Iconsax.trash : Iconsax.minus,
           width: 32,
           height: 32,
           iconColor: isDarkMode ? YAppColors.white : YAppColors.black,
@@ -25,18 +32,22 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
           backgroundColor: isDarkMode
               ? YAppColors.darkerGrey
               : YAppColors.light,
+          onPressed: onRemove,
         ),
         const SizedBox(width: YSizes.spaceBtwItems),
-        Text("2", style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          quantity.toString(),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(width: YSizes.spaceBtwItems),
-
-        const CircularIcon(
+        CircularIcon(
           icon: Iconsax.add,
           width: 32,
           height: 32,
           iconColor: YAppColors.white,
           size: YSizes.md,
           backgroundColor: YAppColors.primary,
+          onPressed: onAdd,
         ),
       ],
     );

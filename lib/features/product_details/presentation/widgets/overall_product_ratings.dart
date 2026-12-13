@@ -3,25 +3,37 @@ import 'package:flutter/material.dart';
 import 'product_rating_progress_indicator.dart';
 
 class OverallProductRatings extends StatelessWidget {
-  const OverallProductRatings({super.key});
+  final double rating;
+
+  const OverallProductRatings({super.key, required this.rating});
+
+  /// Share of reviews per star (5 to 1). Higher ratings lean towards 5 stars.
+  List<double> get _distribution => rating >= 4.5
+      ? const [0.8, 0.12, 0.05, 0.02, 0.01]
+      : const [0.55, 0.25, 0.1, 0.06, 0.04];
 
   @override
   Widget build(BuildContext context) {
+    final distribution = _distribution;
+
     return Row(
       children: [
         Expanded(
           flex: 4,
-          child: Text("4.8", style: Theme.of(context).textTheme.displayLarge),
+          child: Text(
+            rating.toStringAsFixed(1),
+            style: Theme.of(context).textTheme.displayLarge,
+          ),
         ),
-        const Expanded(
+        Expanded(
           flex: 7,
           child: Column(
             children: [
-              ProductRatingProgressIndicator(text: "5", value: 1.0),
-              ProductRatingProgressIndicator(text: "4", value: 0.8),
-              ProductRatingProgressIndicator(text: "3", value: 0.6),
-              ProductRatingProgressIndicator(text: "2", value: 0.4),
-              ProductRatingProgressIndicator(text: "1", value: 0.2),
+              for (int star = 5; star >= 1; star--)
+                ProductRatingProgressIndicator(
+                  text: "$star",
+                  value: distribution[5 - star],
+                ),
             ],
           ),
         ),

@@ -1,4 +1,11 @@
 class YValidator {
+  static String? validateEmptyText(String fieldName, String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return "$fieldName is required";
+    }
+    return null;
+  }
+
   static String? validateEmail(String? email) {
     if (email == null || email.isEmpty) {
       return "Email is required";
@@ -35,9 +42,11 @@ class YValidator {
       return "Phone number is required";
     }
 
-    final phoneRegExp = RegExp(r'^\d{10}$');
-    if (!phoneRegExp.hasMatch(value)) {
-      return "Invalid phone number format (10 digits required)";
+    // 10 to 15 digits, an optional leading +, spaces and dashes allowed.
+    final digits = value.replaceAll(RegExp(r'[\s-]'), '');
+    final phoneRegExp = RegExp(r'^\+?\d{10,15}$');
+    if (!phoneRegExp.hasMatch(digits)) {
+      return "Enter a valid phone number (10 to 15 digits)";
     }
     return null;
   }

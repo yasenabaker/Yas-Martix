@@ -1,31 +1,40 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/styles/shadows.dart';
 import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart';
-import 'package:yas_martix/core/common/widgets/icons/circular_icon.dart';
 import 'package:yas_martix/core/common/widgets/images/rounded_image.dart';
+import 'package:yas_martix/core/common/widgets/products/favorite_icon.dart';
+import 'package:yas_martix/core/common/widgets/products/products_cart/product_card_add_button.dart';
+import 'package:yas_martix/core/common/widgets/products/sale_tag.dart';
 import 'package:yas_martix/core/common/widgets/texts/brand_title_with_verify_icon.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_price_text.dart';
 import 'package:yas_martix/core/common/widgets/texts/product_title_text.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
-import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 class VerticalProductCard extends StatelessWidget {
-  const VerticalProductCard({super.key});
+  final ProductModel product;
+
+  const VerticalProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
+    final catalog = context.read<CatalogCubit>().state as CatalogLoaded;
 
     return GestureDetector(
-      onTap: () =>
-          YHelperFunctions.navigateToScreen(context, AppRoutes.productDetails),
+      onTap: () => YHelperFunctions.navigateToScreen(
+        context,
+        AppRoutes.productDetails,
+        arguments: product,
+      ),
       child: Container(
         width: 180,
-        padding: EdgeInsets.all(1),
+        padding: const EdgeInsets.all(1),
         decoration: BoxDecoration(
           boxShadow: [ShadowStyle.verticalProductShadow],
           borderRadius: BorderRadius.circular(YSizes.productImageRadius),
@@ -34,46 +43,34 @@ class VerticalProductCard extends StatelessWidget {
 
         child: Column(
           children: [
-            /// Thumbnail, wishlist button, discount taq
+            /// Thumbnail, wishlist button, discount tag
             RoundedContainer(
-              padding: EdgeInsets.all(YSizes.sm),
+              height: 166,
+              padding: const EdgeInsets.all(YSizes.sm),
               backgroundColor: isDarkMode ? YAppColors.dark : YAppColors.light,
               child: Stack(
                 children: [
                   /// Thumbnail
-                  const RoundedImage(
-                    height: 150,
-                    imageURL: YImageStrings.productImage1,
-                    applyImageRadius: true,
-                  ),
-
-                  /// -- Sale Taq
-                  Positioned(
-                    top: 12,
-                    child: RoundedContainer(
-                      radius: YSizes.sm,
-                      backgroundColor: YAppColors.secondary.withAlpha(190),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: YSizes.sm,
-                        vertical: YSizes.xs,
-                      ),
-                      child: Text(
-                        "25%",
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge!.apply(color: YAppColors.black),
-                      ),
+                  Center(
+                    child: RoundedImage(
+                      height: 150,
+                      imageURL: product.thumbnail,
+                      applyImageRadius: true,
                     ),
                   ),
+
+                  /// -- Sale Tag
+                  if (product.isOnSale)
+                    Positioned(
+                      top: 12,
+                      child: SaleTag(percentage: product.discountPercentage),
+                    ),
 
                   /// -- Favorite Icon Button
-                  const Positioned(
+                  Positioned(
                     top: 0,
                     right: 0,
-                    child: CircularIcon(
-                      icon: Iconsax.heart,
-                      iconColor: YAppColors.red,
-                    ),
+                    child: FavoriteIcon(productId: product.id),
                   ),
                 ],
               ),
@@ -82,44 +79,53 @@ class VerticalProductCard extends StatelessWidget {
 
             /// Details
             Padding(
-              padding: EdgeInsets.all(YSizes.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const ProductTitleText(
-                    title: "Green Nike Air Shoes",
-                    smallSize: true,
-                  ),
-                  const SizedBox(height: YSizes.spaceBtwItems / 2),
-                  const BrandTitleWithVerifyIcon(title: "Nike"),
-                ],
+              padding: const EdgeInsets.symmetric(horizontal: YSizes.sm),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ProductTitleText(title: product.title, smallSize: true),
+                    const SizedBox(height: YSizes.spaceBtwItems / 2),
+                    BrandTitleWithVerifyIcon(
+                      title: catalog.brandOf(product).name,
+                    ),
+                  ],
+                ),
               ),
             ),
             const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 /// Price
-                Padding(
-                  padding: const EdgeInsets.only(left: YSizes.sm),
-                  child: const ProductPriceText(price: "35.5"),
-                ),
-                Container(
-                  decoration: const BoxDecoration(
-                    color: YAppColors.dark,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(YSizes.cardRadiusLg),
-                      bottomRight: Radius.circular(YSizes.productImageRadius),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: YSizes.sm,
+                      bottom: YSizes.xs,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (product.isOnSale)
+                          Text(
+                            "\$${product.price.toStringAsFixed(0)}",
+                            style: Theme.of(context).textTheme.labelMedium!
+                                .apply(decoration: TextDecoration.lineThrough),
+                          ),
+                        ProductPriceText(
+                          price: product.finalPrice.toStringAsFixed(0),
+                        ),
+                      ],
                     ),
                   ),
-                  child: const SizedBox(
-                    width: YSizes.iconLg * 1.2,
-                    height: YSizes.iconLg * 1.2,
-                    child: Center(
-                      child: Icon(Iconsax.add, color: YAppColors.white),
-                    ),
-                  ),
                 ),
+
+                /// Add To Cart
+                ProductCardAddButton(product: product),
               ],
             ),
           ],

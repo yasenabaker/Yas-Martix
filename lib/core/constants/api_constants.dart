@@ -1,5 +1,0 @@
-class YApiConstants {
-  YApiConstants._();
-
-
-}

@@ -15,7 +15,7 @@ class LoginHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Image(
-          height: 100,
+          height: 90,
           image: AssetImage(
             isDark ? YImageStrings.darkAppLogo : YImageStrings.lightAppLogo,
           ),

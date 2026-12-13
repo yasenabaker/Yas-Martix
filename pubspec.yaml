@@ -15,7 +15,6 @@ dependencies:
   flutter_bloc: ^9.1.1
   flutter_native_splash: ^2.4.7
   flutter_rating_bar: ^4.0.1
-  http: ^1.6.0
   iconsax: ^0.0.8
   intl: ^0.20.2
   logger: ^2.6.2
@@ -69,13 +68,13 @@ flutter:
 flutter_native_splash:
   color: "#FFFFFF"
   color_dark: "#272727"
-  image: assets/logos/t-store-splash-logo-black.png
-  image_dark: assets/logos/t-store-splash-logo-white.png
+  image: assets/logos/light-logo-removebg-preview.png
+  image_dark: assets/logos/dark-logo.png
 
   android_12:
     color: "#FFFFFF"
     color_dark: "#272727"
-    image: assets/logos/t-store-splash-logo-black.png
-    image_dark: assets/logos/t-store-splash-logo-white.png
+    image: assets/logos/light-logo-removebg-preview.png
+    image_dark: assets/logos/dark-logo.png
 
   web: false

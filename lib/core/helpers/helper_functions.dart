@@ -30,9 +30,11 @@ class YHelperFunctions {
   }
 
   static void showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+      );
   }
 
   static void showAlert(BuildContext context, String message, String title) {
@@ -58,12 +60,18 @@ class YHelperFunctions {
     String route, {
     Object? arguments,
   }) {
-    Navigator.of(context, rootNavigator: true).pushNamed(route, arguments: arguments);
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).pushNamed(route, arguments: arguments);
   }
 
   /// Opens a screen and removes every screen behind it (used after login / logout).
   static void navigateAndRemoveUntil(BuildContext context, String route) {
-    Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(route, (_) => false);
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).pushNamedAndRemoveUntil(route, (_) => false);
   }
 
   static String truncateText(String text, int maxLength) {

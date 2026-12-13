@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/brands/brand_cart.dart';
+import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
 import 'package:yas_martix/core/common/widgets/layouts/grid_layout.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -14,7 +15,10 @@ class AllBrandsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       /// Appbar
-      appBar: CustomAppBar(title: Text("All Brands"), showBackArrow: true),
+      appBar: const CustomAppBar(
+        title: Text("All Brands"),
+        showBackArrow: true,
+      ),
 
       body: SingleChildScrollView(
         child: Padding(
@@ -26,15 +30,23 @@ class AllBrandsScreen extends StatelessWidget {
               const SizedBox(height: YSizes.spaceBtwItems),
 
               /// Brands List
-              GridLayout(
-                itemCount: 10,
-                mainAxisExtent: 80,
-                itemBuilder: (_, index) => BrandCart(
-                  showBorder: true,
-                  onTap: () => YHelperFunctions.navigateToScreen(
-                    context,
-                    AppRoutes.brandProducts,
-                  ),
+              CatalogBuilder(
+                builder: (context, catalog) => GridLayout(
+                  itemCount: catalog.brands.length,
+                  mainAxisExtent: 80,
+                  itemBuilder: (_, index) {
+                    final brand = catalog.brands[index];
+                    return BrandCart(
+                      brand: brand,
+                      productsCount: catalog.productsByBrand(brand.id).length,
+                      showBorder: true,
+                      onTap: () => YHelperFunctions.navigateToScreen(
+                        context,
+                        AppRoutes.brandProducts,
+                        arguments: brand,
+                      ),
+                    );
+                  },
                 ),
               ),
             ],

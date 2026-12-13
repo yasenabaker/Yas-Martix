@@ -10,7 +10,9 @@ import '../../../../core/constants/text_strings.dart';
 import '../../../../core/navigation/app_routes.dart';
 
 class ResetPasswordScreen extends StatelessWidget {
-  const ResetPasswordScreen({super.key});
+  final String email;
+
+  const ResetPasswordScreen({super.key, required this.email});
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +49,7 @@ class ResetPasswordScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: YSizes.spaceBtwItems),
-              Text(
-                "support@gmail.com",
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
+              Text(email, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: YSizes.spaceBtwItems),
               Text(
                 YTexts.changeYourPasswordSubTitle,
@@ -66,7 +65,7 @@ class ResetPasswordScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => YHelperFunctions.navigateToScreen(
+                  onPressed: () => YHelperFunctions.navigateAndRemoveUntil(
                     context,
                     AppRoutes.loginScreen,
                   ),
@@ -77,7 +76,10 @@ class ResetPasswordScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: () => YHelperFunctions.showSnackBar(
+                    context,
+                    "We sent the reset link again to $email",
+                  ),
                   child: Text(YTexts.resendPassword),
                 ),
               ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -7,7 +9,15 @@ import 'package:yas_martix/core/helpers/helper_functions.dart';
 import '../../../../core/common/widgets/containers/rounded_container.dart';
 
 class OrderCard extends StatelessWidget {
-  const OrderCard({super.key});
+  final OrderModel order;
+
+  const OrderCard({super.key, required this.order});
+
+  String get _statusLabel => switch (order.status) {
+    OrderStatus.processing => "Processing",
+    OrderStatus.shipped => "Shipped",
+    OrderStatus.delivered => "Delivered",
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +44,16 @@ class OrderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Processing",
+                      _statusLabel,
                       style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                         color: YAppColors.primary,
                       ),
                     ),
                     Text(
-                      "10 Nov 2026",
+                      YHelperFunctions.getFormattedDate(
+                        order.orderDate,
+                        format: "dd MMM yyyy",
+                      ),
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ],
@@ -48,9 +61,9 @@ class OrderCard extends StatelessWidget {
               ),
 
               /// 3- Icon
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Iconsax.arrow_right_34, size: YSizes.iconSm),
+              Text(
+                "\$${order.total.toStringAsFixed(2)}",
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ],
           ),
@@ -77,7 +90,7 @@ class OrderCard extends StatelessWidget {
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                           Text(
-                            "[#43562]",
+                            "[${order.id}]",
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],
@@ -101,11 +114,14 @@ class OrderCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Shipping Date",
+                            "Delivery by",
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                           Text(
-                            "03 Nov 2026",
+                            YHelperFunctions.getFormattedDate(
+                              order.deliveryDate,
+                              format: "dd MMM yyyy",
+                            ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],

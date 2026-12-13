@@ -29,6 +29,8 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthState(user: user.copyWith(email: email.trim()), isLoggedIn: true));
   }
 
+  /// Saves the new account. The user is signed in after the
+  /// verify-email step calls [completeSignUp].
   Future<void> signUp({
     required String firstName,
     required String lastName,
@@ -48,10 +50,11 @@ class AuthCubit extends Cubit<AuthState> {
           phoneNumber: phoneNumber.trim(),
           image: YImageStrings.user,
         ),
-        isLoggedIn: true,
       ),
     );
   }
+
+  void completeSignUp() => emit(state.copyWith(isLoggedIn: true));
 
   void updateProfile({
     String? firstName,

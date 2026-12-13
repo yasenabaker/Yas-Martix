@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
+import 'package:yas_martix/core/common/widgets/empty_state/empty_state.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/features/personalization/cubits/address_cubit/address_cubit.dart';
 import 'package:yas_martix/features/personalization/presentation/widgets/address_card.dart';
 
 class AddressScreen extends StatelessWidget {
@@ -12,12 +15,14 @@ class AddressScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<AddressCubit>();
+
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () =>
             YHelperFunctions.navigateToScreen(context, AppRoutes.addNewAddress),
         backgroundColor: YAppColors.primary,
-        child: Icon(Iconsax.add, color: YAppColors.white),
+        child: const Icon(Iconsax.add, color: YAppColors.white),
       ),
 
       /// Appbar
@@ -30,18 +35,37 @@ class AddressScreen extends StatelessWidget {
       ),
 
       /// Body
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(YSizes.defaultSpace),
-          child: Column(
-            children: [
-              /// Address Card
-              const AddressCard(isSelected: true),
-              const AddressCard(isSelected: false),
-              const AddressCard(isSelected: false),
-            ],
-          ),
-        ),
+      body: BlocBuilder<AddressCubit, AddressState>(
+        builder: (context, state) {
+          if (state.addresses.isEmpty) {
+            return const EmptyState(
+              icon: Iconsax.location,
+              title: "No addresses yet",
+              subTitle: "Tap + to add your first delivery address.",
+            );
+          }
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(YSizes.defaultSpace),
+              child: Column(
+                children: [
+                  Text(
+                    "Tap an address to deliver your orders there.",
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: YSizes.spaceBtwItems),
+                  for (final address in state.addresses)
+                    AddressCard(
+                      address: address,
+                      isSelected: address.id == state.selectedId,
+                      onTap: () => cubit.selectAddress(address.id),
+                      onDelete: () => cubit.deleteAddress(address.id),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

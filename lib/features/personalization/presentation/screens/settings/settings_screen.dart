@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
+import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/common/widgets/tiles/settings_menu_tile.dart';
@@ -11,8 +14,22 @@ import '../../../../../core/common/widgets/containers/primary_header_container.d
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/sizes.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _geolocation = true;
+  bool _safeMode = false;
+  bool _hdImages = false;
+
+  void _comingSoon(String feature) => YHelperFunctions.showSnackBar(
+    context,
+    "$feature is coming in the next version",
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +74,10 @@ class SettingsScreen extends StatelessWidget {
                     title: "My Addresses",
                     subTitle: "Set shopping delivery address",
                     icon: Iconsax.safe_home,
-                    onTap: () => YHelperFunctions.navigateToScreen(context, AppRoutes.address),
+                    onTap: () => YHelperFunctions.navigateToScreen(
+                      context,
+                      AppRoutes.address,
+                    ),
                   ),
                   SettingsMenuTile(
                     title: "My Cart",
@@ -81,25 +101,25 @@ class SettingsScreen extends StatelessWidget {
                     title: "Bank Account",
                     subTitle: "Withdraw balance to registered bank account",
                     icon: Iconsax.bank,
-                    onTap: () {},
+                    onTap: () => _comingSoon("Bank Account"),
                   ),
                   SettingsMenuTile(
                     title: "My Coupons",
                     subTitle: "List of all the discounted coupons",
                     icon: Iconsax.discount_shape,
-                    onTap: () {},
+                    onTap: () => _comingSoon("My Coupons"),
                   ),
                   SettingsMenuTile(
                     title: "Notifications",
                     subTitle: "Set any kind of notifications message",
                     icon: Iconsax.notification,
-                    onTap: () {},
+                    onTap: () => _comingSoon("Notifications"),
                   ),
                   SettingsMenuTile(
                     title: "Account Privacy",
                     subTitle: "Manage data usage and connected accounts",
                     icon: Iconsax.security_card,
-                    onTap: () {},
+                    onTap: () => _comingSoon("Account Privacy"),
                   ),
 
                   /// App Settings
@@ -111,30 +131,46 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: YSizes.spaceBtwItems),
                   SettingsMenuTile(
                     title: "Load Data",
-                    subTitle: "Upload data to your cloud Firebase",
+                    subTitle: "Reload the store catalogue",
                     icon: Iconsax.document_upload,
-                    onTap: () {},
+                    onTap: () {
+                      context.read<CatalogCubit>().loadCatalog();
+                      YHelperFunctions.showSnackBar(
+                        context,
+                        "Store catalogue reloaded",
+                      );
+                    },
                   ),
                   SettingsMenuTile(
                     title: "Geolocation",
                     subTitle: "Set recommendation based on location",
                     icon: Iconsax.location,
-                    onTap: () {},
-                    trailing: Switch(value: true, onChanged: (value) {}),
+                    onTap: () => setState(() => _geolocation = !_geolocation),
+                    trailing: Switch(
+                      value: _geolocation,
+                      onChanged: (value) =>
+                          setState(() => _geolocation = value),
+                    ),
                   ),
                   SettingsMenuTile(
                     title: "Safe Mode",
                     subTitle: "Search result is safe for all apps",
                     icon: Iconsax.security_user,
-                    onTap: () {},
-                    trailing: Switch(value: false, onChanged: (value) {}),
+                    onTap: () => setState(() => _safeMode = !_safeMode),
+                    trailing: Switch(
+                      value: _safeMode,
+                      onChanged: (value) => setState(() => _safeMode = value),
+                    ),
                   ),
                   SettingsMenuTile(
                     title: "HD Image Quality",
                     subTitle: "Set image quality to be seen",
                     icon: Iconsax.image,
-                    onTap: () {},
-                    trailing: Switch(value: false, onChanged: (value) {}),
+                    onTap: () => setState(() => _hdImages = !_hdImages),
+                    trailing: Switch(
+                      value: _hdImages,
+                      onChanged: (value) => setState(() => _hdImages = value),
+                    ),
                   ),
 
                   /// Logout Button
@@ -142,7 +178,13 @@ class SettingsScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        context.read<AuthCubit>().logout();
+                        YHelperFunctions.navigateAndRemoveUntil(
+                          context,
+                          AppRoutes.loginScreen,
+                        );
+                      },
                       child: Text("Logout"),
                     ),
                   ),

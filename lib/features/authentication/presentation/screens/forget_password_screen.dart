@@ -4,12 +4,36 @@ import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/core/utils/validators/validation.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/navigation/app_routes.dart';
 
-class ForgetPasswordScreen extends StatelessWidget {
+class ForgetPasswordScreen extends StatefulWidget {
   const ForgetPasswordScreen({super.key});
+
+  @override
+  State<ForgetPasswordScreen> createState() => _ForgetPasswordScreenState();
+}
+
+class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    YHelperFunctions.navigateToScreen(
+      context,
+      AppRoutes.resetPassword,
+      arguments: _email.text.trim(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +69,16 @@ class ForgetPasswordScreen extends StatelessWidget {
               const SizedBox(height: YSizes.spaceBtwSections * 2),
 
               /// Text Field
-              TextFormField(
-                decoration: InputDecoration(
-                  labelText: YTexts.email,
-                  prefixIcon: Icon(Iconsax.direct_right),
+              Form(
+                key: _formKey,
+                child: TextFormField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: YValidator.validateEmail,
+                  decoration: InputDecoration(
+                    labelText: YTexts.email,
+                    prefixIcon: Icon(Iconsax.direct_right),
+                  ),
                 ),
               ),
               const SizedBox(height: YSizes.spaceBtwSections),
@@ -57,10 +87,7 @@ class ForgetPasswordScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => YHelperFunctions.navigateToScreen(
-                    context,
-                    AppRoutes.resetPassword,
-                  ),
+                  onPressed: _submit,
                   child: Text(YTexts.submit),
                 ),
               ),

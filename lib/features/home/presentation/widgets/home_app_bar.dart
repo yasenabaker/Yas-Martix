@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
 
 import '../../../../core/common/widgets/app_bar/custom_app_bar.dart';
 import '../../../../core/common/widgets/products/products_cart/cart_menu_icon.dart';
@@ -20,11 +22,13 @@ class HomeAppBar extends StatelessWidget {
               context,
             ).textTheme.labelMedium!.copyWith(color: YAppColors.grey),
           ),
-          Text(
-            YTexts.homeAppBarSubTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall!.copyWith(color: YAppColors.white),
+          BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) => Text(
+              state.user?.fullName ?? YTexts.homeAppBarSubTitle,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall!.copyWith(color: YAppColors.white),
+            ),
           ),
         ],
       ),

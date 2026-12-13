@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/helpers/helper_functions.dart';
 
 class RatingAndShare extends StatelessWidget {
-  const RatingAndShare({super.key});
+  final ProductModel product;
+
+  const RatingAndShare({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +24,33 @@ class RatingAndShare extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: "5.0",
+                    text: product.rating.toStringAsFixed(1),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  const TextSpan(text: " (199)"),
+                  TextSpan(text: " (${product.reviewsCount})"),
                 ],
               ),
             ),
           ],
         ),
 
-        /// Share Button
+        /// Share Button: copies a short product description to the clipboard
         IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.share, size: YSizes.iconsMd),
+          onPressed: () async {
+            await Clipboard.setData(
+              ClipboardData(
+                text:
+                    "${product.title} for \$${product.finalPrice.toStringAsFixed(0)} on Yas-Martix",
+              ),
+            );
+            if (context.mounted) {
+              YHelperFunctions.showSnackBar(
+                context,
+                "Product details copied to clipboard",
+              );
+            }
+          },
+          icon: const Icon(Icons.share, size: YSizes.iconsMd),
         ),
       ],
     );

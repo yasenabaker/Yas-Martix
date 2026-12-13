@@ -4,5 +4,3 @@ import 'package:yas_martix/app.dart';
 void main() {
   runApp(App());
 }
-
-

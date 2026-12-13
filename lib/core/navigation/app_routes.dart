@@ -11,12 +11,13 @@ class AppRoutes {
   static const String productDetails = "/product-details";
   static const String productReviews = "/product-reviews";
   static const String cart = "/cart";
-  static const String order= "/order";
+  static const String order = "/order";
   static const String checkout = "/checkout";
   static const String allProducts = "/all-products";
   static const String allBrands = "/all-brands";
   static const String brandProducts = "/brand-products";
   static const String subCategories = "/sub-category";
+  static const String search = "/search";
 
   static const String userProfile = "/user-profile";
   static const String address = "/address";
