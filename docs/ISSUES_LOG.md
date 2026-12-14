@@ -51,6 +51,7 @@ and add one line to the index.
 | SHOT-07 | Typing into the review box failed | Fixed |
 | SHOT-08 | A script step failed because the previous one ended on another screen | Fixed |
 | SHOT-09 | Editing a review mixed the new text into the old one | Fixed |
+| SHOT-10 | A summary image sent in chat mixed light and dark again | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 
 ---
@@ -230,6 +231,12 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** `Control+A` was pressed before the Flutter text field had focus, so nothing was selected.
 - **Fix:** wait 0.8 s after clicking, go to the end and delete with Backspace, then type.
 - **Also:** README images are now produced by `tools/screenshots/export.py`; its lists decide which screens appear and their order (no manual renaming).
+
+### SHOT-10: Light and dark mixed again in a summary image
+- **Symptom:** the image sent with the review update had 3 light screens and 1 dark screen side by side (same mistake as SHOT-01).
+- **Cause:** SHOT-01's rule was applied to the README and previews, but not to the quick images made by hand for chat.
+- **Fix:** sent two separate images, one light and one dark.
+- **Rule:** every image, including the ones sent in chat, contains one theme only. When both themes matter, send two images.
 
 ---
 
