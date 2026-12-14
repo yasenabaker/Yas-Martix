@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)
 ![Dart](https://img.shields.io/badge/Dart-3.x-blue)
 ![State](https://img.shields.io/badge/State-Cubit%20(flutter__bloc)-purple)
-![Tests](https://img.shields.io/badge/tests-41%20passing-success)
+![Tests](https://img.shields.io/badge/tests-94%20passing-success)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-green)
 
 A complete shopping app: browse products by category and brand, search, pick colour and size,
@@ -65,6 +65,9 @@ Firebase or a REST API means writing one new repository class. No screen changes
 `presentation/widgets/` (for example `checkout_screen.dart` →
 `billing_details_card.dart`, `place_order_button.dart`, `payment_methods_bottom_sheet.dart`).
 
+**Responsive helpers:** `core/extensions/responsive_extension.dart` holds the breakpoints
+(`isPhone`, `isTablet`, `isDesktop`) and `textAwareHeight`.
+
 **Don't repeat yourself:** anything used twice is built once in `core/common/widgets/` and
 screens only pass what changes. `AppButton` is the only button style, `PageBody` gives every
 screen the same scroll and padding, `StatusPageLayout` draws the success / verify / reset screens,
@@ -80,14 +83,27 @@ provided once in `App`. `ProductDetailsCubit` is created per product page by the
 flutter test
 ```
 
-41 tests:
+94 tests:
 
 - **29 unit tests:** the catalogue file (every product points to a real brand, category and image),
   pricing rules, the cart (merging, stock limit, removal), coupons and checkout totals, orders,
   addresses, the wishlist and reviews (average rating, count, validation, one review per user).
-- **12 widget tests:** product card (title, brand, sale tag, prices, add to cart, wishlist heart),
-  cart screen (empty state, totals, + and − buttons) and the review form (errors, error clears
+- **12 widget tests:** product card, cart screen and the review form (errors, error clears
   when fixed, posting, editing your own review). They use a fake repository.
+- **5 user-journey tests** (`test/flows/`): the real app tapped like a user. Buying with a coupon,
+  login validation, wishlist, adding an address, writing then editing a review.
+- **48 responsive tests** (`test/responsive/`): all 28 screens on 8 sizes (320 px phone up to
+  1440 px desktop, including landscape and tablet), at 3 text sizes (1.0, 1.3, 2.0) and in light and
+  dark. Any overflow or layout error fails the test and names the file and line.
+
+The tests use the app's real Inter font (`test/flutter_test_config.dart`) so text widths match the device.
+
+## Responsive design
+
+- Columns follow the width: 2 on phones, 4 on tablets, 6 on desktop (`GridLayout`).
+- Boxes that contain text grow with the user's text size (`context.textAwareHeight`).
+- Text follows the phone's size setting up to 1.3x, so it grows for people who need it without breaking layouts.
+- The home banners keep 16:9 and show side by side on wide screens.
 
 ## Run it
 

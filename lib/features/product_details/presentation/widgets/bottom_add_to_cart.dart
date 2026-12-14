@@ -67,22 +67,29 @@ class BottomAddToCart extends StatelessWidget {
                     ),
                   ],
                 ),
-                ElevatedButton(
-                  onPressed: inStock
-                      ? () {
-                          cubit.addSelectionToCart(context.read<CartCubit>());
-                          YHelperFunctions.showSnackBar(
-                            context,
-                            "${cubit.product.title} added to cart",
-                          );
-                        }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.all(YSizes.md),
-                    backgroundColor: YAppColors.black,
-                    side: const BorderSide(color: YAppColors.black),
+                const SizedBox(width: YSizes.spaceBtwItems),
+                Flexible(
+                  child: ElevatedButton(
+                    onPressed: inStock
+                        ? () {
+                            cubit.addSelectionToCart(context.read<CartCubit>());
+                            YHelperFunctions.showSnackBar(
+                              context,
+                              "${cubit.product.title} added to cart",
+                            );
+                          }
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.all(YSizes.md),
+                      backgroundColor: YAppColors.black,
+                      side: const BorderSide(color: YAppColors.black),
+                    ),
+                    child: Text(
+                      inStock ? "Add To Cart" : "Out of Stock",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  child: Text(inStock ? "Add To Cart" : "Out of Stock"),
                 ),
               ],
             );

@@ -16,11 +16,13 @@ class RememberMeAndForgotPassword extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         /// Remember Me
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
               width: 24,

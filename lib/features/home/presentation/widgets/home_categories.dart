@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/responsive_extension.dart';
 import 'package:yas_martix/core/common/widgets/image_text_widgets/vertical_image_text.dart';
 import 'package:yas_martix/core/common/widgets/layouts/catalog_builder.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
@@ -13,7 +14,7 @@ class HomeCategories extends StatelessWidget {
       builder: (context, catalog) {
         final categories = catalog.categories;
         return SizedBox(
-          height: 80,
+          height: context.textAwareHeight(fixed: 64, text: 18),
           child: ListView.builder(
             shrinkWrap: true,
             itemCount: categories.length,

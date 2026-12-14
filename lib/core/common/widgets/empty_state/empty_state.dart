@@ -21,29 +21,31 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(YSizes.defaultSpace),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 72, color: YAppColors.primary),
-            const SizedBox(height: YSizes.spaceBtwItems),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: YSizes.sm),
-            Text(
-              subTitle,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (buttonText != null) ...[
-              const SizedBox(height: YSizes.spaceBtwSections),
-              AppButton(text: buttonText!, onPressed: onPressed),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(YSizes.defaultSpace),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 72, color: YAppColors.primary),
+              const SizedBox(height: YSizes.spaceBtwItems),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: YSizes.sm),
+              Text(
+                subTitle,
+                style: Theme.of(context).textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              if (buttonText != null) ...[
+                const SizedBox(height: YSizes.spaceBtwSections),
+                AppButton(text: buttonText!, onPressed: onPressed),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

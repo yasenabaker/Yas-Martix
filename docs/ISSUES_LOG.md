@@ -37,6 +37,9 @@ and add one line to the index.
 | APP-17 | The store reply was centred, not aligned with the store name | Fixed |
 | APP-18 | Same UI code repeated across screens (buttons, page padding, status screens, email field, price text, navigation) | Fixed |
 | APP-19 | A user could post several reviews on the same product | Fixed |
+| APP-20 | Inter font weights mapped wrong in pubspec | Fixed |
+| APP-21 | Layouts broke on small phones, landscape and large text | Fixed |
+| APP-22 | Home banner huge on tablet/desktop, indicator code duplicated | Fixed |
 | TOOL-01 | `dart fix --apply` swapped imports for a package the project cannot use | Fixed, rule added |
 | TOOL-02 | Analyzer reports "material.dart is deprecated" | Expected, ignore |
 | TOOL-03 | `flutter pub get` edits `analysis_options.yaml` | Rule added |
@@ -52,6 +55,9 @@ and add one line to the index.
 | SHOT-08 | A script step failed because the previous one ended on another screen | Fixed |
 | SHOT-09 | Editing a review mixed the new text into the old one | Fixed |
 | SHOT-10 | A summary image sent in chat mixed light and dark again | Fixed |
+| TEST-01 | Overflow tests failed with the default test font | Fixed |
+| TEST-02 | `Flexible` inside a widget broke a parent `Row` | Fixed |
+| TOOL-05 | `dart format lib/core` touched untouched files again | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 
 ---
@@ -154,6 +160,27 @@ and add one line to the index.
 - **Fix:** like Google Play and Amazon, one review per user per product. `ReviewModel.userId` (account email); `ReviewsCubit.submitReview` updates the existing review instead of adding one; `ReviewsState.reviewOf(productId, userId)`; `my_review_extension.dart` (`watchMyReview` / `readMyReview`). The button reads "Edit Your Review" and the form opens with the saved stars and text and an "Update Review" button.
 - **Verify:** "one review per user per product" in `reviews_cubit_test.dart`; "an existing review opens for editing" in `write_review_form_test.dart`.
 
+### APP-20: Font weights mapped wrong
+- **Symptom:** `pubspec.yaml` registered Inter Regular as 600 and Medium as 700 (same as Bold), so normal and medium text did not get the right file.
+- **Fix:** Regular 400, Medium 500, SemiBold 600, Bold 700.
+
+### APP-21: Layouts broke on small phones, landscape and large text
+- **Found by:** `test/responsive/all_screens_responsive_test.dart` (every screen × 8 sizes × 3 text sizes × 2 themes).
+- **Causes and fixes:**
+  - Fixed-height boxes with text (product grid 280, categories list 80, horizontal card row 120): now `context.textAwareHeight(fixed:, text:)` from `core/extensions/responsive_extension.dart`; only the text part grows.
+  - The grid always had 2 columns: `GridLayout` now picks columns from the width (2 on phones, 4 on tablet, 6 on desktop).
+  - Text size above 1.3x broke every layout: `App` limits it with `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)`, so text still grows for people who need it.
+  - `SectionHeading`: the title is `Flexible` with ellipsis, so "View All" always fits.
+  - `RememberMeAndForgotPassword`: `Wrap` instead of `Row` (goes to two lines on narrow screens).
+  - `BottomAddToCart`: the button is `Flexible` with one-line text.
+  - `EmptyState`: scrolls when the screen is short (landscape).
+- **Rule:** no fixed height around text without `textAwareHeight`; every new screen is added to the `screens` list in the responsive test.
+
+### APP-22: Home banner on wide screens
+- **Symptom:** on desktop one banner filled the whole width (about 800 px high). The indicator dots were written twice and always showed 3.
+- **Fix:** `promo_slider.dart` caps the height at 240 and shows several 16:9 banners side by side; dots moved to `promo_slider_indicator.dart`, counted from the banners.
+- **Note:** the responsive test does not catch this (nothing overflows), so wide screens are also checked by screenshot.
+
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -172,6 +199,10 @@ and add one line to the index.
 ### TOOL-03: `analysis_options.yaml` changes by itself
 - **Cause:** newer `flutter pub get` / `flutter analyze` adds an `analyzer: exclude:` block.
 - **Rule:** `git checkout analysis_options.yaml` before committing, unless you meant to change it.
+
+### TOOL-05: Formatting a folder touched untouched files again
+- **Cause:** `dart format lib/core` instead of the exact files (same as TOOL-04).
+- **Fix:** `git checkout` of the 14 untouched files. **Rule:** pass only file paths that `git status` shows as changed.
 
 ### TOOL-04: `dart format lib` touched untouched files
 - **Rule:** format only the files you changed:
@@ -237,6 +268,20 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** SHOT-01's rule was applied to the README and previews, but not to the quick images made by hand for chat.
 - **Fix:** sent two separate images, one light and one dark.
 - **Rule:** every image, including the ones sent in chat, contains one theme only. When both themes matter, send two images.
+
+---
+
+## TEST: tests
+
+### TEST-01: Default test font gave false overflows
+- **Symptom:** the first responsive run reported overflows on an iPhone screen that looked fine in the browser.
+- **Cause:** widget tests draw text with a wide built-in font, not Inter.
+- **Fix:** `test/flutter_test_config.dart` loads the real Inter files before every test.
+
+### TEST-02: `Flexible` inside a widget broke a parent `Row`
+- **Symptom:** after making `SectionHeading`'s title `Flexible`, the product page threw "non-zero flex but unbounded width".
+- **Cause:** `ProductReviewsLink` puts `SectionHeading` inside another `Row`, which gives it unlimited width.
+- **Fix:** wrap it in `Expanded` there. **Rule:** a widget that contains `Flexible`/`Expanded` must be `Expanded` when placed in a `Row`.
 
 ---
 

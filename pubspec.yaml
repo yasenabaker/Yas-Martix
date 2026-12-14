@@ -50,14 +50,14 @@ flutter:
   fonts:
     - family: Inter
       fonts:
+        - asset: assets/fonts/Inter_24pt-Regular.ttf
+          weight: 400
         - asset: assets/fonts/Inter-Meduim.ttf
-          weight: 700
-        - asset: assets/fonts/Inter_18pt-Bold.ttf
-          weight: 700
+          weight: 500
         - asset: assets/fonts/Inter_18pt-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter_24pt-Regular.ttf
-          weight: 600
+        - asset: assets/fonts/Inter_18pt-Bold.ttf
+          weight: 700
   #       - asset: fonts/Schyler-Italic.ttf
   #         style: italic
   #   - family: Trajan Pro

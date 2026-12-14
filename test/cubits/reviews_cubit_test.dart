@@ -31,7 +31,7 @@ void main() {
   setUp(() => cubit = ReviewsCubit());
   tearDown(() => cubit.close());
 
-  const _otherUser = UserModel(
+  const otherUser = UserModel(
     firstName: "Other",
     lastName: "Buyer",
     userName: "other",
@@ -43,7 +43,7 @@ void main() {
   test("a new review is stored first and linked to the product", () {
     cubit.submitReview(
       product: _product,
-      user: _otherUser,
+      user: otherUser,
       rating: 3,
       comment: "First review here",
     );
@@ -109,7 +109,7 @@ void main() {
     );
     final high = cubit.submitReview(
       product: _product,
-      user: _otherUser,
+      user: otherUser,
       rating: 9,
       comment: "High rating test",
     );

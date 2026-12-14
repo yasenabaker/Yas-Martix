@@ -32,6 +32,8 @@ class AllBrandsScreen extends StatelessWidget {
               builder: (context, catalog) => GridLayout(
                 itemCount: catalog.brands.length,
                 mainAxisExtent: 80,
+                textHeight: 40,
+                minItemWidth: 180,
                 itemBuilder: (_, index) {
                   final brand = catalog.brands[index];
                   return BrandCart(

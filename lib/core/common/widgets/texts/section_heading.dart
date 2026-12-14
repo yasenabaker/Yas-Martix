@@ -20,13 +20,16 @@ class SectionHeading extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall!.copyWith(color: textColor),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        // The title gives way (ellipsis) so "View All" always stays visible.
+        Flexible(
+          child: Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall!.copyWith(color: textColor),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (showSectionButton)
           TextButton(onPressed: onPressed, child: Text(buttonTitle)),

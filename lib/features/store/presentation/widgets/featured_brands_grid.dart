@@ -17,6 +17,8 @@ class FeaturedBrandsGrid extends StatelessWidget {
     return GridLayout(
       itemCount: brands.length,
       mainAxisExtent: 80,
+      textHeight: 40,
+      minItemWidth: 180,
       itemBuilder: (_, index) {
         final brand = brands[index];
         return BrandCart(

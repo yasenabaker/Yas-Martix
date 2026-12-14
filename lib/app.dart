@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/responsive_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
@@ -19,8 +20,18 @@ class App extends StatelessWidget {
   /// and the rest of the app keeps working as it is.
   final ShopRepository shopRepository;
 
-  App({super.key, ShopRepository? shopRepository})
-    : shopRepository = shopRepository ?? LocalShopRepository();
+  /// First screen. Tests and screenshots can start anywhere.
+  final String initialRoute;
+
+  /// Follows the phone setting by default.
+  final ThemeMode themeMode;
+
+  App({
+    super.key,
+    ShopRepository? shopRepository,
+    this.initialRoute = AppRoutes.onboardingScreens,
+    this.themeMode = ThemeMode.system,
+  }) : shopRepository = shopRepository ?? LocalShopRepository();
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +51,16 @@ class App extends StatelessWidget {
       child: MaterialApp(
         title: "Yas-Martix",
         debugShowCheckedModeBanner: false,
-        themeMode: ThemeMode.system,
+        themeMode: themeMode,
         darkTheme: YAppTheme.darkTheme,
         theme: YAppTheme.lightTheme,
         onGenerateRoute: AppRouter.onGenerateRoute,
-        initialRoute: AppRoutes.onboardingScreens,
+        initialRoute: initialRoute,
+        // Follow the phone's text size up to a limit the layouts support.
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          maxScaleFactor: Responsive.maxTextScale,
+          child: child!,
+        ),
       ),
     );
   }

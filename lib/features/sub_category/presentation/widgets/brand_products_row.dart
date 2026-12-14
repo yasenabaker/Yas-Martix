@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/extensions/responsive_extension.dart';
 import 'package:yas_martix/core/common/widgets/products/products_cart/horizontal_product_card.dart';
 import 'package:yas_martix/core/common/widgets/texts/section_heading.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -36,7 +37,7 @@ class BrandProductsRow extends StatelessWidget {
 
         /// Horizontal Product Cards
         SizedBox(
-          height: 120,
+          height: context.textAwareHeight(fixed: 40, text: 80),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: products.length,

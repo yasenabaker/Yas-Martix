@@ -26,7 +26,12 @@ class ProductReviewsLink extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SectionHeading(title: "Reviews ($count)", showSectionButton: false),
+          Expanded(
+            child: SectionHeading(
+              title: "Reviews ($count)",
+              showSectionButton: false,
+            ),
+          ),
           IconButton(
             onPressed: openReviews,
             tooltip: "Open reviews",
