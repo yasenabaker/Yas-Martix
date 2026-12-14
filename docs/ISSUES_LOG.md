@@ -171,10 +171,10 @@ and add one line to the index.
   - The grid always had 2 columns: `GridLayout` now picks columns from the width (2 on phones, 4 on tablet, 6 on desktop).
   - Text size above 1.3x broke every layout: `App` limits it with `MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3)`, so text still grows for people who need it.
   - `SectionHeading`: the title is `Flexible` with ellipsis, so "View All" always fits.
-  - `RememberMeAndForgotPassword`: `Wrap` instead of `Row` (goes to two lines on narrow screens).
+  - `RememberMeAndForgotPassword`: `Wrap` instead of `Row` (goes to two lines on narrow screens), inside `SizedBox(width: double.infinity)`: without it the `Wrap` shrank to its content and the two texts sat next to each other (found in the screenshots, not by the tests).
   - `BottomAddToCart`: the button is `Flexible` with one-line text.
   - `EmptyState`: scrolls when the screen is short (landscape).
-- **Rule:** no fixed height around text without `textAwareHeight`; every new screen is added to the `screens` list in the responsive test.
+- **Rule:** no fixed height around text without `textAwareHeight`; every new screen is added to the `screens` list in the responsive test. Tests prove nothing breaks; screenshots prove it looks right: check both.
 
 ### APP-22: Home banner on wide screens
 - **Symptom:** on desktop one banner filled the whole width (about 800 px high). The indicator dots were written twice and always showed 3.

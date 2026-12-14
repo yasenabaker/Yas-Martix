@@ -16,36 +16,41 @@ class RememberMeAndForgotPassword extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        /// Remember Me
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: Checkbox(
-                value: rememberMe,
-                onChanged: (value) => onRememberMeChanged(value ?? false),
+    // Full width so the two ends stay apart; on narrow screens the
+    // Wrap moves "Forgot Password?" to its own line instead of overflowing.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          /// Remember Me
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: rememberMe,
+                  onChanged: (value) => onRememberMeChanged(value ?? false),
+                ),
               ),
-            ),
-            const SizedBox(width: YSizes.spaceBtwItems),
-            const Text(YTexts.rememberMe),
-          ],
-        ),
-
-        /// Forgot Password
-        TextButton(
-          onPressed: () => YHelperFunctions.navigateToScreen(
-            context,
-            AppRoutes.forgetPassword,
+              const SizedBox(width: YSizes.spaceBtwItems),
+              const Text(YTexts.rememberMe),
+            ],
           ),
-          child: const Text(YTexts.forgetPassword),
-        ),
-      ],
+
+          /// Forgot Password
+          TextButton(
+            onPressed: () => YHelperFunctions.navigateToScreen(
+              context,
+              AppRoutes.forgetPassword,
+            ),
+            child: const Text(YTexts.forgetPassword),
+          ),
+        ],
+      ),
     );
   }
 }
