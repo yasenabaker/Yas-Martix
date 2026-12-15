@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -36,8 +37,16 @@ class AddressScreen extends StatelessWidget {
       ),
 
       /// Body
-      body: BlocBuilder<AddressCubit, AddressState>(
+      body: BlocConsumer<AddressCubit, AddressState>(
+        listenWhen: (previous, current) =>
+            current.errorMessage.isNotEmpty &&
+            previous.errorMessage != current.errorMessage,
+        listener: (context, state) =>
+            YLoaders.error(context, "Oh snap!", message: state.errorMessage),
         builder: (context, state) {
+          if (state.isLoading && state.addresses.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
           if (state.addresses.isEmpty) {
             return const EmptyState(
               icon: Iconsax.location,

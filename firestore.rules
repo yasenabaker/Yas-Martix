@@ -33,6 +33,27 @@ service cloud.firestore {
         && isText(data.phoneNumber, 20);
     }
 
+    function validAddress(data) {
+      return data is map
+        && isText(data.name, 80)
+        && isText(data.phoneNumber, 20)
+        && isText(data.street, 150)
+        && isText(data.postalCode, 20)
+        && isText(data.city, 60)
+        && isText(data.state, 60)
+        && isText(data.country, 60);
+    }
+
+    function isMoney(value) {
+      return value is number && value >= 0;
+    }
+
+    function validMoney(data) {
+      return isMoney(data.subtotal) && isMoney(data.shippingFee)
+        && isMoney(data.taxFee) && isMoney(data.discount)
+        && data.discount <= data.subtotal && isMoney(data.total);
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
 
@@ -50,6 +71,57 @@ service cloud.firestore {
         && validProfile(request.resource.data);
 
       allow delete: if isOwner(uid);
+
+      // Delivery addresses: private to their owner (admins may read them).
+      match /addresses/{addressId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow delete: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(
+               ['name', 'phoneNumber', 'street', 'postalCode', 'city', 'state',
+                'country', 'selected', 'createdAt'])
+          && validAddress(request.resource.data)
+          && request.resource.data.selected is bool
+          && request.resource.data.createdAt == request.time;
+
+        // Only the "selected" flag changes after an address is saved.
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['selected'])
+          && request.resource.data.selected is bool;
+      }
+    }
+
+    // Orders: one collection with the customer's userId, so the admin
+    // panel reads them all with one query.
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      // A customer places an order for themselves only: status starts as
+      // pending, the date is the server's, and the totals add up.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'items', 'address', 'paymentMethod', 'subtotal',
+              'shippingFee', 'taxFee', 'discount', 'total', 'status', 'orderDate'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.orderDate == request.time
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && validAddress(request.resource.data.address)
+        && validMoney(request.resource.data)
+        && request.resource.data.total == request.resource.data.subtotal
+             + request.resource.data.shippingFee + request.resource.data.taxFee
+             - request.resource.data.discount;
+
+      // Only an admin moves an order through its statuses or deletes it.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in
+             ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+      allow delete: if isAdmin();
     }
 
     // Catalogue: anyone may read, only admins may write.

@@ -47,6 +47,7 @@ void _fillWishlist(BuildContext c) {
 }
 
 void _placeOrder(BuildContext c) {
+  // Saved by the in-memory order repository; settle() lets it finish.
   _fillCart(c);
   final cart = c.read<CartCubit>().state;
   final checkout = c.read<CheckoutCubit>().state;

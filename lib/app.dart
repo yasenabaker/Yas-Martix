@@ -61,9 +61,19 @@ class App extends StatelessWidget {
           BlocProvider(
             create: (_) => WishlistCubit(storage: deps.localStorage),
           ),
-          BlocProvider(create: (_) => AddressCubit()),
+          BlocProvider(
+            create: (_) => AddressCubit(
+              repository: deps.addressRepository,
+              networkInfo: deps.networkInfo,
+            ),
+          ),
           BlocProvider(create: (_) => CheckoutCubit()),
-          BlocProvider(create: (_) => OrderCubit()),
+          BlocProvider(
+            create: (_) => OrderCubit(
+              repository: deps.orderRepository,
+              networkInfo: deps.networkInfo,
+            ),
+          ),
           BlocProvider(create: (_) => ReviewsCubit()),
         ],
         child: UserDataSync(

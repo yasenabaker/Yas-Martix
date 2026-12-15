@@ -225,6 +225,31 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets("a failed order shows why and keeps the cart", (tester) async {
+    final network = FakeNetworkInfo();
+    tester.view.physicalSize = devices[2].size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => resetView(tester));
+    await pumpApp(tester, dependencies: testDependencies(network: network));
+
+    await tap(tester, find.byType(VerticalProductCard).first);
+    await tap(tester, find.text("Add To Cart"));
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(tester);
+    await tap(tester, find.byType(CartCounterIcon).first);
+    await tap(tester, find.textContaining("Checkout \$"));
+
+    network.connected = false;
+    await tap(tester, find.textContaining("Place Order \$"));
+
+    expect(find.text("Order not placed"), findsOneWidget);
+    expect(find.textContaining("internet"), findsOneWidget);
+    final context = appContext(tester);
+    expect(context.read<CartCubit>().state.itemsCount, 1);
+    expect(context.read<OrderCubit>().state.orders, isEmpty);
+    await finish(tester);
+  });
+
   testWidgets("wishlist: heart adds, wishlist tab lists it, heart removes", (
     tester,
   ) async {

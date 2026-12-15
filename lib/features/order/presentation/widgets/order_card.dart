@@ -15,9 +15,11 @@ class OrderCard extends StatelessWidget {
   const OrderCard({super.key, required this.order});
 
   String get _statusLabel => switch (order.status) {
+    OrderStatus.pending => "Pending",
     OrderStatus.processing => "Processing",
     OrderStatus.shipped => "Shipped",
     OrderStatus.delivered => "Delivered",
+    OrderStatus.cancelled => "Cancelled",
   };
 
   @override
@@ -91,7 +93,7 @@ class OrderCard extends StatelessWidget {
                             style: Theme.of(context).textTheme.labelMedium,
                           ),
                           Text(
-                            "[${order.id}]",
+                            "[${order.number}]",
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],

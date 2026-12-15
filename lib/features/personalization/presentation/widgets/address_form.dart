@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
-import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 import 'package:yas_martix/features/personalization/cubits/address_cubit/address_cubit.dart';
 import 'package:yas_martix/features/personalization/presentation/widgets/address_text_field.dart';
@@ -46,10 +46,12 @@ class _AddressFormState extends State<AddressForm> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     if (!_formKey.currentState!.validate()) return;
-    context.read<AddressCubit>().addAddress(
+    FocusScope.of(context).unfocus();
+    final cubit = context.read<AddressCubit>();
+    final saved = await cubit.addAddress(
       name: _name.text,
       phoneNumber: _phone.text,
       street: _street.text,
@@ -58,7 +60,16 @@ class _AddressFormState extends State<AddressForm> {
       state: _state.text,
       country: _country.text,
     );
-    YHelperFunctions.showSnackBar(context, "Address saved");
+    if (!mounted) return;
+    if (!saved) {
+      YLoaders.error(
+        context,
+        "Address not saved",
+        message: cubit.state.errorMessage,
+      );
+      return;
+    }
+    YLoaders.success(context, "Address saved");
     Navigator.of(context).pop();
   }
 
@@ -133,7 +144,15 @@ class _AddressFormState extends State<AddressForm> {
           ),
 
           const SizedBox(height: YSizes.spaceBtwSections),
-          AppButton(text: "Save", onPressed: _save),
+          BlocBuilder<AddressCubit, AddressState>(
+            buildWhen: (previous, current) =>
+                previous.isLoading != current.isLoading,
+            builder: (context, state) => AppButton(
+              text: "Save",
+              isLoading: state.isLoading,
+              onPressed: _save,
+            ),
+          ),
         ],
       ),
     );

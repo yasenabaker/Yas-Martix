@@ -1,4 +1,6 @@
+import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
+import 'package:yas_martix/core/data/repositories/order/order_repository.dart';
 import 'package:yas_martix/core/data/repositories/firestore_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
@@ -11,6 +13,8 @@ import 'package:yas_martix/core/utils/network/network_info.dart';
 /// GeneralBindings). Tests pass fakes through the same object.
 class AppDependencies {
   final AuthRepository authRepository;
+  final AddressRepository addressRepository;
+  final OrderRepository orderRepository;
   final UserRepository userRepository;
   final ShopRepository shopRepository;
   final NetworkInfo networkInfo;
@@ -18,6 +22,8 @@ class AppDependencies {
 
   const AppDependencies({
     required this.authRepository,
+    required this.addressRepository,
+    required this.orderRepository,
     required this.userRepository,
     required this.shopRepository,
     required this.networkInfo,
@@ -28,6 +34,8 @@ class AppDependencies {
   /// bundled sample shows until the admin imports one).
   factory AppDependencies.firebase() => AppDependencies(
     authRepository: FirebaseAuthRepository(),
+    addressRepository: FirestoreAddressRepository(),
+    orderRepository: FirestoreOrderRepository(),
     userRepository: FirestoreUserRepository(),
     shopRepository: FirestoreShopRepository(fallback: LocalShopRepository()),
     networkInfo: ConnectivityNetworkInfo(),

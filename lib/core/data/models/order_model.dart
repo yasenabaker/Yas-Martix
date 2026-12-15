@@ -1,10 +1,14 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
-import 'package:yas_martix/core/data/models/cart_item_model.dart';
+import 'package:yas_martix/core/data/models/order_item_model.dart';
 
+/// A placed order, stored at `orders/{id}` with the customer's `userId`,
+/// so the admin panel reads every order from one collection.
 class OrderModel {
   final String id;
-  final List<CartItemModel> items;
+  final String userId;
+  final List<OrderItemModel> items;
   final AddressModel address;
   final PaymentMethod paymentMethod;
   final double subtotal;
@@ -15,7 +19,8 @@ class OrderModel {
   final DateTime orderDate;
 
   const OrderModel({
-    required this.id,
+    this.id = "",
+    this.userId = "",
     required this.items,
     required this.address,
     required this.paymentMethod,
@@ -23,14 +28,65 @@ class OrderModel {
     required this.shippingFee,
     required this.taxFee,
     this.discount = 0,
-    this.status = OrderStatus.processing,
+    this.status = OrderStatus.pending,
     required this.orderDate,
   });
 
   double get total => subtotal + shippingFee + taxFee - discount;
 
+  /// Short, readable order number from the document id, e.g. "#C5B94A".
+  String get number => id.isEmpty
+      ? ""
+      : "#${id.substring(0, id.length < 6 ? id.length : 6).toUpperCase()}";
+
   /// Estimated delivery is three days after the order date.
   DateTime get deliveryDate => orderDate.add(const Duration(days: 3));
 
-  int get itemsCount => items.fold(0, (sum, item) => sum + item.quantity);
+  int get itemsCount => items.fold(0, (pieces, item) => pieces + item.quantity);
+
+  /// `orderDate` is written by the server clock, not the phone's.
+  Map<String, dynamic> toJson() => {
+    "userId": userId,
+    "items": items.map((item) => item.toJson()).toList(),
+    "address": address.toJson(),
+    "paymentMethod": paymentMethod.name,
+    "subtotal": subtotal,
+    "shippingFee": shippingFee,
+    "taxFee": taxFee,
+    "discount": discount,
+    "total": total,
+    "status": status.name,
+    "orderDate": FieldValue.serverTimestamp(),
+  };
+
+  factory OrderModel.fromJson(String id, Map<String, dynamic> json) {
+    double number(String key) => (json[key] as num? ?? 0).toDouble();
+    final date = json["orderDate"];
+    return OrderModel(
+      id: id,
+      userId: json["userId"] as String? ?? "",
+      items: [
+        for (final item in json["items"] as List? ?? const [])
+          OrderItemModel.fromJson(item as Map<String, dynamic>),
+      ],
+      address: AddressModel.fromJson(
+        "",
+        json["address"] as Map<String, dynamic>? ?? const {},
+      ),
+      paymentMethod: PaymentMethod.values.firstWhere(
+        (method) => method.name == json["paymentMethod"],
+        orElse: () => PaymentMethod.values.first,
+      ),
+      subtotal: number("subtotal"),
+      shippingFee: number("shippingFee"),
+      taxFee: number("taxFee"),
+      discount: number("discount"),
+      status: OrderStatus.values.firstWhere(
+        (status) => status.name == json["status"],
+        orElse: () => OrderStatus.pending,
+      ),
+      // A just-written order has no server time until it syncs.
+      orderDate: date is Timestamp ? date.toDate() : DateTime.now(),
+    );
+  }
 }

@@ -8,12 +8,16 @@ import {
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from "firebase/firestore";
 
 let env;
@@ -110,6 +114,107 @@ describe("catalogue", () => {
 
   test("an admin can change products", async () => {
     await assertSucceeds(updateDoc(doc(as("boss"), "products/p1"), { price: 45 }));
+  });
+});
+
+const address = (extra = {}) => ({
+  name: "Sara Ali",
+  phoneNumber: "01011112222",
+  street: "12 Tahrir Street",
+  postalCode: "11511",
+  city: "Cairo",
+  state: "Cairo",
+  country: "Egypt",
+  selected: true,
+  createdAt: serverTimestamp(),
+  ...extra,
+});
+
+const { selected: _s, createdAt: _c, ...orderAddress } = address();
+
+const order = (uid, extra = {}) => ({
+  userId: uid,
+  items: [{ productId: "p1", title: "Shoe", image: "a.png", brandId: "nike",
+            color: null, size: null, quantity: 2, unitPrice: 50 }],
+  address: orderAddress,
+  paymentMethod: "visa",
+  subtotal: 100,
+  shippingFee: 10,
+  taxFee: 5,
+  discount: 10,
+  total: 105,
+  status: "pending",
+  orderDate: serverTimestamp(),
+  ...extra,
+});
+
+describe("addresses", () => {
+  test("a user adds, reads, selects and deletes their own addresses", async () => {
+    const ref = doc(as("alice"), "users/alice/addresses/a1");
+    await assertSucceeds(setDoc(ref, address()));
+    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(updateDoc(ref, { selected: false }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("nobody else can read or add them", async () => {
+    await assertSucceeds(setDoc(doc(as("alice"), "users/alice/addresses/a1"), address()));
+    await assertFails(getDoc(doc(as("bob"), "users/alice/addresses/a1")));
+    await assertFails(setDoc(doc(as("bob"), "users/alice/addresses/a2"), address()));
+  });
+
+  test("a saved address can only change its selected flag", async () => {
+    const ref = doc(as("alice"), "users/alice/addresses/a1");
+    await assertSucceeds(setDoc(ref, address()));
+    await assertFails(updateDoc(ref, { street: "Somewhere else" }));
+  });
+
+  test("unknown or oversized fields are rejected", async () => {
+    await assertFails(setDoc(doc(as("alice"), "users/alice/addresses/a1"), address({ hack: 1 })));
+    await assertFails(
+      setDoc(doc(as("alice"), "users/alice/addresses/a1"), address({ street: "x".repeat(151) })),
+    );
+  });
+});
+
+describe("orders", () => {
+  test("a customer places an order for themselves", async () => {
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/o1"), order("alice")));
+  });
+
+  test("nobody places an order in someone else's name", async () => {
+    await assertFails(setDoc(doc(as("bob"), "orders/o1"), order("alice")));
+    await assertFails(setDoc(doc(guest(), "orders/o1"), order("alice")));
+  });
+
+  test("a new order cannot start as delivered or with a fake total", async () => {
+    await assertFails(setDoc(doc(as("alice"), "orders/o1"), order("alice", { status: "delivered" })));
+    await assertFails(setDoc(doc(as("alice"), "orders/o2"), order("alice", { total: 1 })));
+    await assertFails(setDoc(doc(as("alice"), "orders/o3"), order("alice", { discount: 500, total: -385 })));
+    await assertFails(setDoc(doc(as("alice"), "orders/o4"), order("alice", { items: [] })));
+  });
+
+  test("customers see only their own orders", async () => {
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/o1"), order("alice")));
+    await assertSucceeds(getDoc(doc(as("alice"), "orders/o1")));
+    await assertFails(getDoc(doc(as("bob"), "orders/o1")));
+    await assertSucceeds(getDocs(query(collection(as("alice"), "orders"), where("userId", "==", "alice"))));
+    await assertFails(getDocs(collection(as("alice"), "orders")));
+  });
+
+  test("a customer cannot change or delete an order", async () => {
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/o1"), order("alice")));
+    await assertFails(updateDoc(doc(as("alice"), "orders/o1"), { status: "delivered" }));
+    await assertFails(updateDoc(doc(as("alice"), "orders/o1"), { total: 0 }));
+    await assertFails(deleteDoc(doc(as("alice"), "orders/o1")));
+  });
+
+  test("an admin reads all orders and changes only the status", async () => {
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/o1"), order("alice")));
+    await assertSucceeds(getDocs(collection(as("boss"), "orders")));
+    await assertSucceeds(updateDoc(doc(as("boss"), "orders/o1"), { status: "shipped" }));
+    await assertFails(updateDoc(doc(as("boss"), "orders/o1"), { status: "lost" }));
+    await assertFails(updateDoc(doc(as("boss"), "orders/o1"), { total: 0 }));
   });
 });
 

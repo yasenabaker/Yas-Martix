@@ -1,6 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
+import 'package:yas_martix/core/data/models/address_model.dart';
+import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
+import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
+import 'package:yas_martix/core/data/repositories/order/order_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
@@ -169,6 +175,109 @@ class FakeUserRepository implements UserRepository {
   }
 }
 
+/// Two saved addresses for the demo user, like a returning customer.
+const demoAddresses = [
+  AddressModel(
+    id: "a1",
+    name: "Yassin Abaker",
+    phoneNumber: "01012345678",
+    street: "12 Tahrir Street",
+    postalCode: "11511",
+    city: "Cairo",
+    state: "Cairo",
+    country: "Egypt",
+  ),
+  AddressModel(
+    id: "a2",
+    name: "Yassin Abaker",
+    phoneNumber: "01098765432",
+    street: "45 Corniche Road",
+    postalCode: "21500",
+    city: "Alexandria",
+    state: "Alexandria",
+    country: "Egypt",
+  ),
+];
+
+/// In-memory `users/{uid}/addresses`.
+class FakeAddressRepository implements AddressRepository {
+  final Map<String, List<AddressModel>> byUser = {};
+  final Map<String, String?> selected = {};
+  bool fail = false;
+  int _nextId = 1;
+
+  FakeAddressRepository({bool withDemoAddresses = true}) {
+    if (withDemoAddresses) {
+      byUser[demoUser.id] = [...demoAddresses];
+      selected[demoUser.id] = demoAddresses.first.id;
+    }
+  }
+
+  void _maybeFail() {
+    if (fail) throw const AppException("You don't have permission to do this.");
+  }
+
+  @override
+  Future<({List<AddressModel> addresses, String? selectedId})> fetch(
+    String uid,
+  ) async {
+    _maybeFail();
+    return (addresses: [...?byUser[uid]], selectedId: selected[uid]);
+  }
+
+  @override
+  Future<AddressModel> add(String uid, AddressModel address) async {
+    _maybeFail();
+    final saved = address.copyWith(id: "new-${_nextId++}");
+    byUser.putIfAbsent(uid, () => []).add(saved);
+    selected[uid] = saved.id;
+    return saved;
+  }
+
+  @override
+  Future<void> select(String uid, String addressId) async {
+    _maybeFail();
+    selected[uid] = addressId;
+  }
+
+  @override
+  Future<void> delete(String uid, String addressId) async {
+    _maybeFail();
+    byUser[uid]?.removeWhere((a) => a.id == addressId);
+    if (selected[uid] == addressId) selected[uid] = null;
+  }
+}
+
+/// In-memory `orders`.
+class FakeOrderRepository implements OrderRepository {
+  final List<OrderModel> orders = [];
+  bool fail = false;
+  int _nextId = 1;
+
+  @override
+  Future<List<OrderModel>> fetchUserOrders(String uid) async =>
+      orders.where((o) => o.userId == uid).toList().reversed.toList();
+
+  @override
+  Future<OrderModel> placeOrder(OrderModel order) async {
+    if (fail) throw const AppException("You don't have permission to do this.");
+    final saved = OrderModel(
+      id: "order${_nextId++}abc",
+      userId: order.userId,
+      items: order.items,
+      address: order.address,
+      paymentMethod: order.paymentMethod,
+      subtotal: order.subtotal,
+      shippingFee: order.shippingFee,
+      taxFee: order.taxFee,
+      discount: order.discount,
+      orderDate: DateTime.now(),
+    );
+    orders.add(saved);
+    return saved;
+  }
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -184,9 +293,17 @@ AppDependencies testDependencies({
   FakeAuthRepository? auth,
   FakeUserRepository? users,
   FakeNetworkInfo? network,
+  FakeAddressRepository? addresses,
+  FakeOrderRepository? orders,
 }) {
+  // Every app start is a fresh device: no saved cart, wishlist or email
+  // from an earlier test (TEST-03). Cleared before the storage is created.
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
   return AppDependencies(
     authRepository: auth ?? FakeAuthRepository(signedIn: signedIn),
+    addressRepository: addresses ?? FakeAddressRepository(),
+    orderRepository: orders ?? FakeOrderRepository(),
     userRepository: users ?? FakeUserRepository(),
     shopRepository: FakeShopRepository(),
     networkInfo: network ?? FakeNetworkInfo(),

@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/app.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
 
 import 'fake_backend.dart';
@@ -119,9 +117,6 @@ Future<void> pumpApp(
   String initialRoute = AppRoutes.navigationMenu,
   AppDependencies? dependencies,
 }) async {
-  // Every run starts on a fresh device: no saved cart, wishlist or email.
-  SharedPreferencesAsyncPlatform.instance =
-      InMemorySharedPreferencesAsync.empty();
   await tester.pumpWidget(
     App(
       key: UniqueKey(),

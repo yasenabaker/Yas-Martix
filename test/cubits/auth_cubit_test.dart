@@ -223,17 +223,12 @@ void main() {
 
   group("first screen (screenRedirect)", () {
     test("onboarding -> login -> verify email -> shop", () async {
-      final storage = AppLocalStorage();
       final fakeAuth = FakeAuthRepository();
-      final deps = testDependencies(auth: fakeAuth);
+      final deps = testDependencies(auth: fakeAuth); // a fresh device
 
-      await storage.setRememberedEmail(null);
-      expect(
-        await deps.initialRoute(),
-        anyOf(AppRoutes.onboardingScreens, AppRoutes.loginScreen),
-      );
+      expect(await deps.initialRoute(), AppRoutes.onboardingScreens);
 
-      await storage.setOnboardingSeen();
+      await deps.localStorage.setOnboardingSeen();
       expect(await deps.initialRoute(), AppRoutes.loginScreen);
 
       await fakeAuth.signUp(email: "x@mail.com", password: "Strong#123");

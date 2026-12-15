@@ -66,6 +66,8 @@ and add one line to the index.
 | SEC-02 | Firestore was in test mode (open to anyone, then expired) | Fixed |
 | SEC-03 | Admin access checked only inside the app | Fixed |
 | SEC-04 | A customer could write their own `role` field | Avoided |
+| SEC-05 | Order prices come from the phone (no server code on the free plan) | Mitigated |
+| SEC-06 | Console paste added the new rules beside the old ones | Fixed |
 | TOOL-06 | Flutter 3.50 marks `package:flutter/material.dart` deprecated | Open |
 
 ---
@@ -306,7 +308,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 ### TEST-03: Saved cart leaked from one test into the next
 - **Symptom:** the "empty cart" screen failed only when the whole responsive file ran, never alone.
 - **Cause:** the cart is now saved per user on the device; the in-memory device storage was shared by all tests in a file, so quantities kept growing.
-- **Fix:** `pumpApp` starts every run with empty device storage. The growing quantity also revealed APP-23.
+- **Fix:** `testDependencies()` clears the device storage before it creates `AppLocalStorage` (clearing later in `pumpApp` was too late: the storage already pointed at the old data). The growing quantity also revealed APP-23.
 - **Rule:** anything an app start reads (storage, fakes) is created fresh per test.
 ---
 
@@ -326,7 +328,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
 - **Where:** `firestore.rules`, `firebase.json`
 - **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
-- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (the old test-mode version stays in the console's history).
+- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21; the old test-mode version stays in the console's history).
 - **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
 
 ### SEC-03: Admin access checked only inside the app
@@ -340,6 +342,19 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Symptom:** with open rules, a user could save `role: "admin"` in their own document.
 - **Fix:** `UserModel` never writes `role`; the rules allow only the profile keys on create and only name/username/phone on update. The admin role is set in the Firebase console.
 - **Verify:** rules tests "cannot make themselves admin", "edits profile fields only"
+
+### SEC-05: Order prices come from the phone
+- **Symptom:** the order total and item prices are calculated in the app. A modified app could send lower prices.
+- **Cause:** checking prices against the catalogue needs server code (Cloud Functions), which needs the paid Blaze plan; the project stays free.
+- **Mitigation now:** the rules accept an order only for the signed-in user, with status `pending`, the server's date, 1-50 items, no negative amounts, a discount not above the subtotal, and a total that equals subtotal + shipping + tax - discount. Customers cannot change or delete an order afterwards; only an admin changes its status.
+- **Next:** the admin panel compares every pending order's prices with the catalogue and flags differences before the admin confirms it. Stock is also adjusted by the admin, not the phone.
+- **Verify:** rules tests in `firestore_tests/rules.test.js` → "orders".
+
+### SEC-06: Console paste added the new rules beside the old ones
+- **Symptom:** after pasting the updated rules into the console editor, it had 219 lines instead of 146 (old and new text together). Caught before publishing.
+- **Cause:** "select all" did not reach the editor, so the paste was inserted instead of replacing.
+- **Fix:** replace the whole editor document in one step, then check that it is identical to `firestore.rules` before pressing Publish.
+- **Rule:** never publish rules without comparing the editor's full text with the file.
 
 ---
 
