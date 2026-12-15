@@ -1,0 +1,47 @@
+import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
+import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
+import 'package:yas_martix/core/data/repositories/shop_repository.dart';
+import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/core/utils/local_storage/app_local_storage.dart';
+import 'package:yas_martix/core/utils/network/network_info.dart';
+
+/// App-wide services, created once at start-up (the course's
+/// GeneralBindings). Tests pass fakes through the same object.
+class AppDependencies {
+  final AuthRepository authRepository;
+  final UserRepository userRepository;
+  final ShopRepository shopRepository;
+  final NetworkInfo networkInfo;
+  final AppLocalStorage localStorage;
+
+  const AppDependencies({
+    required this.authRepository,
+    required this.userRepository,
+    required this.shopRepository,
+    required this.networkInfo,
+    required this.localStorage,
+  });
+
+  /// Production: Firebase Auth + Firestore. The catalogue stays in the
+  /// bundled JSON until it moves to Firestore with the admin panel.
+  factory AppDependencies.firebase() => AppDependencies(
+    authRepository: FirebaseAuthRepository(),
+    userRepository: FirestoreUserRepository(),
+    shopRepository: LocalShopRepository(),
+    networkInfo: ConnectivityNetworkInfo(),
+    localStorage: AppLocalStorage(),
+  );
+
+  /// The course's screenRedirect: picks the first screen while the
+  /// native splash is still showing.
+  Future<String> initialRoute() async {
+    if (!await localStorage.isOnboardingSeen()) {
+      return AppRoutes.onboardingScreens;
+    }
+    final account = authRepository.currentUser;
+    if (account == null) return AppRoutes.loginScreen;
+    if (!account.emailVerified) return AppRoutes.verifyEmailScreen;
+    return AppRoutes.navigationMenu;
+  }
+}

@@ -12,7 +12,6 @@ class YTexts {
 
   // Home a
   static const String homeAppBarTitle = "Good day for shopping";
-  static const String homeAppBarSubTitle = "Yassin Abaker";
 
   // -- Authentication Form texts
   static const String password = "Password";

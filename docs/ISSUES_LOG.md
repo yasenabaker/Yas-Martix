@@ -13,6 +13,7 @@ and add one line to the index.
 | `GIT` | Git and GitHub |
 | `SHOT` | Screenshots and the screenshot script |
 | `ENV` | The build environment |
+| `SEC` | Security: data access, credentials, permissions |
 
 ## Index
 
@@ -59,6 +60,11 @@ and add one line to the index.
 | TEST-02 | `Flexible` inside a widget broke a parent `Row` | Fixed |
 | TOOL-05 | `dart format lib/core` touched untouched files again | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
+| SEC-01 | The course's "Remember Me" stores the password in plain text | Avoided |
+| SEC-02 | Firestore was in test mode (open to anyone, then expired) | Fixed |
+| SEC-03 | Admin access checked only inside the app | Fixed |
+| SEC-04 | A customer could write their own `role` field | Avoided |
+| TOOL-06 | Flutter 3.50 marks `package:flutter/material.dart` deprecated | Open |
 
 ---
 
@@ -271,6 +277,11 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 
 ---
 
+### TOOL-06: Flutter 3.50 marks `package:flutter/material.dart` deprecated
+- **Symptom:** `flutter analyze` shows ~160 infos: "Use package:material_ui/material_ui.dart instead".
+- **Cause:** Flutter 3.50 (stable, Dec 2026) moves Material out of the framework into its own package.
+- **Fix:** planned as one separate migration commit for the whole app, so it does not mix with feature work. Errors and warnings stay at zero.
+
 ## TEST: tests
 
 ### TEST-01: Default test font gave false overflows
@@ -282,6 +293,38 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Symptom:** after making `SectionHeading`'s title `Flexible`, the product page threw "non-zero flex but unbounded width".
 - **Cause:** `ProductReviewsLink` puts `SectionHeading` inside another `Row`, which gives it unlimited width.
 - **Fix:** wrap it in `Expanded` there. **Rule:** a widget that contains `Flexible`/`Expanded` must be `Expanded` when placed in a `Row`.
+
+---
+
+## SEC: security
+
+### SEC-01: The course's "Remember Me" stores the password in plain text
+- **Symptom:** in the course (video 37) the email *and password* are written to local storage to refill the login form.
+- **Cause:** convenience; anyone with access to the phone's storage or a backup could read the password.
+- **Fix:** only the email is remembered (`AppLocalStorage.setRememberedEmail`). Firebase already keeps the session, so the password is never stored on the device.
+- **Where:** `lib/core/utils/local_storage/app_local_storage.dart`, `login_form.dart`
+- **Verify:** `test/cubits/auth_cubit_test.dart` → "Remember Me stores the email only"
+- **Rule:** never store passwords, tokens or personal data in shared_preferences.
+
+### SEC-02: Firestore was in test mode
+- **Symptom:** the project's rules were `allow read, write: if request.time < 2026-04-15`, open to anyone, and since that date every request is denied (the app could not work).
+- **Cause:** the course starts in test mode and never replaces it with real rules.
+- **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
+- **Where:** `firestore.rules`, `firebase.json`
+- **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
+- **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
+
+### SEC-03: Admin access checked only inside the app
+- **Symptom:** the course checks `role == admin` in the admin panel's middleware (video 68) only.
+- **Cause:** client checks can be skipped by anyone calling Firestore directly.
+- **Fix:** the same check lives in the rules (`isAdmin()`), so only an admin can write categories, brands, banners and products.
+- **Where:** `firestore.rules`
+- **Verify:** rules tests "customers and guests cannot change products", "an admin can change products"
+
+### SEC-04: A customer could write their own `role` field
+- **Symptom:** with open rules, a user could save `role: "admin"` in their own document.
+- **Fix:** `UserModel` never writes `role`; the rules allow only the profile keys on create and only name/username/phone on update. The admin role is set in the Firebase console.
+- **Verify:** rules tests "cannot make themselves admin", "edits profile fields only"
 
 ---
 

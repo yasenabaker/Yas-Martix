@@ -8,6 +8,7 @@ import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
+import 'package:yas_martix/features/authentication/presentation/widgets/auth_feedback_listener.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/password_field.dart';
 import 'package:yas_martix/features/authentication/presentation/widgets/remember_me_and_forgot_password.dart';
 
@@ -26,7 +27,23 @@ class _LoginFormState extends State<LoginForm> {
   AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _rememberMe = true;
+  bool _rememberMe = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fillRememberedEmail();
+  }
+
+  /// "Remember Me" fills the email only; the password is never stored.
+  Future<void> _fillRememberedEmail() async {
+    final email = await context.read<AuthCubit>().rememberedEmail();
+    if (!mounted || email == null || _email.text.isNotEmpty) return;
+    setState(() {
+      _email.text = email;
+      _rememberMe = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -42,70 +59,82 @@ class _LoginFormState extends State<LoginForm> {
     context.read<AuthCubit>().login(
       email: _email.text,
       password: _password.text,
+      rememberMe: _rememberMe,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listenWhen: (previous, current) =>
-          !previous.isLoggedIn && current.isLoggedIn,
-      listener: (context, state) => YHelperFunctions.navigateAndRemoveUntil(
-        context,
-        AppRoutes.navigationMenu,
-      ),
-      builder: (context, state) {
-        return Form(
-          key: _formKey,
-          autovalidateMode: _autovalidateMode,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: YSizes.spaceBtwSections,
-            ),
-            child: Column(
-              children: [
-                /// Email
-                EmailField(controller: _email),
-                const SizedBox(height: YSizes.spaceBtwInputFields),
-
-                /// Password
-                PasswordField(
-                  controller: _password,
-                  validator: (value) =>
-                      YValidator.validateEmptyText(YTexts.password, value),
-                  onFieldSubmitted: (_) => _signIn(),
-                ),
-                const SizedBox(height: YSizes.spaceBtwInputFields / 2),
-
-                /// Remember Me & Forgot Password
-                RememberMeAndForgotPassword(
-                  rememberMe: _rememberMe,
-                  onRememberMeChanged: (value) =>
-                      setState(() => _rememberMe = value),
-                ),
-                const SizedBox(height: YSizes.spaceBtwSections),
-
-                /// Sign In Button
-                AppButton(
-                  text: YTexts.signIn,
-                  isLoading: state.isLoading,
-                  onPressed: _signIn,
-                ),
-                const SizedBox(height: YSizes.spaceBtwItems),
-
-                /// Create Account Button
-                AppButton.outlined(
-                  text: YTexts.createAccount,
-                  onPressed: () => YHelperFunctions.navigateToScreen(
-                    context,
-                    AppRoutes.signUpScreen,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
+    return AuthFeedbackListener(
+      onStatus: (context, state) {
+        if (state.status == AuthStatus.signedIn) {
+          YHelperFunctions.navigateAndRemoveUntil(
+            context,
+            AppRoutes.navigationMenu,
+          );
+        } else if (state.status == AuthStatus.needsVerification) {
+          YHelperFunctions.navigateToScreen(
+            context,
+            AppRoutes.verifyEmailScreen,
+          );
+        }
       },
+      child: BlocBuilder<AuthCubit, AuthState>(
+        buildWhen: (previous, current) =>
+            previous.isLoading != current.isLoading,
+        builder: (context, state) {
+          return Form(
+            key: _formKey,
+            autovalidateMode: _autovalidateMode,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: YSizes.spaceBtwSections,
+              ),
+              child: Column(
+                children: [
+                  /// Email
+                  EmailField(controller: _email),
+                  const SizedBox(height: YSizes.spaceBtwInputFields),
+
+                  /// Password
+                  PasswordField(
+                    controller: _password,
+                    validator: (value) =>
+                        YValidator.validateEmptyText(YTexts.password, value),
+                    onFieldSubmitted: (_) => _signIn(),
+                  ),
+                  const SizedBox(height: YSizes.spaceBtwInputFields / 2),
+
+                  /// Remember Me & Forgot Password
+                  RememberMeAndForgotPassword(
+                    rememberMe: _rememberMe,
+                    onRememberMeChanged: (value) =>
+                        setState(() => _rememberMe = value),
+                  ),
+                  const SizedBox(height: YSizes.spaceBtwSections),
+
+                  /// Sign In Button
+                  AppButton(
+                    text: YTexts.signIn,
+                    isLoading: state.isLoading,
+                    onPressed: _signIn,
+                  ),
+                  const SizedBox(height: YSizes.spaceBtwItems),
+
+                  /// Create Account Button
+                  AppButton.outlined(
+                    text: YTexts.createAccount,
+                    onPressed: () => YHelperFunctions.navigateToScreen(
+                      context,
+                      AppRoutes.signUpScreen,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -16,6 +16,7 @@ import 'package:yas_martix/features/product_details/presentation/widgets/write_r
 import 'package:yas_martix/features/wishlist/cubits/wishlist_cubit/wishlist_cubit.dart';
 
 import '../helpers/app_test_harness.dart';
+import '../helpers/fake_backend.dart';
 
 /// Whole user journeys through the real app: real router, cubits, themes
 /// and screens, with the bundled catalogue. Each test taps like a user.
@@ -114,6 +115,90 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await settle(tester);
     expect(find.byType(NavigationMenu), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets("login: a wrong password shows a readable error and stays", (
+    tester,
+  ) async {
+    await startOnIphone(tester, route: AppRoutes.loginScreen);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, "E-Mail"),
+      demoEmail,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, "Password"),
+      "Wrong#123",
+    );
+    await tap(tester, find.text("Sign In"));
+
+    expect(find.text("Incorrect email or password."), findsOneWidget);
+    expect(find.byType(NavigationMenu), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets("sign up -> verify email -> success -> store", (tester) async {
+    final auth = FakeAuthRepository();
+    tester.view.physicalSize = devices[2].size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => resetView(tester));
+    await pumpApp(
+      tester,
+      initialRoute: AppRoutes.signUpScreen,
+      dependencies: testDependencies(auth: auth),
+    );
+
+    Future<void> type(String label, String text) =>
+        tester.enterText(find.widgetWithText(TextFormField, label), text);
+    await type("First Name", "Sara");
+    await type("Last Name", "Ali");
+    await type("Username", "sara");
+    await type("E-Mail", "sara@mail.com");
+    await type("Phone Number", "01011112222");
+    await type("Password", "Strong#123");
+    await tap(tester, find.byType(Checkbox));
+    await tap(tester, find.text("Sign Up"));
+
+    expect(find.text("sara@mail.com"), findsOneWidget);
+    expect(auth.verificationEmailsSent, 1);
+
+    // Continue before clicking the link: explained, no navigation.
+    await tap(tester, find.text("Continue"));
+    expect(find.textContaining("not verified"), findsOneWidget);
+
+    // The user clicks the link; the screen's timer notices it.
+    auth.verifyEmail("sara@mail.com");
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    expect(find.text("Your account successfully created!"), findsOneWidget);
+
+    await tap(tester, find.text("Continue"));
+    expect(find.byType(NavigationMenu), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets("forgot password sends the email and opens the sent screen", (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    tester.view.physicalSize = devices[2].size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => resetView(tester));
+    await pumpApp(
+      tester,
+      initialRoute: AppRoutes.forgetPassword,
+      dependencies: testDependencies(auth: auth),
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, "E-Mail"),
+      demoEmail,
+    );
+    await tap(tester, find.text("Submit"));
+
+    expect(auth.resetEmailsSent, [demoEmail]);
+    expect(find.text("Password reset email sent"), findsOneWidget);
     await finish(tester);
   });
 

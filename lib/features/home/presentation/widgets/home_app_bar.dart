@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
@@ -24,7 +25,7 @@ class HomeAppBar extends StatelessWidget {
           ),
           BlocBuilder<AuthCubit, AuthState>(
             builder: (context, state) => Text(
-              state.user?.fullName ?? YTexts.homeAppBarSubTitle,
+              _displayName(state.user),
               style: Theme.of(
                 context,
               ).textTheme.headlineSmall!.copyWith(color: YAppColors.white),
@@ -34,5 +35,11 @@ class HomeAppBar extends StatelessWidget {
       ),
       actions: [CartCounterIcon(iconColor: YAppColors.white)],
     );
+  }
+
+  /// Full name, or the username for accounts without one yet.
+  static String _displayName(UserModel? user) {
+    if (user == null) return "";
+    return user.fullName.isNotEmpty ? user.fullName : user.userName;
   }
 }

@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Yas-Martix security rules.
+// Default: everything is denied. Each collection opens only what the app needs.
+// The course leaves the database in "test mode"; these rules replace it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Admin = a users/{uid} document with role "admin". Only set in the
+    // Firebase console; no client can write the role (see below).
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin';
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    // The only profile fields a customer may write.
+    function validProfile(data) {
+      return isText(data.firstName, 50)
+        && isText(data.lastName, 50)
+        && isText(data.userName, 50)
+        && isText(data.phoneNumber, 20);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(
+             ['firstName', 'lastName', 'userName', 'email', 'phoneNumber', 'createdAt'])
+        && validProfile(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+
+      // Profile edits only: email, createdAt and role cannot change.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['firstName', 'lastName', 'userName', 'phoneNumber'])
+        && validProfile(request.resource.data);
+
+      allow delete: if isOwner(uid);
+    }
+
+    // Catalogue: anyone may read, only admins may write.
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /brands/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /banners/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

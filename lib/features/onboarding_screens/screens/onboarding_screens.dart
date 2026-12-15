@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/utils/local_storage/app_local_storage.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
@@ -29,10 +30,15 @@ class OnboardingScreens extends StatelessWidget {
                       current is OnboardingLoaded,
                   listener: (context, state) {
                     if (state is OnboardingLoaded) {
+                      // Shown once: the next launch starts at login.
+                      context.read<AppLocalStorage>().setOnboardingSeen();
                       Navigator.of(
                         context,
                         rootNavigator: true,
-                      ).pushNamed(AppRoutes.loginScreen);
+                      ).pushNamedAndRemoveUntil(
+                        AppRoutes.loginScreen,
+                        (_) => false,
+                      );
                     }
                   },
                   buildWhen: (previous, current) => current != previous,

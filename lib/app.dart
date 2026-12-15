@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/extensions/responsive_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
-import 'package:yas_martix/core/data/repositories/shop_repository.dart';
+import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/navigation/app_router.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
@@ -16,9 +15,9 @@ import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dar
 import 'package:yas_martix/features/wishlist/cubits/wishlist_cubit/wishlist_cubit.dart';
 
 class App extends StatelessWidget {
-  /// Swap this for a Firebase or REST implementation of [ShopRepository]
-  /// and the rest of the app keeps working as it is.
-  final ShopRepository shopRepository;
+  /// Repositories and services, created once in main.dart
+  /// (tests pass fakes through the same object).
+  final AppDependencies dependencies;
 
   /// First screen. Tests and screenshots can start anywhere.
   final String initialRoute;
@@ -26,40 +25,57 @@ class App extends StatelessWidget {
   /// Follows the phone setting by default.
   final ThemeMode themeMode;
 
-  App({
+  const App({
     super.key,
-    ShopRepository? shopRepository,
+    required this.dependencies,
     this.initialRoute = AppRoutes.onboardingScreens,
     this.themeMode = ThemeMode.system,
-  }) : shopRepository = shopRepository ?? LocalShopRepository();
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
+    final deps = dependencies;
+    return MultiRepositoryProvider(
       providers: [
-        BlocProvider(create: (_) => AuthCubit()),
-        BlocProvider(
-          create: (_) => CatalogCubit(shopRepository)..loadCatalog(),
-        ),
-        BlocProvider(create: (_) => CartCubit()),
-        BlocProvider(create: (_) => WishlistCubit()),
-        BlocProvider(create: (_) => AddressCubit()),
-        BlocProvider(create: (_) => CheckoutCubit()),
-        BlocProvider(create: (_) => OrderCubit()),
-        BlocProvider(create: (_) => ReviewsCubit()),
+        RepositoryProvider.value(value: deps.authRepository),
+        RepositoryProvider.value(value: deps.userRepository),
+        RepositoryProvider.value(value: deps.shopRepository),
+        RepositoryProvider.value(value: deps.networkInfo),
+        RepositoryProvider.value(value: deps.localStorage),
       ],
-      child: MaterialApp(
-        title: "Yas-Martix",
-        debugShowCheckedModeBanner: false,
-        themeMode: themeMode,
-        darkTheme: YAppTheme.darkTheme,
-        theme: YAppTheme.lightTheme,
-        onGenerateRoute: AppRouter.onGenerateRoute,
-        initialRoute: initialRoute,
-        // Follow the phone's text size up to a limit the layouts support.
-        builder: (context, child) => MediaQuery.withClampedTextScaling(
-          maxScaleFactor: Responsive.maxTextScale,
-          child: child!,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => AuthCubit(
+              authRepository: deps.authRepository,
+              userRepository: deps.userRepository,
+              networkInfo: deps.networkInfo,
+              localStorage: deps.localStorage,
+            )..restoreSession(),
+          ),
+          BlocProvider(
+            create: (_) => CatalogCubit(deps.shopRepository)..loadCatalog(),
+          ),
+          BlocProvider(create: (_) => CartCubit()),
+          BlocProvider(create: (_) => WishlistCubit()),
+          BlocProvider(create: (_) => AddressCubit()),
+          BlocProvider(create: (_) => CheckoutCubit()),
+          BlocProvider(create: (_) => OrderCubit()),
+          BlocProvider(create: (_) => ReviewsCubit()),
+        ],
+        child: MaterialApp(
+          title: "Yas-Martix",
+          debugShowCheckedModeBanner: false,
+          themeMode: themeMode,
+          darkTheme: YAppTheme.darkTheme,
+          theme: YAppTheme.lightTheme,
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          initialRoute: initialRoute,
+          // Follow the phone's text size up to a limit the layouts support.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: Responsive.maxTextScale,
+            child: child!,
+          ),
         ),
       ),
     );

@@ -13,9 +13,11 @@ class SignOutButton extends StatelessWidget {
 
   const SignOutButton({super.key, this.outlined = false});
 
-  void _signOut(BuildContext context) {
-    context.read<AuthCubit>().logout();
-    YHelperFunctions.navigateAndRemoveUntil(context, AppRoutes.loginScreen);
+  Future<void> _signOut(BuildContext context) async {
+    await context.read<AuthCubit>().logout();
+    if (context.mounted) {
+      YHelperFunctions.navigateAndRemoveUntil(context, AppRoutes.loginScreen);
+    }
   }
 
   @override

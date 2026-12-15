@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/app.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
-import '../widgets/widget_test_helpers.dart';
+import 'package:yas_martix/core/app/app_dependencies.dart';
+
+import 'fake_backend.dart';
 
 /// A screen size the app must support.
 class TestDevice {
@@ -113,11 +115,12 @@ Future<List<String>> pumpScreen(
 Future<void> pumpApp(
   WidgetTester tester, {
   String initialRoute = AppRoutes.navigationMenu,
+  AppDependencies? dependencies,
 }) async {
   await tester.pumpWidget(
     App(
       key: UniqueKey(),
-      shopRepository: FakeShopRepository(),
+      dependencies: dependencies ?? testDependencies(),
       initialRoute: initialRoute,
     ),
   );
