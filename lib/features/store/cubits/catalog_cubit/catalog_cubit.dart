@@ -4,6 +4,7 @@ import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/review_model.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
+import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
 part 'catalog_state.dart';
 
@@ -17,8 +18,8 @@ class CatalogCubit extends Cubit<CatalogState> {
     try {
       final data = await _repository.fetchCatalog();
       emit(CatalogLoaded(data));
-    } catch (e) {
-      emit(CatalogError("Could not load the store. Please try again."));
+    } catch (error) {
+      emit(CatalogError(AppException.from(error).message));
     }
   }
 

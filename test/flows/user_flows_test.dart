@@ -6,6 +6,7 @@ import 'package:yas_martix/core/common/widgets/products/favorite_icon.dart';
 import 'package:yas_martix/core/common/widgets/products/products_cart/cart_menu_icon.dart';
 import 'package:yas_martix/core/common/widgets/products/products_cart/vertical_product_card.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
+import 'package:yas_martix/features/authentication/cubits/auth_cubit/auth_cubit.dart';
 import 'package:yas_martix/features/bottom_nav_bar/navigation_menu.dart';
 import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
 import 'package:yas_martix/features/order/cubits/order_cubit/order_cubit.dart';
@@ -199,6 +200,28 @@ void main() {
 
     expect(auth.resetEmailsSent, [demoEmail]);
     expect(find.text("Password reset email sent"), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets("cart belongs to the user: gone after sign-out, back after "
+      "signing in again", (tester) async {
+    await startOnIphone(tester);
+    final context = appContext(tester);
+
+    await tap(tester, find.byType(VerticalProductCard).first);
+    await tap(tester, find.text("Add To Cart"));
+    expect(context.read<CartCubit>().state.itemsCount, 1);
+
+    await context.read<AuthCubit>().logout();
+    await settle(tester);
+    expect(context.read<CartCubit>().state.isEmpty, isTrue);
+
+    await context.read<AuthCubit>().login(
+      email: demoEmail,
+      password: demoPassword,
+    );
+    await settle(tester);
+    expect(context.read<CartCubit>().state.itemsCount, 1);
     await finish(tester);
   });
 

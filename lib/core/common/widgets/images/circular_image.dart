@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../constants/app_colors.dart';
@@ -10,7 +11,6 @@ class CircularImage extends StatelessWidget {
   final Color? backgroundColor;
   final Color? overlayColor;
   final BoxFit? fit;
-  final bool isNetworkImage;
 
   const CircularImage({
     super.key,
@@ -21,7 +21,6 @@ class CircularImage extends StatelessWidget {
     this.backgroundColor,
     this.overlayColor,
     this.fit = BoxFit.cover,
-    this.isNetworkImage = false,
   });
 
   @override
@@ -33,10 +32,16 @@ class CircularImage extends StatelessWidget {
       height: height,
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDarkMode ? YAppColors.black : YAppColors.white),
+        color:
+            backgroundColor ??
+            (isDarkMode ? YAppColors.black : YAppColors.white),
         borderRadius: BorderRadius.circular(100),
       ),
-      child: Image(image: isNetworkImage ? NetworkImage(imageURL) : AssetImage(imageURL) as ImageProvider, fit: fit, color: overlayColor,),
+      child: Image(
+        image: AppImage.provider(imageURL),
+        fit: fit,
+        color: overlayColor,
+      ),
     );
   }
 }

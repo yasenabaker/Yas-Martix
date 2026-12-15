@@ -46,6 +46,23 @@ class ProductModel {
   int get discountPercentage =>
       isOnSale ? (((price - salePrice) / price) * 100).round() : 0;
 
+  /// Firestore keeps the id as the document id, not inside the data.
+  Map<String, dynamic> toJson() => {
+    "title": title,
+    "brandId": brandId,
+    "categoryIds": categoryIds,
+    "price": price,
+    "salePrice": salePrice,
+    "stock": stock,
+    "rating": rating,
+    "reviewsCount": reviewsCount,
+    "isFeatured": isFeatured,
+    "description": description,
+    "images": images,
+    "colors": colors,
+    "sizes": sizes,
+  };
+
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       id: json["id"] as String,

@@ -40,9 +40,14 @@ class ProductQuantityWithAddRemoveButton extends StatelessWidget {
           onPressed: onRemove,
         ),
         const SizedBox(width: YSizes.spaceBtwItems),
-        Text(
-          quantity.toString(),
-          style: Theme.of(context).textTheme.titleSmall,
+        // Room for two digits, so the buttons do not move from 9 to 10.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 20),
+          child: Text(
+            quantity.toString(),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
         ),
         const SizedBox(width: YSizes.spaceBtwItems),
         CircularIcon(

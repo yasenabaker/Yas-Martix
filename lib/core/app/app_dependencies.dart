@@ -1,4 +1,5 @@
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
+import 'package:yas_martix/core/data/repositories/firestore_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
@@ -23,12 +24,12 @@ class AppDependencies {
     required this.localStorage,
   });
 
-  /// Production: Firebase Auth + Firestore. The catalogue stays in the
-  /// bundled JSON until it moves to Firestore with the admin panel.
+  /// Production: Firebase Auth + Firestore (catalogue included; the
+  /// bundled sample shows until the admin imports one).
   factory AppDependencies.firebase() => AppDependencies(
     authRepository: FirebaseAuthRepository(),
     userRepository: FirestoreUserRepository(),
-    shopRepository: LocalShopRepository(),
+    shopRepository: FirestoreShopRepository(fallback: LocalShopRepository()),
     networkInfo: ConnectivityNetworkInfo(),
     localStorage: AppLocalStorage(),
   );

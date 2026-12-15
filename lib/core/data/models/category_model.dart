@@ -13,6 +13,13 @@ class CategoryModel {
     this.isFeatured = false,
   });
 
+  Map<String, dynamic> toJson() => {
+    "name": name,
+    "image": image,
+    "banner": banner,
+    "isFeatured": isFeatured,
+  };
+
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
       id: json["id"] as String,

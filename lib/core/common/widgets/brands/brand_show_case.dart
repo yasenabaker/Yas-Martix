@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/navigation/app_navigator.dart';
 import 'package:yas_martix/core/common/widgets/brands/brand_cart.dart';
@@ -63,7 +64,7 @@ class BrandShowCase extends StatelessWidget {
         backgroundColor: isDarkMode ? YAppColors.darkerGrey : YAppColors.light,
         margin: const EdgeInsets.only(left: YSizes.sm),
         padding: const EdgeInsets.all(YSizes.md),
-        child: Image(image: AssetImage(image), fit: BoxFit.contain),
+        child: Image(image: AppImage.provider(image), fit: BoxFit.contain),
       ),
     );
   }

@@ -72,7 +72,18 @@ class CartItem extends StatelessWidget {
                           : null,
                       onRemove: () => cartCubit.decreaseQuantity(item.key),
                     ),
-                    ProductPriceText(price: item.totalPrice.toStringAsFixed(0)),
+                    const SizedBox(width: YSizes.sm),
+                    // Large quantities and totals shrink instead of
+                    // overflowing on small phones with large text.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: ProductPriceText(
+                          price: item.totalPrice.toStringAsFixed(0),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],

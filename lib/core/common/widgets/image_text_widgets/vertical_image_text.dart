@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
@@ -39,7 +40,7 @@ class VerticalImageText extends StatelessWidget {
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Image(
-                image: AssetImage(image),
+                image: AppImage.provider(image),
                 fit: BoxFit.cover,
                 color: isDarkMode ? YAppColors.light : YAppColors.black,
               ),

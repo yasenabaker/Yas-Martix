@@ -11,6 +11,12 @@ class BrandModel {
     this.isFeatured = false,
   });
 
+  Map<String, dynamic> toJson() => {
+    "name": name,
+    "image": image,
+    "isFeatured": isFeatured,
+  };
+
   factory BrandModel.fromJson(Map<String, dynamic> json) {
     return BrandModel(
       id: json["id"] as String,

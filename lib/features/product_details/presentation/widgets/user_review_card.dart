@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/texts/expandable_text.dart';
 import 'package:yas_martix/core/data/models/review_model.dart';
@@ -18,7 +19,7 @@ class UserReviewCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            CircleAvatar(backgroundImage: AssetImage(review.userImage)),
+            CircleAvatar(backgroundImage: AppImage.provider(review.userImage)),
             const SizedBox(width: YSizes.spaceBtwItems),
             Text(
               review.userName,

@@ -30,6 +30,16 @@ void _fillCart(BuildContext c) {
   }
 }
 
+/// Customers ordering 10+ pieces: two-digit quantities and big totals.
+void _fillCartLarge(BuildContext c) {
+  final cart = c.read<CartCubit>();
+  final products = _catalog(c).products.toList()
+    ..sort((a, b) => b.price.compareTo(a.price));
+  for (final product in products.take(3)) {
+    cart.addToCart(product, quantity: product.stock);
+  }
+}
+
 void _fillWishlist(BuildContext c) {
   for (final product in _catalog(c).products.take(4)) {
     c.read<WishlistCubit>().toggleFavorite(product.id);
@@ -86,6 +96,7 @@ final screens = <ScreenCase>[
   ScreenCase("write review", AppRoutes.writeReview, arguments: _longestProduct),
   ScreenCase("cart", AppRoutes.cart, prepare: _fillCart),
   const ScreenCase("empty cart", AppRoutes.cart),
+  ScreenCase("cart, large quantities", AppRoutes.cart, prepare: _fillCartLarge),
   ScreenCase("checkout", AppRoutes.checkout, prepare: _fillCart),
   ScreenCase("orders", AppRoutes.order, prepare: _placeOrder),
   const ScreenCase("no orders", AppRoutes.order),

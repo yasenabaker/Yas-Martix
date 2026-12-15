@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../constants/sizes.dart';
@@ -10,7 +11,6 @@ class RoundedImage extends StatelessWidget {
   final Color? backgroundColor;
   final BoxFit? fit;
   final EdgeInsetsGeometry? padding;
-  final bool isNetworkImage;
   final VoidCallback? onPressed;
   final double borderRadius;
   final Widget? child;
@@ -25,7 +25,6 @@ class RoundedImage extends StatelessWidget {
     this.backgroundColor,
     this.fit = BoxFit.contain,
     this.padding,
-    this.isNetworkImage = false,
     this.onPressed,
     this.borderRadius = YSizes.md,
     this.child,
@@ -48,12 +47,7 @@ class RoundedImage extends StatelessWidget {
           borderRadius: applyImageRadius
               ? BorderRadius.circular(borderRadius)
               : BorderRadius.zero,
-          child: Image(
-            image: isNetworkImage
-                ? NetworkImage(imageURL)
-                : AssetImage(imageURL) as ImageProvider,
-            fit: fit,
-          ),
+          child: Image(image: AppImage.provider(imageURL), fit: fit),
         ),
       ),
     );

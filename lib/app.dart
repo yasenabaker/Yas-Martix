@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:yas_martix/core/extensions/responsive_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
+import 'package:yas_martix/core/app/user_data_sync.dart';
 import 'package:yas_martix/core/navigation/app_router.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
@@ -56,25 +57,29 @@ class App extends StatelessWidget {
           BlocProvider(
             create: (_) => CatalogCubit(deps.shopRepository)..loadCatalog(),
           ),
-          BlocProvider(create: (_) => CartCubit()),
-          BlocProvider(create: (_) => WishlistCubit()),
+          BlocProvider(create: (_) => CartCubit(storage: deps.localStorage)),
+          BlocProvider(
+            create: (_) => WishlistCubit(storage: deps.localStorage),
+          ),
           BlocProvider(create: (_) => AddressCubit()),
           BlocProvider(create: (_) => CheckoutCubit()),
           BlocProvider(create: (_) => OrderCubit()),
           BlocProvider(create: (_) => ReviewsCubit()),
         ],
-        child: MaterialApp(
-          title: "Yas-Martix",
-          debugShowCheckedModeBanner: false,
-          themeMode: themeMode,
-          darkTheme: YAppTheme.darkTheme,
-          theme: YAppTheme.lightTheme,
-          onGenerateRoute: AppRouter.onGenerateRoute,
-          initialRoute: initialRoute,
-          // Follow the phone's text size up to a limit the layouts support.
-          builder: (context, child) => MediaQuery.withClampedTextScaling(
-            maxScaleFactor: Responsive.maxTextScale,
-            child: child!,
+        child: UserDataSync(
+          child: MaterialApp(
+            title: "Yas-Martix",
+            debugShowCheckedModeBanner: false,
+            themeMode: themeMode,
+            darkTheme: YAppTheme.darkTheme,
+            theme: YAppTheme.lightTheme,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            initialRoute: initialRoute,
+            // Follow the phone's text size up to a limit the layouts support.
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              maxScaleFactor: Responsive.maxTextScale,
+              child: child!,
+            ),
           ),
         ),
       ),

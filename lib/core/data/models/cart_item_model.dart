@@ -18,6 +18,15 @@ class CartItemModel {
 
   double get totalPrice => product.finalPrice * quantity;
 
+  /// Saved without the product: it is looked up again in the catalogue,
+  /// so prices and stock are always current.
+  Map<String, dynamic> toJson() => {
+    "productId": product.id,
+    "color": color,
+    "size": size,
+    "quantity": quantity,
+  };
+
   CartItemModel copyWith({int? quantity}) {
     return CartItemModel(
       product: product,

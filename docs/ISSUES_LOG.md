@@ -41,6 +41,7 @@ and add one line to the index.
 | APP-20 | Inter font weights mapped wrong in pubspec | Fixed |
 | APP-21 | Layouts broke on small phones, landscape and large text | Fixed |
 | APP-22 | Home banner huge on tablet/desktop, indicator code duplicated | Fixed |
+| APP-23 | Cart row overflowed with 10+ pieces on small phones | Fixed |
 | TOOL-01 | `dart fix --apply` swapped imports for a package the project cannot use | Fixed, rule added |
 | TOOL-02 | Analyzer reports "material.dart is deprecated" | Expected, ignore |
 | TOOL-03 | `flutter pub get` edits `analysis_options.yaml` | Rule added |
@@ -58,6 +59,7 @@ and add one line to the index.
 | SHOT-10 | A summary image sent in chat mixed light and dark again | Fixed |
 | TEST-01 | Overflow tests failed with the default test font | Fixed |
 | TEST-02 | `Flexible` inside a widget broke a parent `Row` | Fixed |
+| TEST-03 | Saved cart leaked from one test into the next | Fixed |
 | TOOL-05 | `dart format lib/core` touched untouched files again | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 | SEC-01 | The course's "Remember Me" stores the password in plain text | Avoided |
@@ -187,6 +189,13 @@ and add one line to the index.
 - **Fix:** `promo_slider.dart` caps the height at 240 and shows several 16:9 banners side by side; dots moved to `promo_slider_indicator.dart`, counted from the banners.
 - **Note:** the responsive test does not catch this (nothing overflows), so wide screens are also checked by screenshot.
 
+### APP-23: Cart row overflowed with 10+ pieces on small phones
+- **Symptom:** on a 320px phone with large text, a cart line with a two-digit quantity and a 4-digit total overflowed by 7.6px.
+- **Cause:** the quantity buttons and the total price sat in a `Row` with no part allowed to shrink.
+- **Fix:** the price is `Flexible` + `FittedBox(scaleDown)`; the quantity number keeps a 2-digit width so the buttons do not jump from 9 to 10.
+- **Where:** `cart_item.dart`, `product_quantity_with_add_remove_button.dart`
+- **Verify:** responsive case "cart, large quantities" (every product at its full stock).
+- **Rule:** every `Row` that shows a number that can grow (price, quantity, count) needs a part that can shrink.
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -294,6 +303,11 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** `ProductReviewsLink` puts `SectionHeading` inside another `Row`, which gives it unlimited width.
 - **Fix:** wrap it in `Expanded` there. **Rule:** a widget that contains `Flexible`/`Expanded` must be `Expanded` when placed in a `Row`.
 
+### TEST-03: Saved cart leaked from one test into the next
+- **Symptom:** the "empty cart" screen failed only when the whole responsive file ran, never alone.
+- **Cause:** the cart is now saved per user on the device; the in-memory device storage was shared by all tests in a file, so quantities kept growing.
+- **Fix:** `pumpApp` starts every run with empty device storage. The growing quantity also revealed APP-23.
+- **Rule:** anything an app start reads (storage, fakes) is created fresh per test.
 ---
 
 ## SEC: security

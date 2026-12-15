@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
@@ -39,7 +40,7 @@ class ProductImageSlider extends StatelessWidget {
                         duration: const Duration(milliseconds: 250),
                         child: Image(
                           key: ValueKey(state.selectedImage),
-                          image: AssetImage(state.selectedImage),
+                          image: AppImage.provider(state.selectedImage),
                         ),
                       ),
                     ),
