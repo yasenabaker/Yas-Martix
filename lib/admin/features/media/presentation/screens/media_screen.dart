@@ -268,11 +268,9 @@ class _SetupCard extends StatelessWidget {
                 ),
                 const SizedBox(height: YSizes.xs),
                 const Text(
-                  "Pictures are stored on Cloudinary (free). Create an unsigned "
-                  "upload preset there, then start the panel with "
-                  "--dart-define=CLOUDINARY_CLOUD_NAME=... and "
-                  "--dart-define=CLOUDINARY_UPLOAD_PRESET=... . Until then the "
-                  "forms use the pictures bundled with the app.",
+                  "Pictures are stored on Cloudinary (free). This build has no "
+                  "cloud name or upload preset (see CloudinaryConfig). Until "
+                  "then the forms use the pictures bundled with the app.",
                 ),
               ],
             ),

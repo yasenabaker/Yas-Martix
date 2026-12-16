@@ -1,21 +1,26 @@
 /// Cloudinary (free plan) keeps the uploaded pictures; Firebase Storage
-/// needs the paid plan. Both values come from the build, not the code:
+/// needs the paid plan.
 ///
-///   flutter run -d chrome -t lib/main_admin.dart \
-///     --dart-define=CLOUDINARY_CLOUD_NAME=your-cloud \
-///     --dart-define=CLOUDINARY_UPLOAD_PRESET=yas_martix_admin
+/// The cloud name and the unsigned preset are public by design (any web
+/// page that uploads shows them), so they have defaults here. Another
+/// account can override them at build time:
 ///
-/// The preset must be "Unsigned" and limited in Cloudinary to images,
-/// 5 MB and the `yas-martix` folder (docs/ISSUES_LOG.md, APP-35). The API
-/// secret is never put in the app.
+///   --dart-define=CLOUDINARY_CLOUD_NAME=... \
+///   --dart-define=CLOUDINARY_UPLOAD_PRESET=...
+///
+/// The preset `yas_martix_admin` is Unsigned, accepts jpg/png/webp only
+/// and refuses a chosen public ID, so nobody can overwrite a picture
+/// (docs/ISSUES_LOG.md, APP-35). The API secret is never put in the app.
 class CloudinaryConfig {
   CloudinaryConfig._();
 
   static const String cloudName = String.fromEnvironment(
     "CLOUDINARY_CLOUD_NAME",
+    defaultValue: "inazwvpv",
   );
   static const String uploadPreset = String.fromEnvironment(
     "CLOUDINARY_UPLOAD_PRESET",
+    defaultValue: "yas_martix_admin",
   );
 
   static bool get isConfigured =>

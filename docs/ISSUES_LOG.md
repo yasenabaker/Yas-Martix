@@ -84,7 +84,7 @@ and add one line to the index.
 | APP-33 | Table rows touching; buttons and chips not in Inter | Fixed |
 | APP-34 | Orders: the course never checks prices or touches stock | Improved |
 | SEC-07 | Promo codes were written in the app (anyone could read them) | Fixed |
-| APP-35 | Media library on Cloudinary (Firebase Storage needs the paid plan) | Done (needs setup) |
+| APP-35 | Media library on Cloudinary (Firebase Storage needs the paid plan) | Done |
 | APP-36 | Tax and shipping were fixed in the app code | Fixed |
 
 ---
@@ -283,10 +283,7 @@ and add one line to the index.
 ### APP-35: Media library on Cloudinary
 - **Course:** Firebase Storage, which needs the paid Blaze plan.
 - **Here:** pictures go to Cloudinary (free plan) with an *unsigned upload preset*; a record of each goes to Firestore `media/{id}` (admin only; the rules accept only `https://res.cloudinary.com/...` links up to 5 MB). Folders: products, categories, brands, banners, users. Several files at once; each is checked first (JPG, PNG, WebP, ≤ 5 MB) and a bad one doesn't stop the others. Every picture field in the panel now has two tabs: **Media library** (that folder's uploads) and **App images** (bundled).
-- **Setup (Tikno, once):**
-  1. Free account at cloudinary.com → note the *Cloud name*.
-  2. Settings → Upload → Upload presets → Add: *Signing mode: Unsigned*, folder `yas-martix`, allowed formats `jpg,png,webp`, max file size 5 MB. Note its name.
-  3. Run/build with `--dart-define=CLOUDINARY_CLOUD_NAME=<cloud> --dart-define=CLOUDINARY_UPLOAD_PRESET=<preset>`.
+- **Setup (done 2026-12-16 by Claude in Tikno's signed-in console):** cloud name `inazwvpv`; upload preset `yas_martix_admin`: Unsigned, allowed formats `jpg,png,webp`, *Disallow public ID* on (no overwriting). Both are defaults in `CloudinaryConfig`, so no `--dart-define` is needed. Checked with a real upload: an 8×8 test picture went to `yas-martix/products`. The free plan has no per-preset size limit, so the 5 MB limit is the app's (and the Firestore rule's).
 - **Security:** the API secret is never in the app. "Remove" takes a picture out of the library only; deleting the file on Cloudinary needs the secret, so it's done in the Cloudinary console. An unsigned preset lets anyone who finds it upload into that folder; the limits above keep that small.
 
 ### APP-36: Tax and shipping were fixed in the app code
