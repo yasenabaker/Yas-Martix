@@ -5,6 +5,8 @@ import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
+import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
@@ -297,6 +299,9 @@ class FakeAdminRepository implements AdminRepository {
   CatalogData? imported;
   bool failImport = false;
 
+  /// Products whose stock orders change (see [updateOrderStatus]).
+  final List<ProductModel> products = [];
+
   FakeAdminRepository({
     Set<String>? admins,
     List<OrderModel>? orders,
@@ -340,6 +345,29 @@ class FakeAdminRepository implements AdminRepository {
     imported = catalog;
     productCount = catalog.products.length;
   }
+
+  @override
+  Future<OrderModel> updateOrderStatus(
+    OrderModel order,
+    OrderStatus status,
+  ) async {
+    final index = orders.indexWhere((o) => o.id == order.id);
+    final current = index == -1 ? order : orders[index];
+    final sign = OrderStock.direction(current.status, status);
+    final changed = [
+      for (final p in products) OrderStock.apply(p, current.items, sign),
+    ];
+    products
+      ..clear()
+      ..addAll(changed);
+    final updated = current.copyWith(status: status);
+    if (index != -1) orders[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteOrder(String id) async =>
+      orders.removeWhere((o) => o.id == id);
 }
 
 /// In-memory admin collection; [idOf] and [withId] read and set ids.

@@ -29,10 +29,11 @@ List<OrderModel> sampleOrders() {
           OrderItemModel(
             productId: "p$n",
             title: "Product $n",
-            image: "a.png",
+            image: "assets/images/products/NikeAirMax.png",
             brandId: "b",
             quantity: 1 + n % 3,
-            unitPrice: subtotal,
+            // The line adds up to the order's subtotal.
+            unitPrice: subtotal / (1 + n % 3),
           ),
         ],
         address: demoAddresses.first,
@@ -249,6 +250,8 @@ void main() {
           "create brand": (true, adminWithData, AdminRoutes.createBrand),
           "products": (true, adminWithData, AdminRoutes.products),
           "create product": (true, adminWithData, AdminRoutes.createProduct),
+          "orders": (true, adminWithData, AdminRoutes.orders),
+          "order details": (true, adminWithData, AdminRoutes.orderDetails),
           "edit variable product": (
             true,
             adminWithData,
@@ -302,7 +305,13 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route.startsWith(AdminRoutes.products)
+                    arguments: route == AdminRoutes.orderDetails
+                        ? (
+                            order: sampleOrders().first,
+                            customer: null,
+                            products: sample.products,
+                          )
+                        : route.startsWith(AdminRoutes.products)
                         ? (
                             item: route == AdminRoutes.editProduct
                                 ? variableSample(sample.products.first)

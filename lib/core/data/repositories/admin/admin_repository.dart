@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
+import 'package:yas_martix/core/data/models/order_stock.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
@@ -33,6 +36,13 @@ abstract class AdminRepository {
 
   /// Writes the bundled sample catalogue to Firestore.
   Future<void> importCatalog(CatalogData catalog);
+
+  /// Moves [order] to [status] and, in the same transaction, takes its
+  /// pieces from stock or puts them back ([OrderStock]). Returns the
+  /// updated order; throws (changing nothing) when stock is short.
+  Future<OrderModel> updateOrderStatus(OrderModel order, OrderStatus status);
+
+  Future<void> deleteOrder(String id);
 }
 
 class FirestoreAdminRepository implements AdminRepository {
@@ -145,4 +155,46 @@ class FirestoreAdminRepository implements AdminRepository {
       await batch.commit();
     }
   });
+
+  @override
+  Future<OrderModel> updateOrderStatus(
+    OrderModel order,
+    OrderStatus status,
+  ) => _guard(() async {
+    final orderRef = _db.collection("orders").doc(order.id);
+    await _db.runTransaction((tx) async {
+      // Read the order again: another admin may have changed it.
+      final current = OrderModel.fromJson(
+        order.id,
+        (await tx.get(orderRef)).data() ?? const {},
+      );
+      final sign = OrderStock.direction(current.status, status);
+      final updates = <DocumentReference<Map<String, dynamic>>, ProductModel>{};
+      if (sign != 0) {
+        for (final id in {for (final i in current.items) i.productId}) {
+          final ref = _db.collection("products").doc(id);
+          final snap = await tx.get(ref);
+          if (!snap.exists) {
+            // A deleted product has no stock to change.
+            continue;
+          }
+          final product = ProductModel.fromJson({...snap.data()!, "id": id});
+          updates[ref] = OrderStock.apply(product, current.items, sign);
+        }
+      }
+      // Merge keeps createdAt and fills fields older documents lack.
+      for (final MapEntry(key: ref, value: product) in updates.entries) {
+        tx.set(ref, {
+          ...product.toJson(),
+          "updatedAt": FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+      tx.update(orderRef, {"status": status.name});
+    });
+    return order.copyWith(status: status);
+  });
+
+  @override
+  Future<void> deleteOrder(String id) =>
+      _guard(() => _db.collection("orders").doc(id).delete());
 }

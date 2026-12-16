@@ -82,6 +82,7 @@ and add one line to the index.
 | APP-31 | Products: course design for variations, images and stock | Improved |
 | APP-32 | Admin radios / toggles in Flutter's default purple | Fixed (admin) |
 | APP-33 | Table rows touching; buttons and chips not in Inter | Fixed |
+| APP-34 | Orders: the course never checks prices or touches stock | Improved |
 
 ---
 
@@ -249,7 +250,7 @@ and add one line to the index.
   - "Hidden" products stay in the panel and are dropped from the store and from saved carts.
   - The customer app now uses the chosen variation's stock and price (product page, cart, order lines), so an order can't take more than that colour/size has.
 - **Rules:** `validProduct` (keys, title, price > sale price, whole-number stock ≥ 0, 1–10 images, 1–10 categories, ≤ 100 variations). 31 emulator tests.
-- **Open:** checking each variation's fields on the server needs a Cloud Function (paid plan); the form checks them. Orders do not lower the stock yet (SEC-05, Orders page).
+- **Open:** checking each variation's fields on the server needs a Cloud Function (paid plan); the form checks them. Orders change the stock since APP-34.
 
 ### APP-32: Admin radios and toggles in Flutter's default purple
 - **Cause:** the shared theme sets no colour scheme, so Material widgets fall back to purple.
@@ -260,6 +261,15 @@ and add one line to the index.
 - **Cause:** rows were 48 px for 48 px pictures. The button, chip, app-bar and field themes (from the course) set a `TextStyle` without a font, so they fell back to Roboto instead of Inter (a font the tests don't have, hence the blocks).
 - **Fix:** 64 px rows (table height grows to fit 10 rows), compact chips in the brands table, brand logos on a light tile (black logos were invisible in dark mode), `fontFamily: "Inter"` in those themes. The review screenshots also load Flutter's icon font now.
 - **Rule:** before sending screenshots, look at every page in light and dark at desktop and mobile, not just the new one.
+
+### APP-34: Orders: the course never checks prices or touches stock
+- **Course:** a table, a details page and a status dropdown; stock and "sold" never change; the phone's prices are trusted.
+- **Here:**
+  - **Price check (SEC-05):** a pending order shows whether every line has the store's current price (colour/size included) and whether its subtotal is the sum of the lines; the table marks pending orders that don't.
+  - **Stock:** confirming an order (Processing, Shipped or Delivered) takes its pieces from the product or the exact variation and adds them to "Sold"; cancelling after that puts them back. One Firestore transaction with the status change, so both happen or neither. Short stock refuses the change and says what is missing. A pending order holds no stock, so unpaid orders can't block the store.
+  - A confirmed order can't be deleted until it is cancelled (its pieces would be lost).
+  - Status filter with counts; search by order number, customer name or email.
+- **Open:** a Cloud Function (paid plan) could check prices when the order is written; until then the admin confirms after the check.
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).
@@ -435,7 +445,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Symptom:** the order total and item prices are calculated in the app. A modified app could send lower prices.
 - **Cause:** checking prices against the catalogue needs server code (Cloud Functions), which needs the paid Blaze plan; the project stays free.
 - **Mitigation now:** the rules accept an order only for the signed-in user, with status `pending`, the server's date, 1-50 items, no negative amounts, a discount not above the subtotal, and a total that equals subtotal + shipping + tax - discount. Customers cannot change or delete an order afterwards; only an admin changes its status.
-- **Next:** the admin panel compares every pending order's prices with the catalogue and flags differences before the admin confirms it. Stock is also adjusted by the admin, not the phone.
+- **Done (APP-34):** the Orders page compares every pending order's prices with the catalogue and flags differences before the admin confirms it; confirming takes the stock in a transaction.
 - **Verify:** rules tests in `firestore_tests/rules.test.js` → "orders".
 
 ### SEC-06: Console paste added the new rules beside the old ones

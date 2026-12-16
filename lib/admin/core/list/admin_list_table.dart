@@ -69,6 +69,13 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
   /// Below this width the table scrolls sideways.
   final double minWidth;
 
+  /// Shown under the search (e.g. filter chips).
+  final Widget? header;
+
+  /// The row action: "Edit" with a pen, or e.g. "View" with an eye.
+  final String editTooltip;
+  final IconData editIcon;
+
   const AdminListTable({
     super.key,
     required this.createLabel,
@@ -80,6 +87,9 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
     required this.pluralName,
     this.onEdit,
     this.minWidth = 760,
+    this.header,
+    this.editTooltip = "Edit",
+    this.editIcon = Iconsax.edit,
   });
 
   Future<void> _delete(BuildContext context, List<T> items) async {
@@ -140,6 +150,10 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                     SizedBox(width: 380, child: search),
                   ],
                 ),
+              if (header != null) ...[
+                const SizedBox(height: YSizes.spaceBtwItems),
+                header!,
+              ],
               if (selected.isNotEmpty) ...[
                 const SizedBox(height: YSizes.spaceBtwItems),
                 Wrap(
@@ -227,10 +241,10 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                                 children: [
                                   if (onEdit != null)
                                     IconButton(
-                                      tooltip: "Edit",
+                                      tooltip: editTooltip,
                                       onPressed: () => onEdit!(item),
-                                      icon: const Icon(
-                                        Iconsax.edit,
+                                      icon: Icon(
+                                        editIcon,
                                         color: YAppColors.primary,
                                       ),
                                     ),

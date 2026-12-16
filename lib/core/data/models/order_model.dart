@@ -34,6 +34,20 @@ class OrderModel {
 
   double get total => subtotal + shippingFee + taxFee - discount;
 
+  OrderModel copyWith({OrderStatus? status}) => OrderModel(
+    id: id,
+    userId: userId,
+    items: items,
+    address: address,
+    paymentMethod: paymentMethod,
+    subtotal: subtotal,
+    shippingFee: shippingFee,
+    taxFee: taxFee,
+    discount: discount,
+    status: status ?? this.status,
+    orderDate: orderDate,
+  );
+
   /// Short, readable order number from the document id, e.g. "#C5B94A".
   String get number => id.isEmpty
       ? ""

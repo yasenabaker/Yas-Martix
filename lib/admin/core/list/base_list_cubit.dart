@@ -70,6 +70,12 @@ abstract class BaseListCubit<T> extends Cubit<ListState<T>> {
   /// (e.g. a category that still has products). Null means it may.
   Future<String?> deleteBlockedReason(T item) async => null;
 
+  /// Extra filter besides the search (e.g. one order status).
+  bool matchesFilter(T item) => true;
+
+  /// Applies the filter again after it changed.
+  void refilter() => emit(_derive(state));
+
   Future<void> load() async {
     emit(state.copyWith(isLoading: true));
     try {
@@ -149,9 +155,10 @@ abstract class BaseListCubit<T> extends Cubit<ListState<T>> {
 
   ListState<T> _derive(ListState<T> next) {
     final query = next.query.toLowerCase();
-    final visible = query.isEmpty
-        ? [...next.all]
-        : next.all.where((i) => containsSearchQuery(i, query)).toList();
+    final visible = next.all
+        .where(matchesFilter)
+        .where((i) => query.isEmpty || containsSearchQuery(i, query))
+        .toList();
     final column = next.sortColumn;
     if (column != null) {
       visible.sort((a, b) {

@@ -15,6 +15,10 @@ import 'package:yas_martix/admin/features/categories/presentation/screens/catego
 import 'package:yas_martix/admin/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:yas_martix/admin/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:yas_martix/admin/features/orders/cubit/order_details_cubit.dart';
+import 'package:yas_martix/admin/features/orders/cubit/orders_cubit.dart';
+import 'package:yas_martix/admin/features/orders/presentation/screens/order_details_screen.dart';
+import 'package:yas_martix/admin/features/orders/presentation/screens/orders_screen.dart';
 import 'package:yas_martix/admin/features/products/cubit/product_form_cubit.dart';
 import 'package:yas_martix/admin/features/products/cubit/products_cubit.dart';
 import 'package:yas_martix/admin/features/products/presentation/screens/product_form_screen.dart';
@@ -126,6 +130,7 @@ class AdminApp extends StatelessWidget {
         AdminRoutes.products,
         args is ProductFormArgs && args.item != null,
       ),
+      AdminRoutes.orderDetails: (AdminRoutes.orders, args is OrderDetailsArgs),
     };
     final known = {
       for (final item in [...AdminMenu.main, ...AdminMenu.other]) item.route,
@@ -205,6 +210,25 @@ class AdminApp extends StatelessWidget {
           );
         },
         child: const ProductFormScreen(),
+      ),
+      AdminRoutes.orders => BlocProvider(
+        create: (_) => OrdersCubit(
+          adminRepository: deps.adminRepository,
+          productRepository: deps.productRepository,
+        )..load(),
+        child: const OrdersScreen(),
+      ),
+      AdminRoutes.orderDetails => BlocProvider(
+        create: (_) {
+          final details = args as OrderDetailsArgs;
+          return OrderDetailsCubit(
+            adminRepository: deps.adminRepository,
+            order: details.order,
+            customer: details.customer,
+            products: details.products,
+          );
+        },
+        child: const OrderDetailsScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

@@ -20,6 +20,7 @@ class AdminRoutes {
   static const String editBrand = "/brands/edit";
   static const String customers = "/customers";
   static const String orders = "/orders";
+  static const String orderDetails = "/orders/details";
   static const String coupons = "/coupons";
   static const String profile = "/profile";
   static const String settings = "/settings";

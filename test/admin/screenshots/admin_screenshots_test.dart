@@ -15,7 +15,8 @@ import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
 import '../../helpers/fake_backend.dart';
-import '../admin_screens_test.dart' show adminWithData, variableSample;
+import '../admin_screens_test.dart'
+    show adminWithData, sampleOrders, variableSample;
 import '../../widgets/widget_test_helpers.dart';
 
 Future<void> _loadIconFonts() async {
@@ -123,6 +124,8 @@ void main() {
     AdminRoutes.products,
     AdminRoutes.createProduct,
     AdminRoutes.editProduct,
+    AdminRoutes.orders,
+    AdminRoutes.orderDetails,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -143,6 +146,7 @@ void main() {
             AdminApp(
               dependencies: adminTestDependencies(
                 auth: FakeAuthRepository(signedIn: true),
+                admin: adminWithData(),
                 categories: fakeCategories([
                   for (var i = 0; i < categories.length; i++)
                     categories[i].copyWith(
@@ -181,7 +185,13 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page.startsWith(AdminRoutes.products)
+                arguments: page == AdminRoutes.orderDetails
+                    ? (
+                        order: sampleOrders()[1],
+                        customer: adminWithData().customers.first,
+                        products: sample.products,
+                      )
+                    : page.startsWith(AdminRoutes.products)
                     ? (
                         item: page == AdminRoutes.editProduct
                             ? variableSample(sample.products.first)
