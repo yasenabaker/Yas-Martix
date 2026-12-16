@@ -106,6 +106,39 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return AdminLayout(
       route: AdminRoutes.products,
       title: editing ? "Update Product" : "Create Product",
+      // Discard / Save stay in view at the bottom, as in the course.
+      bottomBar: BlocBuilder<ProductFormCubit, ProductFormState>(
+        builder: (context, state) {
+          final discard = OutlinedButton(
+            onPressed: state.isSaving
+                ? null
+                : () => Navigator.of(context).pop(),
+            child: const Text("Discard"),
+          );
+          final save = AppButton(
+            text: editing ? "Save Changes" : "Add Product",
+            isLoading: state.isSaving,
+            onPressed: _save,
+          );
+          // Phones: the two buttons share one row.
+          return AdminBreakpoints.isMobile(context)
+              ? Row(
+                  children: [
+                    Expanded(child: discard),
+                    const SizedBox(width: YSizes.spaceBtwItems),
+                    Expanded(child: save),
+                  ],
+                )
+              : Row(
+                  children: [
+                    const Spacer(),
+                    SizedBox(width: 160, child: discard),
+                    const SizedBox(width: YSizes.spaceBtwItems),
+                    SizedBox(width: 200, child: save),
+                  ],
+                );
+        },
+      ),
       child: BlocConsumer<ProductFormCubit, ProductFormState>(
         listener: (context, state) {
           if (state.saved != null) {
@@ -121,6 +154,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         builder: (context, state) {
           final main = [_basicInfo(context), _pricing(context)];
           final side = [
+            _thumbnailCard(context),
             _imagesCard(context),
             _brandAndCategories(context),
             _visibility(context),
@@ -144,34 +178,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   )
                 else
                   _stack([...main, ...side]),
-                const SizedBox(height: YSizes.spaceBtwSections),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Wrap(
-                    spacing: YSizes.spaceBtwItems,
-                    runSpacing: YSizes.sm,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      SizedBox(
-                        width: 160,
-                        child: OutlinedButton(
-                          onPressed: state.isSaving
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                          child: const Text("Discard"),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 200,
-                        child: AppButton(
-                          text: editing ? "Save Changes" : "Add Product",
-                          isLoading: state.isSaving,
-                          onPressed: _save,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           );
@@ -250,7 +256,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _money2(_price, "Price", ProductFormCubit.validatePrice),
       _money2(
         _salePrice,
-        "Sale Price (optional)",
+        "Discounted Price (optional)",
         (v) => ProductFormCubit.validateSalePrice(v, _price.text),
       ),
       if (!_variable)
@@ -262,14 +268,31 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           icon: Iconsax.chart,
         ),
     ];
-    return _card(context, "Product Type, Price & Stock", [
-      SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: false, label: Text("Single")),
-          ButtonSegment(value: true, label: Text("Variable")),
-        ],
-        selected: {_variable},
-        onSelectionChanged: (s) => setState(() => _variable = s.first),
+    return _card(context, "Stock & Pricing", [
+      RadioGroup<bool>(
+        groupValue: _variable,
+        onChanged: (v) => setState(() => _variable = v ?? false),
+        child: Wrap(
+          spacing: YSizes.spaceBtwItems,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text("Product Type", style: Theme.of(context).textTheme.titleSmall),
+            for (final (value, label) in const [
+              (false, "Single"),
+              (true, "Variable"),
+            ])
+              InkWell(
+                onTap: () => setState(() => _variable = value),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Radio<bool>(value: value),
+                    Text(label),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
       const SizedBox(height: YSizes.sm),
       Text(
@@ -312,16 +335,25 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     ]);
   }
 
-  Widget _imagesCard(BuildContext context) => _card(context, "Product Images", [
-    ProductImagesField(
-      images: _images,
-      maxImages: ProductFormCubit.maxImages,
-      errorText: _submitted && _images.isEmpty
-          ? "Add at least one image."
-          : null,
-      onChanged: (images) => setState(() => _images = images),
-    ),
-  ]);
+  Widget _thumbnailCard(BuildContext context) =>
+      _card(context, "Product Thumbnail", [
+        ProductThumbnailField(
+          images: _images,
+          errorText: _submitted && _images.isEmpty
+              ? "Add the thumbnail."
+              : null,
+          onChanged: (images) => setState(() => _images = images),
+        ),
+      ]);
+
+  Widget _imagesCard(BuildContext context) =>
+      _card(context, "All Product Images", [
+        ProductImagesField(
+          images: _images,
+          maxImages: ProductFormCubit.maxImages,
+          onChanged: (images) => setState(() => _images = images),
+        ),
+      ]);
 
   Widget _brandAndCategories(BuildContext context) {
     final cubit = context.read<ProductFormCubit>();

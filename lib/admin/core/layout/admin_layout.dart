@@ -24,6 +24,9 @@ class AdminLayout extends StatelessWidget {
   /// Buttons at the right of the title (e.g. "Upload Images").
   final List<Widget> actions;
 
+  /// A bar kept at the bottom of the page (e.g. Discard / Save).
+  final Widget? bottomBar;
+
   const AdminLayout({
     super.key,
     required this.route,
@@ -31,6 +34,7 @@ class AdminLayout extends StatelessWidget {
     this.showBreadcrumbs = true,
     this.title,
     this.actions = const [],
+    this.bottomBar,
   });
 
   @override
@@ -89,6 +93,28 @@ class AdminLayout extends StatelessWidget {
             ),
           ),
         ),
+        if (bottomBar != null)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AdminColors.card(context),
+              border: Border(
+                top: BorderSide(
+                  color:
+                      AdminColors.cardBorder(context) ??
+                      Theme.of(context).dividerColor,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AdminBreakpoints.isMobile(context)
+                    ? YSizes.md
+                    : YSizes.lg,
+                vertical: YSizes.md,
+              ),
+              child: SizedBox(width: double.infinity, child: bottomBar),
+            ),
+          ),
       ],
     );
 

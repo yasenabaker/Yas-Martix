@@ -5,36 +5,121 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/app_image.dart';
 
-/// The product's pictures (course video 101). The course keeps the
-/// thumbnail and the extra images in two fields; here they are one list
-/// and the first picture is the thumbnail, so the two can never point at
-/// different products' pictures. Tap a picture to make it the thumbnail.
+/// "Product Thumbnail" (course video 101): one picture, picked from the
+/// media sheet. The product keeps one list of pictures, the thumbnail
+/// first, so the two cards can never disagree.
+class ProductThumbnailField extends StatelessWidget {
+  final List<String> images;
+  final ValueChanged<List<String>> onChanged;
+  final String? errorText;
+
+  const ProductThumbnailField({
+    super.key,
+    required this.images,
+    required this.onChanged,
+    this.errorText,
+  });
+
+  Future<void> _pick(BuildContext context) async {
+    final path = await pickImage(
+      context,
+      folder: AdminImageLibrary.products,
+      title: "Product Thumbnail",
+      current: images.isEmpty ? null : images.first,
+    );
+    if (path == null) return;
+    onChanged([
+      path,
+      for (final p in images.skip(1))
+        if (p != path) p,
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbnail = images.isEmpty ? null : images.first;
+    return Column(
+      children: [
+        Container(
+          height: 200,
+          width: double.infinity,
+          padding: const EdgeInsets.all(YSizes.md),
+          decoration: BoxDecoration(
+            color: YAppColors.light,
+            borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
+            border: Border.all(
+              color: errorText == null ? YAppColors.grey : YAppColors.error,
+            ),
+          ),
+          child: thumbnail == null
+              ? const Icon(Iconsax.image, size: 64, color: YAppColors.darkGrey)
+              : Image(image: AppImage.provider(thumbnail)),
+        ),
+        const SizedBox(height: YSizes.spaceBtwItems),
+        Semantics(
+          button: true,
+          label: "Add image",
+          excludeSemantics: true,
+          child: SizedBox(
+            width: 200,
+            child: OutlinedButton(
+              onPressed: () => _pick(context),
+              child: Text(thumbnail == null ? "Add Thumbnail" : "Change"),
+            ),
+          ),
+        ),
+        if (errorText != null) ...[
+          const SizedBox(height: YSizes.sm),
+          Text(
+            errorText!,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall!.copyWith(color: YAppColors.error),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "All Product Images": the pictures after the thumbnail. "+" opens the
+/// media sheet with them ticked, so several can be added or unticked at
+/// once, as in the course.
 class ProductImagesField extends StatelessWidget {
   final List<String> images;
   final ValueChanged<List<String>> onChanged;
   final int maxImages;
-  final String? errorText;
 
   const ProductImagesField({
     super.key,
     required this.images,
     required this.onChanged,
     required this.maxImages,
-    this.errorText,
   });
 
-  Future<void> _add(BuildContext context) async {
-    final path = await pickImage(
+  List<String> get _extras => images.skip(1).toList();
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await pickImages(
       context,
       folder: AdminImageLibrary.products,
-      title: "Choose a product image",
+      title: "All Product Images",
+      selected: _extras,
     );
-    if (path != null && !images.contains(path)) onChanged([...images, path]);
+    if (picked == null) return;
+    final thumbnail = images.isEmpty ? <String>[] : [images.first];
+    onChanged(
+      [
+        ...thumbnail,
+        for (final p in picked)
+          if (!thumbnail.contains(p)) p,
+      ].take(maxImages).toList(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final extras = _extras;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -42,45 +127,31 @@ class ProductImagesField extends StatelessWidget {
           spacing: YSizes.sm,
           runSpacing: YSizes.sm,
           children: [
-            for (var i = 0; i < images.length; i++)
+            for (final path in extras)
               _Tile(
-                path: images[i],
-                isThumbnail: i == 0,
-                onTap: i == 0
-                    ? null
-                    : () => onChanged([
-                        images[i],
-                        for (var j = 0; j < images.length; j++)
-                          if (j != i) images[j],
-                      ]),
-                onRemove: () => onChanged([...images]..removeAt(i)),
+                path: path,
+                onRemove: () => onChanged([...images]..remove(path)),
+                onMakeThumbnail: () => onChanged([
+                  path,
+                  for (final p in images)
+                    if (p != path) p,
+                ]),
               ),
-            if (images.length < maxImages)
+            if (images.isNotEmpty && images.length < maxImages)
               Semantics(
                 button: true,
-                label: "Add image",
+                label: "Add more images",
                 child: InkWell(
-                  onTap: () => _add(context),
+                  onTap: () => _pick(context),
                   borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
                   child: Container(
-                    width: 96,
-                    height: 96,
+                    width: 80,
+                    height: 80,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
-                      border: Border.all(
-                        color: errorText == null
-                            ? YAppColors.grey
-                            : YAppColors.error,
-                      ),
+                      border: Border.all(color: YAppColors.grey),
                     ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Iconsax.gallery_add),
-                        SizedBox(height: YSizes.xs),
-                        Text("Add"),
-                      ],
-                    ),
+                    child: const Icon(Iconsax.add),
                   ),
                 ),
               ),
@@ -88,12 +159,11 @@ class ProductImagesField extends StatelessWidget {
         ),
         const SizedBox(height: YSizes.sm),
         Text(
-          errorText ??
-              "The first picture is the thumbnail. Tap another to make it "
-                  "the thumbnail. Up to $maxImages.",
-          style: theme.textTheme.bodySmall!.copyWith(
-            color: errorText == null ? null : YAppColors.error,
-          ),
+          images.isEmpty
+              ? "Add the thumbnail first."
+              : "Up to $maxImages pictures with the thumbnail. Tap a "
+                    "picture to make it the thumbnail.",
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
@@ -102,15 +172,13 @@ class ProductImagesField extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   final String path;
-  final bool isThumbnail;
-  final VoidCallback? onTap;
   final VoidCallback onRemove;
+  final VoidCallback onMakeThumbnail;
 
   const _Tile({
     required this.path,
-    required this.isThumbnail,
-    required this.onTap,
     required this.onRemove,
+    required this.onMakeThumbnail,
   });
 
   @override
@@ -119,46 +187,27 @@ class _Tile extends StatelessWidget {
     return Stack(
       children: [
         Semantics(
-          button: onTap != null,
-          label: isThumbnail ? "Thumbnail $name" : "Make $name the thumbnail",
+          button: true,
+          label: "Make $name the thumbnail",
           child: InkWell(
-            onTap: onTap,
+            onTap: onMakeThumbnail,
             borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
             child: Container(
-              width: 96,
-              height: 96,
+              width: 80,
+              height: 80,
               padding: const EdgeInsets.all(YSizes.sm),
               decoration: BoxDecoration(
                 color: YAppColors.light,
                 borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
-                border: Border.all(
-                  color: isThumbnail ? YAppColors.primary : YAppColors.grey,
-                  width: isThumbnail ? 2 : 1,
-                ),
+                border: Border.all(color: YAppColors.grey),
               ),
               child: Image(image: AppImage.provider(path), fit: BoxFit.contain),
             ),
           ),
         ),
-        if (isThumbnail)
-          Positioned(
-            left: 6,
-            bottom: 6,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: YAppColors.primary,
-                borderRadius: BorderRadius.circular(YSizes.borderRadiusSm),
-              ),
-              child: const Text(
-                "Thumbnail",
-                style: TextStyle(color: Colors.white, fontSize: 10),
-              ),
-            ),
-          ),
         Positioned(
-          right: 2,
-          top: 2,
+          right: 0,
+          top: 0,
           child: IconButton(
             tooltip: "Remove $name",
             visualDensity: VisualDensity.compact,

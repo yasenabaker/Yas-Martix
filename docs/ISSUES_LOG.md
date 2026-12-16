@@ -334,6 +334,24 @@ and add one line to the index.
 - **Verify:** `test/admin/media_test.dart`: 20 per page, no second read, newest-first ids, and the picker reads once. Screenshots: `media_*`, `media_*_details`, `banners_create_*_picker`.
 - **Rule:** Before calling an admin page done, compare it with the course screenshot.
 
+### APP-40: Product form did not follow the course (videos 100-103)
+- **Symptom:**
+  - Colours were picked as chips and sizes were added one at a time.
+  - Every variation was open, so the form was very long.
+  - Save sat at the end of the page.
+  - The thumbnail and the extra pictures were in one field.
+- **Fix:**
+  - "Add Product Attributes": Attribute Name (Color or Size), then values separated by `|`, then Add.
+    - Colours are matched to the names the app can draw. An unknown colour is refused with the list of allowed ones.
+    - Repeats are dropped, and sizes are limited to 20 characters.
+  - "All Attributes" lists each attribute with its values, which can be removed one by one or all together.
+  - Variations fold open and closed. The title shows the stock, or "Out of stock" in red. "Remove Variations" asks first.
+  - Product Type is chosen with radio buttons, and the card is named "Stock & Pricing".
+  - "Product Thumbnail" takes one picture. "All Product Images" takes several from the media sheet, with the chosen ones ticked.
+  - Discard and Save stay fixed at the bottom (new `AdminLayout.bottomBar`). On phones they share one row.
+- **Where:** `lib/admin/features/products/presentation/`, `lib/admin/core/layout/admin_layout.dart`
+- **Verify:** `test/admin/attributes_test.dart` and `products_test.dart`. Screenshots: `products_create_*`, `products_edit_*`.
+
 ## TOOL: Flutter / Dart tooling
 
 ### TOOL-01: `dart fix --apply` swapped the imports
