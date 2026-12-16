@@ -423,6 +423,9 @@ and add one line to the index.
   - New `AppPicture` widget: the picture fades in over 250 ms, and a broken link shows a quiet icon.
   - Every admin picture and the shared image widgets (`RoundedImage`, `CircularImage`…) use it.
   - `AdminListTable(imagesOf:)` starts loading the pictures as soon as the list arrives (`AppPicture.preload`) for products, brands, categories, banners and customers.
+  - Follow-up (Tikno: "show that it is still loading, like the course"): while a picture loads, the course's **shimmer** (`YShimmerEffect`, `shimmer` package) fills its place, then the picture fades in.
+  - The Media grid shows shimmer tiles while a folder or "Load More" is read.
+  - Screenshot: `products_desktop_*_loading.png`. It is captured before any file is read: the image cache is cleared and only frames are pumped.
 
 ### APP-43: Demo data too thin to test with
 - **Fix:**

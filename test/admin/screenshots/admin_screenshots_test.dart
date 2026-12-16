@@ -259,6 +259,12 @@ void main() {
             ),
           );
           await settle(tester);
+          // For the "loading" shot nothing may be cached yet.
+          if (page == AdminRoutes.products) {
+            imageCache
+              ..clear()
+              ..clearLiveImages();
+          }
           tester
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
@@ -298,6 +304,18 @@ void main() {
                       )
                     : (item: null, existing: categories),
               );
+          // The products page while its pictures are still loading: only
+          // frames, no real waiting, so the files are not read yet and the
+          // course's shimmer fills each picture's place.
+          if (page == AdminRoutes.products) {
+            for (var i = 0; i < 8; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            await expectLater(
+              find.byType(AdminApp),
+              matchesGoldenFile("out/${name}_loading.png"),
+            );
+          }
           await settle(tester);
           if (page == AdminRoutes.media) {
             await tester.tap(find.text("Upload Images"));

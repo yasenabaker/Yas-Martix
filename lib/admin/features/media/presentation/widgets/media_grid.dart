@@ -3,6 +3,7 @@ import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
+import 'package:yas_martix/core/common/widgets/loaders/shimmer_effect.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
@@ -82,12 +83,8 @@ class MediaGrid extends StatelessWidget {
             if (page == null)
               const _Empty("Select a folder to see its pictures")
             else if (page.items.isEmpty && page.isLoading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(YSizes.lg),
-                  child: CircularProgressIndicator(),
-                ),
-              )
+              // The course's shimmer tiles while the folder is read.
+              const _ShimmerTiles(count: 12)
             else if (page.items.isEmpty)
               const _Empty("No pictures in this folder yet")
             else ...[
@@ -106,6 +103,10 @@ class MediaGrid extends StatelessWidget {
                     ),
                 ],
               ),
+              if (page.isLoading) ...[
+                const SizedBox(height: YSizes.spaceBtwItems),
+                const _ShimmerTiles(count: 6),
+              ],
               if (page.hasMore) ...[
                 const SizedBox(height: YSizes.spaceBtwSections),
                 Center(
@@ -133,6 +134,27 @@ class MediaGrid extends StatelessWidget {
       },
     );
   }
+}
+
+class _ShimmerTiles extends StatelessWidget {
+  final int count;
+  const _ShimmerTiles({required this.count});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: YSizes.spaceBtwItems,
+    runSpacing: YSizes.spaceBtwItems,
+    children: [
+      for (var i = 0; i < count; i++)
+        const Column(
+          children: [
+            YShimmerEffect(width: 96, height: 96),
+            SizedBox(height: YSizes.xs),
+            YShimmerEffect(width: 72, height: 12, radius: 4),
+          ],
+        ),
+    ],
+  );
 }
 
 class _Empty extends StatelessWidget {

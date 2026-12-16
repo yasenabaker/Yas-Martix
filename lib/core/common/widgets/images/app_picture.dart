@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:yas_martix/core/common/widgets/loaders/shimmer_effect.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/helpers/app_image.dart';
 
-/// A catalogue picture (asset or uploaded link) that fades in once it is
-/// ready, instead of popping in over an empty box; a broken link shows a
-/// quiet picture icon (ISSUES_LOG UI-02).
+/// A catalogue picture (asset or uploaded link). While it loads, the
+/// course's shimmer fills its place; then the picture fades in. A broken
+/// link shows a quiet picture icon (ISSUES_LOG UI-02).
 class AppPicture extends StatelessWidget {
   final String path;
   final BoxFit? fit;
@@ -49,11 +50,19 @@ class AppPicture extends StatelessWidget {
       gaplessPlayback: true,
       frameBuilder: (context, child, frame, sync) => sync
           ? child
-          : AnimatedOpacity(
-              opacity: frame == null ? 0 : 1,
-              duration: fadeDuration,
-              curve: Curves.easeOut,
-              child: child,
+          : Stack(
+              fit: StackFit.passthrough,
+              alignment: Alignment.center,
+              children: [
+                if (frame == null)
+                  const Positioned.fill(child: YShimmerEffect(radius: 8)),
+                AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: fadeDuration,
+                  curve: Curves.easeOut,
+                  child: child,
+                ),
+              ],
             ),
       errorBuilder: (_, _, _) => _placeholder(),
     );
