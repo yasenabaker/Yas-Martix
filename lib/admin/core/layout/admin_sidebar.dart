@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
+import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -40,13 +42,42 @@ class AdminSidebar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: YSizes.md),
           children: [
             const SizedBox(height: YSizes.lg),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Image.asset(
-                dark ? YImageStrings.darkAppLogo : YImageStrings.lightAppLogo,
-                height: 52,
-                semanticLabel: "Yas-Martix",
-              ),
+            // The uploaded logo and store name (Settings), else the
+            // bundled Yas-Martix logo.
+            BlocBuilder<SettingsCubit, SettingsState>(
+              builder: (context, state) {
+                final s = state.settings;
+                if (s.logo.isEmpty) {
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: Image.asset(
+                      dark
+                          ? YImageStrings.darkAppLogo
+                          : YImageStrings.lightAppLogo,
+                      height: 52,
+                      semanticLabel: s.storeName,
+                    ),
+                  );
+                }
+                return Row(
+                  children: [
+                    Image(
+                      image: AppImage.provider(s.logo),
+                      height: 48,
+                      width: 48,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: YSizes.sm),
+                    Expanded(
+                      child: Text(
+                        s.storeName,
+                        style: Theme.of(context).textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: YSizes.spaceBtwSections),
             const _SectionLabel("MENU"),

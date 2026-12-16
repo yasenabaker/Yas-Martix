@@ -375,6 +375,20 @@ and add one line to the index.
   - Emulator: 39/39, including "a profile picture must be a Cloudinary https link".
   - Rules published on 2026-12-16 at 18:43.
 
+### APP-42: The store logo could not be changed (course video 113)
+- **Symptom:** The course changes the app logo from Settings, and the menu shows it. Ours had no logo setting.
+- **Fix:**
+  - `StoreSettings.logo` holds a Cloudinary link. Empty means the logo bundled with the app.
+  - The Settings page has a logo card with a camera button. It uploads to the Media library's new "App" folder and saves the link straight away. Saving the other settings keeps the logo.
+  - `SettingsCubit` is now one for the whole panel (one read). When a logo is set, the sidebar shows it with the store name.
+  - Rules: `logo` must be empty or a Cloudinary https link (`validPicture`). The `app` media folder is allowed.
+- **Where:** `store_settings.dart`, `settings_cubit.dart`, `settings_screen.dart`, `admin_sidebar.dart`, `media_model.dart`, `firestore.rules`
+- **Verify:**
+  - `profile_settings_test.dart`: the logo upload, and a bad link refused.
+  - Emulator: 39/39, with the logo cases in the settings test.
+  - Rules published on 2026-12-16 at 19:05.
+- **Note:** While publishing, an old rules version (10:17) was opened by mistake. Nothing was published from it. The draft was refilled from the repo and checked by length and checksum before Publish.
+
 ## TOOL: Flutter / Dart tooling
 
 ### TOOL-01: `dart fix --apply` swapped the imports

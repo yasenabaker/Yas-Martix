@@ -1,14 +1,20 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:yas_martix/admin/core/layout/admin_breakpoints.dart';
 import 'package:yas_martix/admin/core/layout/admin_layout.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/core/widgets/admin_card.dart';
 import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
 import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
+import 'package:yas_martix/core/constants/app_colors.dart';
+import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
+import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/extensions/price_extension.dart';
 
@@ -29,9 +35,30 @@ class SettingsScreen extends StatelessWidget {
           }
         },
         buildWhen: (a, b) => a.isLoading != b.isLoading,
-        builder: (context, state) => state.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _Form(settings: state.settings),
+        builder: (context, state) {
+          if (state.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final form = _Form(settings: state.settings);
+          // As in the course: the logo on the left, the settings beside it.
+          return AdminBreakpoints.isDesktop(context)
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(width: 320, child: _LogoCard()),
+                    const SizedBox(width: YSizes.spaceBtwSections),
+                    Expanded(child: form),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _LogoCard(),
+                    const SizedBox(height: YSizes.spaceBtwSections),
+                    form,
+                  ],
+                );
+        },
       ),
     );
   }
@@ -178,6 +205,98 @@ class _FormState extends State<_Form> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The store's logo; the camera uploads a new one (course video 113).
+class _LogoCard extends StatelessWidget {
+  const _LogoCard();
+
+  Future<void> _pick(BuildContext context) async {
+    final cubit = context.read<SettingsCubit>();
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty) return;
+    final file = files.first;
+    final bytes = await file.readAsBytes();
+    final problem = MediaRepository.problemWith(file.name, bytes.length);
+    if (problem != null) {
+      if (context.mounted) {
+        YLoaders.error(context, "Not uploaded", message: problem);
+      }
+      return;
+    }
+    await cubit.uploadLogo(file.name, bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SettingsCubit>();
+    final textTheme = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) => AdminCard(
+        padding: const EdgeInsets.all(YSizes.lg),
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                Container(
+                  width: 128,
+                  height: 128,
+                  padding: const EdgeInsets.all(YSizes.md),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: YAppColors.grey),
+                  ),
+                  child: Image(
+                    image: AppImage.provider(
+                      state.settings.logo.isNotEmpty
+                          ? state.settings.logo
+                          : dark
+                          ? YImageStrings.darkSplashMark
+                          : YImageStrings.lightSplashMark,
+                    ),
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                if (cubit.canUpload)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: IconButton.filled(
+                      tooltip: "Change logo",
+                      onPressed: state.isUploading
+                          ? null
+                          : () => _pick(context),
+                      icon: state.isUploading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Iconsax.camera),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: YSizes.spaceBtwItems),
+            Text(
+              state.settings.storeName,
+              style: textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: YSizes.xs),
+            Text(
+              cubit.canUpload
+                  ? "Shown in the menu. JPG, PNG or WebP, up to 5 MB."
+                  : "Uploads are not set up for this build.",
+              style: textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );

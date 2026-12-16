@@ -393,6 +393,10 @@ describe("settings", () => {
     await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ taxRate: 50 })));
     await assertFails(setDoc(doc(as("boss"), "settings/other"), settings()));
     await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ shippingFee: -1 })));
+    await assertSucceeds(setDoc(doc(as("boss"), "settings/store"),
+      settings({ logo: "https://res.cloudinary.com/inazwvpv/image/upload/v1/yas-martix/app/l.png" })));
+    await assertSucceeds(setDoc(doc(as("boss"), "settings/store"), settings({ logo: "" })));
+    await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ logo: "https://evil.com/l.png" })));
   });
 });
 

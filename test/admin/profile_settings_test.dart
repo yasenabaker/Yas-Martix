@@ -74,6 +74,31 @@ void main() {
     expect(cubit.state.user.image, url, reason: "the old picture stays");
   });
 
+  test("store logo: uploaded to App, saved with the settings", () async {
+    const url =
+        "https://res.cloudinary.com/inazwvpv/image/upload/v1/yas-martix/app/logo.png";
+    final repo = FakeSettingsRepository();
+    final media = FakeMediaRepository(canUpload: true, uploadUrl: url);
+    final cubit = SettingsCubit(repository: repo, mediaRepository: media);
+    await cubit.load();
+    await cubit.uploadLogo("logo.png", Uint8List(100));
+    expect(cubit.state.settings.logo, url);
+    expect(repo.settings.logo, url);
+    expect(media.items.single.folder, MediaFolder.app);
+    // Saving the other settings keeps the logo.
+    await cubit.save(
+      storeName: "Yas",
+      taxRate: "14",
+      shippingFee: "5",
+      freeShippingOver: "0",
+    );
+    expect(repo.settings.logo, url);
+    expect(
+      StoreSettings.fromJson({"logo": "https://evil.com/l.png"}).logo,
+      isEmpty,
+    );
+  });
+
   test("only Cloudinary https links are shown as pictures", () {
     expect(
       UserModel.isPictureUrl(

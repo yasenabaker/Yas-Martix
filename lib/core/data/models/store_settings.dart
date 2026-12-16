@@ -1,3 +1,5 @@
+import 'package:yas_martix/core/data/models/user_model.dart';
+
 /// The store's money settings, kept at `settings/store` and edited on the
 /// admin's Settings page. Before the admin saves any, these defaults (the
 /// course's 10% tax and $5 shipping) are used.
@@ -11,12 +13,25 @@ class StoreSettings {
   /// Orders with this subtotal or more ship free; 0 means never.
   final double freeShippingOver;
 
+  /// The store's logo uploaded from Settings (a Cloudinary link); empty
+  /// means the logo bundled with the app.
+  final String logo;
+
   const StoreSettings({
     this.storeName = "Yas Martix",
     this.taxRate = 10,
     this.shippingFee = 5,
     this.freeShippingOver = 0,
+    this.logo = "",
   });
+
+  StoreSettings copyWith({String? logo}) => StoreSettings(
+    storeName: storeName,
+    taxRate: taxRate,
+    shippingFee: shippingFee,
+    freeShippingOver: freeShippingOver,
+    logo: logo ?? this.logo,
+  );
 
   static double _round(double v) => double.parse(v.toStringAsFixed(2));
 
@@ -33,6 +48,7 @@ class StoreSettings {
     "taxRate": taxRate,
     "shippingFee": shippingFee,
     "freeShippingOver": freeShippingOver,
+    "logo": logo,
   };
 
   factory StoreSettings.fromJson(Map<String, dynamic>? json) {
@@ -44,6 +60,9 @@ class StoreSettings {
       taxRate: number("taxRate", 10),
       shippingFee: number("shippingFee", 5),
       freeShippingOver: number("freeShippingOver", 0),
+      logo: UserModel.isPictureUrl(json["logo"] as String? ?? "")
+          ? json["logo"] as String
+          : "",
     );
   }
 }

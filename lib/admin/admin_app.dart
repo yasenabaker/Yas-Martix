@@ -60,8 +60,19 @@ class AdminApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final deps = dependencies;
     // Every image field in the panel can pick from the Media library.
-    return BlocProvider(
-      create: (_) => MediaCubit(repository: deps.mediaRepository),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => MediaCubit(repository: deps.mediaRepository),
+        ),
+        // The store's name and logo, shown in the sidebar (one read).
+        BlocProvider(
+          create: (_) => SettingsCubit(
+            repository: deps.settingsRepository,
+            mediaRepository: deps.mediaRepository,
+          )..load(),
+        ),
+      ],
       child: BlocProvider(
         create: (_) => AdminAuthCubit(
           authRepository: deps.authRepository,
@@ -327,11 +338,7 @@ class AdminApp extends StatelessWidget {
         child: const CouponFormScreen(),
       ),
       AdminRoutes.media => const MediaScreen(),
-      AdminRoutes.settings => BlocProvider(
-        create: (_) =>
-            SettingsCubit(repository: deps.settingsRepository)..load(),
-        child: const SettingsScreen(),
-      ),
+      AdminRoutes.settings => const SettingsScreen(),
       AdminRoutes.profile => Builder(
         builder: (context) {
           final admin = context.read<AdminAuthCubit>().state.admin;

@@ -6,6 +6,10 @@ class YImageStrings {
   static const String darkAppLogo = "assets/logos/yas_martix_logo_dark.png";
   static const String lightAppLogo = "assets/logos/yas_martix_logo_light.png";
 
+  /// The "M" mark alone (splash and the Settings logo card).
+  static const String darkSplashMark = "assets/logos/splash_mark_dark.png";
+  static const String lightSplashMark = "assets/logos/splash_mark_light.png";
+
   // -- Social Logos
   static const String google = "assets/logos/google_icon.png";
   static const String facebook = "assets/logos/facebook_icon.png";

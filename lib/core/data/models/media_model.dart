@@ -6,7 +6,8 @@ enum MediaFolder {
   categories("Categories"),
   brands("Brands"),
   banners("Banners"),
-  users("Users");
+  users("Users"),
+  app("App");
 
   final String label;
   const MediaFolder(this.label);

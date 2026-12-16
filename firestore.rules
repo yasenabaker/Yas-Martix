@@ -225,7 +225,7 @@ service cloud.firestore {
                                   'createdAt'])
         && data.url is string && data.url.size() <= 500
         && data.url.matches('^https://res[.]cloudinary[.]com/.+')
-        && data.folder in ['products', 'categories', 'brands', 'banners', 'users']
+        && data.folder in ['products', 'categories', 'brands', 'banners', 'users', 'app']
         && isText(data.name, 200)
         && data.bytes is int && data.bytes >= 0 && data.bytes <= 5242880
         && data.width is int && data.height is int;
@@ -239,11 +239,12 @@ service cloud.firestore {
     // Tax and shipping for the app's checkout.
     function validSettings(data) {
       return data.keys().hasOnly(['storeName', 'taxRate', 'shippingFee', 'freeShippingOver',
-                                  'updatedAt'])
+                                  'logo', 'updatedAt'])
         && isText(data.storeName, 40) && data.storeName.size() > 0
         && data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 30
         && data.shippingFee is number && data.shippingFee >= 0 && data.shippingFee <= 10000
-        && data.freeShippingOver is number && data.freeShippingOver >= 0;
+        && data.freeShippingOver is number && data.freeShippingOver >= 0
+        && (!('logo' in data) || data.logo == '' || validPicture(data.logo));
     }
 
     match /settings/{id} {
