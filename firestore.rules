@@ -154,9 +154,17 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validBrand(request.resource.data);
       allow delete: if isAdmin();
     }
+    function validBanner(data) {
+      return data.keys().hasOnly(['image', 'target', 'active', 'createdAt', 'updatedAt'])
+        && isText(data.image, 500) && data.image.size() > 0
+        && isText(data.target, 120)
+        && data.active is bool;
+    }
+
     match /banners/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && validBanner(request.resource.data);
+      allow delete: if isAdmin();
     }
     // Each variation (colour / size / stock / prices / image) is checked in
     // the admin form; here the shape and the limits that protect the store.

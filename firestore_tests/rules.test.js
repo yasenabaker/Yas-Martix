@@ -315,3 +315,19 @@ describe("everything else", () => {
     await assertFails(getDoc(doc(as("boss"), "secrets/x")));
   });
 });
+
+describe("banners", () => {
+  const banner = (extra = {}) => ({
+    image: "assets/images/banners/banner_2.jpg", target: "brand:nike", active: true, ...extra,
+  });
+
+  test("anyone reads banners; only an admin writes valid ones", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "banners/b1"), banner()));
+    await assertSucceeds(getDoc(doc(guest(), "banners/b1")));
+    await assertFails(setDoc(doc(as("alice"), "banners/b2"), banner()));
+    await assertFails(setDoc(doc(as("boss"), "banners/b3"), banner({ image: "" })));
+    await assertFails(setDoc(doc(as("boss"), "banners/b3"), banner({ active: "yes" })));
+    await assertFails(setDoc(doc(as("boss"), "banners/b3"), banner({ script: "x" })));
+    await assertSucceeds(deleteDoc(doc(as("boss"), "banners/b1")));
+  });
+});

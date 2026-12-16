@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
@@ -41,6 +42,10 @@ class FirestoreShopRepository implements ShopRepository {
         _read(categories, CategoryModel.fromJson),
         _read(brands, BrandModel.fromJson),
         _read(products, ProductModel.fromJson),
+        _read(
+          "banners",
+          (json) => BannerModel.fromJson(json["id"] as String, json),
+        ),
       ]);
       final sample = await fallback.fetchCatalog();
       final productList = results[2] as List<ProductModel>;
@@ -54,6 +59,10 @@ class FirestoreShopRepository implements ShopRepository {
         // Hidden products stay in the admin panel only.
         products: productList.where((p) => p.isPublished).toList(),
         reviews: sample.reviews,
+        banners: [
+          for (final b in results[3] as List<BannerModel>)
+            if (b.active && b.image.isNotEmpty) b,
+        ],
       );
     } catch (error) {
       throw AppException.from(error);

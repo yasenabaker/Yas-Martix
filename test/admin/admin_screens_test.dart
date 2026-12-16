@@ -6,6 +6,7 @@ import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
+import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/product_variation_model.dart';
@@ -245,6 +246,8 @@ void main() {
           "dashboard with orders": (true, adminWithData, null),
           "section page": (true, adminWithData, AdminRoutes.coupons),
           "customers": (true, adminWithData, AdminRoutes.customers),
+          "banners": (true, adminWithData, AdminRoutes.banners),
+          "create banner": (true, adminWithData, AdminRoutes.createBanner),
           "customer details": (
             true,
             adminWithData,
@@ -311,7 +314,9 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route == AdminRoutes.customerDetails
+                    arguments: route == AdminRoutes.createBanner
+                        ? (item: null, targets: BannerTargets.fixed)
+                        : route == AdminRoutes.customerDetails
                         ? (
                             customer: adminWithData().customers.first,
                             orders: sampleOrders().take(6).toList(),

@@ -9,6 +9,8 @@ class AdminRoutes {
   static const String dashboard = "/dashboard";
   static const String media = "/media";
   static const String banners = "/banners";
+  static const String createBanner = "/banners/create";
+  static const String editBanner = "/banners/edit";
   static const String products = "/products";
   static const String createProduct = "/products/create";
   static const String editProduct = "/products/edit";

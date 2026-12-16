@@ -5,6 +5,10 @@ import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/core/widgets/admin_loader.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
 import 'package:yas_martix/admin/features/auth/presentation/admin_login_screen.dart';
+import 'package:yas_martix/admin/features/banners/cubit/banner_form_cubit.dart';
+import 'package:yas_martix/admin/features/banners/cubit/banners_cubit.dart';
+import 'package:yas_martix/admin/features/banners/presentation/screens/banner_form_screen.dart';
+import 'package:yas_martix/admin/features/banners/presentation/screens/banners_screen.dart';
 import 'package:yas_martix/admin/features/brands/cubit/brand_form_cubit.dart';
 import 'package:yas_martix/admin/features/brands/cubit/brands_cubit.dart';
 import 'package:yas_martix/admin/features/brands/presentation/screens/brand_form_screen.dart';
@@ -135,6 +139,11 @@ class AdminApp extends StatelessWidget {
         args is ProductFormArgs && args.item != null,
       ),
       AdminRoutes.orderDetails: (AdminRoutes.orders, args is OrderDetailsArgs),
+      AdminRoutes.createBanner: (AdminRoutes.banners, args is BannerFormArgs),
+      AdminRoutes.editBanner: (
+        AdminRoutes.banners,
+        args is BannerFormArgs && args.item != null,
+      ),
       AdminRoutes.customerDetails: (
         AdminRoutes.customers,
         args is CustomerDetailsArgs,
@@ -253,6 +262,25 @@ class AdminApp extends StatelessWidget {
           )..load();
         },
         child: const CustomerDetailsScreen(),
+      ),
+      AdminRoutes.banners => BlocProvider(
+        create: (_) => BannersCubit(
+          repository: deps.bannerRepository,
+          brandRepository: deps.brandRepository,
+          categoryRepository: deps.categoryRepository,
+        )..load(),
+        child: const BannersScreen(),
+      ),
+      AdminRoutes.createBanner || AdminRoutes.editBanner => BlocProvider(
+        create: (_) {
+          final form = args as BannerFormArgs;
+          return BannerFormCubit(
+            repository: deps.bannerRepository,
+            targets: form.targets,
+            original: form.item,
+          );
+        },
+        child: const BannerFormScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

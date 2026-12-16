@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:yas_martix/core/constants/image_strings.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/features/home/presentation/widgets/home_header.dart';
 import 'package:yas_martix/features/home/presentation/widgets/home_popular_products.dart';
 import 'package:yas_martix/features/home/presentation/widgets/promo_slider.dart';
+import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -23,13 +24,7 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 children: [
                   /// Slider
-                  PromoSlider(
-                    banners: [
-                      YImageStrings.promoBanner1,
-                      YImageStrings.promoBanner2,
-                      YImageStrings.promoBanner3,
-                    ],
-                  ),
+                  _Banners(),
                   SizedBox(height: YSizes.spaceBtwSections),
 
                   /// Popular Products
@@ -40,6 +35,23 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The admin's active banners, or the bundled ones.
+class _Banners extends StatelessWidget {
+  const _Banners();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CatalogCubit, CatalogState>(
+      builder: (context, state) {
+        final banners = state is CatalogLoaded ? state.data.banners : const [];
+        return PromoSlider(
+          banners: banners.isEmpty ? PromoSlider.bundled : [...banners.cast()],
+        );
+      },
     );
   }
 }

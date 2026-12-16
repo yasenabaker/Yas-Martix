@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
+import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
@@ -128,6 +129,8 @@ void main() {
     AdminRoutes.orderDetails,
     AdminRoutes.customers,
     AdminRoutes.customerDetails,
+    AdminRoutes.banners,
+    AdminRoutes.createBanner,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -149,6 +152,20 @@ void main() {
               dependencies: adminTestDependencies(
                 auth: FakeAuthRepository(signedIn: true),
                 admin: adminWithData(),
+                banners: fakeBanners([
+                  for (final (i, image) in const [
+                    "assets/images/banners/banner_2.jpg",
+                    "assets/images/banners/banner_3.jpg",
+                    "assets/images/banners/promo-banner-1.png",
+                  ].indexed)
+                    BannerModel(
+                      id: "b$i",
+                      image: image,
+                      target: const ["all-products", "brand:nike", ""][i],
+                      active: i != 2,
+                      createdAt: DateTime(2026, 12, 1 + i, 10, 30),
+                    ),
+                ]),
                 categories: fakeCategories([
                   for (var i = 0; i < categories.length; i++)
                     categories[i].copyWith(
@@ -187,7 +204,9 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page == AdminRoutes.customerDetails
+                arguments: page == AdminRoutes.createBanner
+                    ? (item: null, targets: BannerTargets.fixed)
+                    : page == AdminRoutes.customerDetails
                     ? (
                         customer: adminWithData().customers.first,
                         orders: sampleOrders().take(6).toList(),

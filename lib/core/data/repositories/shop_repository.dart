@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -17,10 +18,14 @@ class CatalogData {
   final List<ProductModel> products;
   final List<ReviewModel> reviews;
 
+  /// Active home banners; empty means the bundled ones are shown.
+  final List<BannerModel> banners;
+
   const CatalogData({
     required this.categories,
     required this.brands,
     required this.products,
     required this.reviews,
+    this.banners = const [],
   });
 }
