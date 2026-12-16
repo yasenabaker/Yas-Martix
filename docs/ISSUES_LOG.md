@@ -77,6 +77,7 @@ and add one line to the index.
 | APP-26 | Ripples and list tiles invisible inside admin cards | Fixed |
 | APP-27 | Dark theme: unticked checkboxes and blue links hard to read | Fixed |
 | APP-28 | Brands: the course keeps brand–category links in a separate collection | Improved |
+| APP-29 | "ONLINE STORE" looked like it started before the Y | Fixed |
 
 ---
 
@@ -229,6 +230,11 @@ and add one line to the index.
 - **Cause:** the dark checkbox theme set no border; `data_table_2` also uses its own checkbox theme; the dark card (#4F4F4F) was too light for blue text.
 - **Fix:** grey 2 px border for unticked boxes in the dark theme (customer app too), passed to the table; `AdminColors`: dark page #232323, card #272727 with a border, link blue #8EA0FF (6.1:1). Buttons keep the brand blue. Chart grid dimmed in dark.
 - **Rule:** every new colour pair is measured, not judged by eye.
+
+### APP-29: "ONLINE STORE" looked like it started before the Y
+- **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).
+- **Cause:** the script lined up glyph boxes, and the tip of the arm is the Y's leftmost point.
+- **Fix (Option B, chosen by Tikno from 3 prototypes):** `tools/brand/render_logo.py` measures real pixels on a 4x render: the O starts under the middle of the Y's left arm, the E ends at the x's right edge (error ≤ 0.25 px). Re-rendered the app logos and the stacked logos.
 
 ### APP-28: Brand–category links in a separate collection (course design)
 - **Course:** a `BrandCategory` collection with one document per link; the brands table reads it with an extra query per page and deleting a brand leaves orphan links.

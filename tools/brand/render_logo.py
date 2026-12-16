@@ -21,12 +21,51 @@ def mark(ink, acc, size):
             f'stroke-linejoin="miter" stroke-miterlimit="10"></path>'
             f'<rect x="44.5" y="54" width="11" height="36" fill="{acc}"></rect></svg>')
 
-def words(ink, acc, px, align):
+def words(ink, acc, px, align):  # the tagline is spaced by align_tagline()
     return (f'<div style="display:flex;flex-direction:column;gap:{px*0.18}px;align-items:{align}">'
             f'<span class="wm" style="font-family:SG;font-weight:600;font-size:{px}px;letter-spacing:-0.01em;color:{ink};line-height:1;white-space:nowrap">Yas Martix</span>'
             f'<span class="tag" style="font-family:IN;font-weight:500;font-size:{round(px*0.3)}px;color:{acc};line-height:1;white-space:nowrap">ONLINE STORE</span></div>')
 
-import base64
+import base64, io
+import numpy as np
+from PIL import Image
+
+S_MEASURE = 4  # measured on a 4x render: quarter-pixel precision
+
+def _ink(pg, show):
+    """Alpha mask of one line of text ("wm" or "tag"), everything else hidden."""
+    pg.evaluate("""(show) => { for (const el of document.querySelectorAll('svg, .wm, .tag'))
+                     el.style.opacity = el.classList.contains(show) ? '1' : '0'; }""", show)
+    png = pg.locator("#c").screenshot(omit_background=True, scale="device")
+    a = np.array(Image.open(io.BytesIO(png)).convert("RGBA"))[..., 3] > 100
+    return a
+
+def _cols(m):
+    c = np.where(m.any(0))[0]
+    return c[0], c[-1]
+
+def align_tagline(pg):
+    """ONLINE STORE spans the name, measured on real pixels (not glyph boxes):
+    its O starts under the middle of the Y's left arm (Option B, chosen
+    2026-12-16) and its E ends exactly at the x's right edge."""
+    name = _ink(pg, "wm")
+    rows = np.where(name.any(1))[0]; top, bottom = rows[0], rows[-1]; h = bottom - top
+    left = np.where(name[top + int(h * 0.45): top + int(h * 0.55)].any(0))[0][0]
+    right = _cols(name)[1]
+    s = dx = 0.0
+    for _ in range(10):
+        pg.evaluate("""([s, dx]) => { const t = document.querySelector('.tag');
+            t.style.letterSpacing = s + 'px'; t.style.marginRight = (-s) + 'px';
+            t.style.transform = 'translateX(' + dx + 'px)'; }""", [s, dx])
+        tl, tr = _cols(_ink(pg, "tag"))
+        if abs(tl - left) <= 1 and abs(tr - right) <= 1:
+            break
+        s += ((right - left) - (tr - tl)) / S_MEASURE / 11
+        dx += (left - tl) / S_MEASURE
+    else:
+        raise SystemExit("tagline did not converge")
+    pg.evaluate("() => { for (const el of document.querySelectorAll('svg, .wm, .tag')) el.style.opacity = '1'; }")
+    print(f"  tagline: spacing {s:.2f}px, shift {dx:.2f}px, edges {(tl-left)/S_MEASURE:+.2f}/{(tr-right)/S_MEASURE:+.2f}px")
 def _b64(path):
     return base64.b64encode(open(path, "rb").read()).decode()
 SG = _b64(f"{FONTS}/space-grotesk/files/space-grotesk-latin-600-normal.woff2")
@@ -59,32 +98,15 @@ jobs = {
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(device_scale_factor=1)
+    pg = b.new_page(device_scale_factor=S_MEASURE)
     for name, body in jobs.items():
         pg.set_content(f"<html><head>{HEAD}</head><body>{body}</body></html>")
         pg.evaluate("Promise.all([document.fonts.load('600 20px SG'), document.fonts.load('500 20px IN')])")
         time.sleep(0.3)
-        pg.evaluate("""() => {
-          const ink = (el) => {           // the ink box of a text element
-            const r = document.createRange(); r.selectNodeContents(el);
-            const rects = [...r.getClientRects()];
-            return {left: Math.min(...rects.map(x => x.left)), right: Math.max(...rects.map(x => x.right))};
-          };
-          const wm = document.querySelector('.wm'), tag = document.querySelector('.tag');
-          if (!wm || !tag) return;
-          const n = tag.textContent.length;
-          tag.style.letterSpacing = '0px';
-          const target = ink(wm).right - ink(wm).left;
-          const natural = ink(tag).right - ink(tag).left;
-          const spacing = (target - natural) / (n - 1);
-          tag.style.letterSpacing = spacing + 'px';
-          tag.style.marginRight = (-spacing) + 'px';   // no extra space after the last letter
-          const dx = ink(wm).left - ink(tag).left;      // same left edge as the name
-          tag.style.transform = 'translateX(' + dx + 'px)';
-        }""")
-        time.sleep(0.2)
+        if pg.locator(".tag").count():
+            align_tagline(pg)
         ok = pg.evaluate("document.fonts.check('600 20px SG') && document.fonts.check('500 20px IN')")
-        pg.locator("#c").screenshot(path=f"{OUT}/{name}", omit_background=True)
+        pg.locator("#c").screenshot(path=f"{OUT}/{name}", omit_background=True, scale="css")
         print(name, "fonts ok" if ok else "FONTS MISSING")
     b.close()
 
