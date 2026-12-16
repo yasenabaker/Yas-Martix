@@ -23,8 +23,8 @@ def mark(ink, acc, size):
 
 def words(ink, acc, px, align):
     return (f'<div style="display:flex;flex-direction:column;gap:{px*0.18}px;align-items:{align}">'
-            f'<span style="font-family:SG;font-weight:600;font-size:{px}px;letter-spacing:-0.01em;color:{ink};line-height:1">Yas Martix</span>'
-            f'<span style="font-family:IN;font-weight:500;font-size:{round(px*0.3)}px;letter-spacing:0.32em;color:{acc};line-height:1;margin-right:-0.32em">ONLINE STORE</span></div>')
+            f'<span class="wm" style="font-family:SG;font-weight:600;font-size:{px}px;letter-spacing:-0.01em;color:{ink};line-height:1;white-space:nowrap">Yas Martix</span>'
+            f'<span class="tag" style="font-family:IN;font-weight:500;font-size:{round(px*0.3)}px;color:{acc};line-height:1;white-space:nowrap">ONLINE STORE</span></div>')
 
 import base64
 def _b64(path):
@@ -64,6 +64,25 @@ with sync_playwright() as p:
         pg.set_content(f"<html><head>{HEAD}</head><body>{body}</body></html>")
         pg.evaluate("Promise.all([document.fonts.load('600 20px SG'), document.fonts.load('500 20px IN')])")
         time.sleep(0.3)
+        pg.evaluate("""() => {
+          const ink = (el) => {           // the ink box of a text element
+            const r = document.createRange(); r.selectNodeContents(el);
+            const rects = [...r.getClientRects()];
+            return {left: Math.min(...rects.map(x => x.left)), right: Math.max(...rects.map(x => x.right))};
+          };
+          const wm = document.querySelector('.wm'), tag = document.querySelector('.tag');
+          if (!wm || !tag) return;
+          const n = tag.textContent.length;
+          tag.style.letterSpacing = '0px';
+          const target = ink(wm).right - ink(wm).left;
+          const natural = ink(tag).right - ink(tag).left;
+          const spacing = (target - natural) / (n - 1);
+          tag.style.letterSpacing = spacing + 'px';
+          tag.style.marginRight = (-spacing) + 'px';   // no extra space after the last letter
+          const dx = ink(wm).left - ink(tag).left;      // same left edge as the name
+          tag.style.transform = 'translateX(' + dx + 'px)';
+        }""")
+        time.sleep(0.2)
         ok = pg.evaluate("document.fonts.check('600 20px SG') && document.fonts.check('500 20px IN')")
         pg.locator("#c").screenshot(path=f"{OUT}/{name}", omit_background=True)
         print(name, "fonts ok" if ok else "FONTS MISSING")

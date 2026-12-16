@@ -216,6 +216,7 @@ and add one line to the index.
 - **Symptom found while applying it:** the stacked logo (mark above the name) at the login's 90 px height made "ONLINE STORE" unreadable, and it touched "Welcome Back".
 - **Fix:** the horizontal logo (mark beside the name) is the app's logo everywhere (`assets/logos/yas_martix_logo_{light,dark}.png`, 56 px high, a section gap before the title); the stacked one stays in `docs/brand/`.
 - **Files:** splash marks `assets/logos/splash_mark_{light,dark}.png`; app icon `docs/brand/app_icon.png` (+ adaptive foreground) -> `dart run flutter_launcher_icons` (then see TOOL-08); splash -> `dart run flutter_native_splash:create`; web icons and favicon in `web/`. All rendered by `tools/brand/render_logo.py`.
+- **Follow-up (Tikno's review):** "ONLINE STORE" did not line up with "Yas Martix". The renderer now measures both lines' ink and sets the tagline's letter spacing so it starts under the Y and ends under the x (within 1 px).
 - **Rule:** a logo is checked at its real size in every place it shows (login, sidebar, launcher shapes), not only in the design.
 ### APP-26: Ripples and list tiles invisible inside admin cards
 - **Symptom:** a `CheckboxListTile` in the category form threw "ListTile background color or ink splashes may be invisible".
