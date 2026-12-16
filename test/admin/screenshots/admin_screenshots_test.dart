@@ -126,6 +126,8 @@ void main() {
     AdminRoutes.editProduct,
     AdminRoutes.orders,
     AdminRoutes.orderDetails,
+    AdminRoutes.customers,
+    AdminRoutes.customerDetails,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -185,7 +187,12 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page == AdminRoutes.orderDetails
+                arguments: page == AdminRoutes.customerDetails
+                    ? (
+                        customer: adminWithData().customers.first,
+                        orders: sampleOrders().take(6).toList(),
+                      )
+                    : page == AdminRoutes.orderDetails
                     ? (
                         order: sampleOrders()[1],
                         customer: adminWithData().customers.first,

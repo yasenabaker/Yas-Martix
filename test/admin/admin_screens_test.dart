@@ -243,7 +243,13 @@ void main() {
           "login": (false, FakeAdminRepository.new, null),
           "dashboard, empty store": (true, FakeAdminRepository.new, null),
           "dashboard with orders": (true, adminWithData, null),
-          "section page": (true, adminWithData, AdminRoutes.orders),
+          "section page": (true, adminWithData, AdminRoutes.coupons),
+          "customers": (true, adminWithData, AdminRoutes.customers),
+          "customer details": (
+            true,
+            adminWithData,
+            AdminRoutes.customerDetails,
+          ),
           "categories": (true, adminWithData, AdminRoutes.categories),
           "create category": (true, adminWithData, AdminRoutes.createCategory),
           "brands": (true, adminWithData, AdminRoutes.brands),
@@ -305,7 +311,12 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route == AdminRoutes.orderDetails
+                    arguments: route == AdminRoutes.customerDetails
+                        ? (
+                            customer: adminWithData().customers.first,
+                            orders: sampleOrders().take(6).toList(),
+                          )
+                        : route == AdminRoutes.orderDetails
                         ? (
                             order: sampleOrders().first,
                             customer: null,

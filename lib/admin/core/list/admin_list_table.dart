@@ -76,6 +76,9 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
   final String editTooltip;
   final IconData editIcon;
 
+  /// False hides the delete buttons and the row ticks' delete action.
+  final bool canDelete;
+
   const AdminListTable({
     super.key,
     required this.createLabel,
@@ -90,6 +93,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
     this.header,
     this.editTooltip = "Edit",
     this.editIcon = Iconsax.edit,
+    this.canDelete = true,
   });
 
   Future<void> _delete(BuildContext context, List<T> items) async {
@@ -154,7 +158,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                 const SizedBox(height: YSizes.spaceBtwItems),
                 header!,
               ],
-              if (selected.isNotEmpty) ...[
+              if (canDelete && selected.isNotEmpty) ...[
                 const SizedBox(height: YSizes.spaceBtwItems),
                 Wrap(
                   spacing: YSizes.spaceBtwItems,
@@ -193,7 +197,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                         horizontalMargin: YSizes.md,
                         wrapInCard: false,
                         renderEmptyRowsInTheEnd: false,
-                        showCheckboxColumn: true,
+                        showCheckboxColumn: canDelete,
                         // The table has its own checkbox theme; use the app's.
                         headingCheckboxTheme: Theme.of(context).checkboxTheme,
                         datarowCheckboxTheme: Theme.of(context).checkboxTheme,
@@ -248,16 +252,17 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                                         color: YAppColors.primary,
                                       ),
                                     ),
-                                  IconButton(
-                                    tooltip: "Delete",
-                                    onPressed: state.isDeleting
-                                        ? null
-                                        : () => _delete(context, [item]),
-                                    icon: const Icon(
-                                      Iconsax.trash,
-                                      color: YAppColors.error,
+                                  if (canDelete)
+                                    IconButton(
+                                      tooltip: "Delete",
+                                      onPressed: state.isDeleting
+                                          ? null
+                                          : () => _delete(context, [item]),
+                                      icon: const Icon(
+                                        Iconsax.trash,
+                                        color: YAppColors.error,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),

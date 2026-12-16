@@ -13,6 +13,10 @@ import 'package:yas_martix/admin/features/categories/cubit/categories_cubit.dart
 import 'package:yas_martix/admin/features/categories/cubit/category_form_cubit.dart';
 import 'package:yas_martix/admin/features/categories/presentation/screens/categories_screen.dart';
 import 'package:yas_martix/admin/features/categories/presentation/screens/category_form_screen.dart';
+import 'package:yas_martix/admin/features/customers/cubit/customer_details_cubit.dart';
+import 'package:yas_martix/admin/features/customers/cubit/customers_cubit.dart';
+import 'package:yas_martix/admin/features/customers/presentation/screens/customer_details_screen.dart';
+import 'package:yas_martix/admin/features/customers/presentation/screens/customers_screen.dart';
 import 'package:yas_martix/admin/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:yas_martix/admin/features/orders/cubit/order_details_cubit.dart';
@@ -131,6 +135,10 @@ class AdminApp extends StatelessWidget {
         args is ProductFormArgs && args.item != null,
       ),
       AdminRoutes.orderDetails: (AdminRoutes.orders, args is OrderDetailsArgs),
+      AdminRoutes.customerDetails: (
+        AdminRoutes.customers,
+        args is CustomerDetailsArgs,
+      ),
     };
     final known = {
       for (final item in [...AdminMenu.main, ...AdminMenu.other]) item.route,
@@ -229,6 +237,22 @@ class AdminApp extends StatelessWidget {
           );
         },
         child: const OrderDetailsScreen(),
+      ),
+      AdminRoutes.customers => BlocProvider(
+        create: (_) =>
+            CustomersCubit(adminRepository: deps.adminRepository)..load(),
+        child: const CustomersScreen(),
+      ),
+      AdminRoutes.customerDetails => BlocProvider(
+        create: (_) {
+          final details = args as CustomerDetailsArgs;
+          return CustomerDetailsCubit(
+            addressRepository: deps.addressRepository,
+            customer: details.customer,
+            orders: details.orders,
+          )..load();
+        },
+        child: const CustomerDetailsScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

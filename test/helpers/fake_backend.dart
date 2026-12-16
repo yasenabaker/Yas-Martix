@@ -475,6 +475,7 @@ AdminDependencies adminTestDependencies({
   FakeCrudRepository<CategoryModel>? categories,
   FakeCrudRepository<BrandModel>? brands,
   FakeCrudRepository<ProductModel>? products,
+  FakeAddressRepository? addresses,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -485,6 +486,7 @@ AdminDependencies adminTestDependencies({
     categoryRepository: categories ?? fakeCategories(),
     brandRepository: brands ?? fakeBrands(),
     productRepository: products ?? fakeProducts(),
+    addressRepository: addresses ?? FakeAddressRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

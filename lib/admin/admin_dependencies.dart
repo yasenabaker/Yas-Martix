@@ -1,6 +1,7 @@
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
@@ -18,6 +19,7 @@ class AdminDependencies {
   final CrudRepository<CategoryModel> categoryRepository;
   final CrudRepository<BrandModel> brandRepository;
   final CrudRepository<ProductModel> productRepository;
+  final AddressRepository addressRepository;
   final AppLocalStorage localStorage;
 
   /// The bundled catalogue offered by "Import sample catalogue".
@@ -30,6 +32,7 @@ class AdminDependencies {
     required this.categoryRepository,
     required this.brandRepository,
     required this.productRepository,
+    required this.addressRepository,
     required this.localStorage,
     required this.sampleCatalog,
   });
@@ -53,6 +56,7 @@ class AdminDependencies {
       toJson: (product) => product.toJson(),
       fromJson: (id, data) => ProductModel.fromJson({...data, "id": id}),
     ),
+    addressRepository: FirestoreAddressRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: LocalShopRepository(),
   );
