@@ -5,6 +5,10 @@ import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/core/widgets/admin_loader.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
 import 'package:yas_martix/admin/features/auth/presentation/admin_login_screen.dart';
+import 'package:yas_martix/admin/features/categories/cubit/categories_cubit.dart';
+import 'package:yas_martix/admin/features/categories/cubit/category_form_cubit.dart';
+import 'package:yas_martix/admin/features/categories/presentation/screens/categories_screen.dart';
+import 'package:yas_martix/admin/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:yas_martix/admin/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:yas_martix/admin/features/shared/section_in_progress_screen.dart';
@@ -67,7 +71,7 @@ class AdminApp extends StatelessWidget {
   /// The route guard (the course's middleware, video 60): without admin
   /// access every path shows the login page; with it, /login and unknown
   /// paths go to the dashboard.
-  static Route<void> _route(
+  static Route<Object?> _route(
     RouteSettings settings, {
     required bool isAdmin,
     required AdminDependencies deps,
@@ -75,12 +79,23 @@ class AdminApp extends StatelessWidget {
     final requested = settings.name ?? AdminRoutes.dashboard;
     final known = [
       for (final item in [...AdminMenu.main, ...AdminMenu.other]) item.route,
+      AdminRoutes.createCategory,
+      AdminRoutes.editCategory,
     ];
-    final name = !isAdmin
+    var name = !isAdmin
         ? AdminRoutes.login
         : known.contains(requested)
         ? requested
         : AdminRoutes.dashboard;
+
+    // A form opened from a typed or refreshed address has no data to
+    // work with: go to its list instead.
+    final args = settings.arguments;
+    final formArgs = args is CategoryFormArgs ? args : null;
+    if ((name == AdminRoutes.createCategory && formArgs == null) ||
+        (name == AdminRoutes.editCategory && formArgs?.item == null)) {
+      name = AdminRoutes.categories;
+    }
 
     final Widget page = switch (name) {
       AdminRoutes.login => const AdminLoginScreen(),
@@ -91,10 +106,25 @@ class AdminApp extends StatelessWidget {
         )..load(),
         child: const DashboardScreen(),
       ),
+      AdminRoutes.categories => BlocProvider(
+        create: (_) => CategoriesCubit(
+          repository: deps.categoryRepository,
+          adminRepository: deps.adminRepository,
+        )..load(),
+        child: const CategoriesScreen(),
+      ),
+      AdminRoutes.createCategory || AdminRoutes.editCategory => BlocProvider(
+        create: (_) => CategoryFormCubit(
+          repository: deps.categoryRepository,
+          existing: formArgs!.existing,
+          original: formArgs.item,
+        ),
+        child: const CategoryFormScreen(),
+      ),
       _ => SectionInProgressScreen(route: name),
     };
 
-    return PageRouteBuilder<void>(
+    return PageRouteBuilder<Object?>(
       settings: RouteSettings(name: name, arguments: settings.arguments),
       pageBuilder: (_, _, _) => page,
       transitionDuration: Duration.zero,

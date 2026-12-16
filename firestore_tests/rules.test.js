@@ -218,6 +218,40 @@ describe("orders", () => {
   });
 });
 
+describe("categories", () => {
+  const category = (extra = {}) => ({
+    name: "Shoes",
+    image: "assets/icons/categories/icons8-shoes-64.png",
+    banner: "",
+    isFeatured: true,
+    parentId: "",
+    createdAt: serverTimestamp(),
+    ...extra,
+  });
+
+  test("an admin creates, edits and deletes a category", async () => {
+    const ref = doc(as("boss"), "categories/c1");
+    await assertSucceeds(setDoc(ref, category()));
+    await assertSucceeds(updateDoc(ref, { name: "Sneakers", updatedAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("a customer cannot create or delete one", async () => {
+    await assertFails(setDoc(doc(as("alice"), "categories/c1"), category()));
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), "categories/c2"), category()),
+    );
+    await assertFails(deleteDoc(doc(as("alice"), "categories/c2")));
+  });
+
+  test("even an admin cannot save a broken category", async () => {
+    await assertFails(setDoc(doc(as("boss"), "categories/c1"), category({ name: "" })));
+    await assertFails(setDoc(doc(as("boss"), "categories/c1"), category({ isFeatured: "yes" })));
+    await assertFails(setDoc(doc(as("boss"), "categories/c1"), category({ price: 5 })));
+    await assertFails(setDoc(doc(as("boss"), "categories/c1"), category({ name: "x".repeat(51) })));
+  });
+});
+
 describe("everything else", () => {
   test("unknown collections are closed", async () => {
     await assertFails(setDoc(doc(as("alice"), "secrets/x"), { a: 1 }));

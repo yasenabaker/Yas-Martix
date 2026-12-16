@@ -21,6 +21,13 @@ class WeeklySalesChart extends StatelessWidget {
     // A round top so the axis reads 0, 25%, 50%... of a clean number.
     final top = highest <= 0 ? 100.0 : (highest * 1.1 / 10).ceil() * 10.0;
     final labelStyle = Theme.of(context).textTheme.labelSmall;
+    final gridLine = FlLine(
+      color: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF3A3A3A)
+          : YAppColors.grey,
+      dashArray: const [8, 4],
+      strokeWidth: 1,
+    );
 
     return AdminCard(
       child: Column(
@@ -45,16 +52,8 @@ class WeeklySalesChart extends StatelessWidget {
                 gridData: FlGridData(
                   drawVerticalLine: true,
                   horizontalInterval: top / 8,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: YAppColors.grey,
-                    dashArray: [8, 4],
-                    strokeWidth: 1,
-                  ),
-                  getDrawingVerticalLine: (_) => const FlLine(
-                    color: YAppColors.grey,
-                    dashArray: [8, 4],
-                    strokeWidth: 1,
-                  ),
+                  getDrawingHorizontalLine: (_) => gridLine,
+                  getDrawingVerticalLine: (_) => gridLine,
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(

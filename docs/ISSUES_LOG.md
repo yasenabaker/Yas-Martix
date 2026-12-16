@@ -74,6 +74,8 @@ and add one line to the index.
 | TOOL-08 | `flutter_launcher_icons` broke an Xcode build setting | Reverted |
 | APP-24 | Admin logo nearly invisible: the logo file names were read backwards | Fixed |
 | APP-25 | New logo (YM monogram): stacked logo too small in the login | Fixed |
+| APP-26 | Ripples and list tiles invisible inside admin cards | Fixed |
+| APP-27 | Dark theme: unticked checkboxes and blue links hard to read | Fixed |
 
 ---
 
@@ -215,6 +217,16 @@ and add one line to the index.
 - **Fix:** the horizontal logo (mark beside the name) is the app's logo everywhere (`assets/logos/yas_martix_logo_{light,dark}.png`, 56 px high, a section gap before the title); the stacked one stays in `docs/brand/`.
 - **Files:** splash marks `assets/logos/splash_mark_{light,dark}.png`; app icon `docs/brand/app_icon.png` (+ adaptive foreground) -> `dart run flutter_launcher_icons` (then see TOOL-08); splash -> `dart run flutter_native_splash:create`; web icons and favicon in `web/`. All rendered by `tools/brand/render_logo.py`.
 - **Rule:** a logo is checked at its real size in every place it shows (login, sidebar, launcher shapes), not only in the design.
+### APP-26: Ripples and list tiles invisible inside admin cards
+- **Symptom:** a `CheckboxListTile` in the category form threw "ListTile background color or ink splashes may be invisible".
+- **Cause:** `AdminCard` painted its background with a coloured `Container`, which hides ink drawn by `Material` below it.
+- **Fix:** the card's colour is a `Material` (shadow on a plain `DecoratedBox` around it), so every page's buttons and tiles show their ripple.
+
+### APP-27: Dark theme: unticked checkboxes and blue links hard to read
+- **Symptom:** in the dark admin tables the row checkboxes were almost invisible, and blue names on the grey card measured 1.8:1 (text needs 4.5:1).
+- **Cause:** the dark checkbox theme set no border; `data_table_2` also uses its own checkbox theme; the dark card (#4F4F4F) was too light for blue text.
+- **Fix:** grey 2 px border for unticked boxes in the dark theme (customer app too), passed to the table; `AdminColors`: dark page #232323, card #272727 with a border, link blue #8EA0FF (6.1:1). Buttons keep the brand blue. Chart grid dimmed in dark.
+- **Rule:** every new colour pair is measured, not judged by eye.
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -361,7 +373,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
 - **Where:** `firestore.rules`, `firebase.json`
 - **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
-- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21; the old test-mode version stays in the console's history).
+- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17; the old test-mode version stays in the console's history).
 - **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
 
 ### SEC-03: Admin access checked only inside the app

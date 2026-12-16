@@ -1,4 +1,6 @@
+import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
+import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
@@ -11,6 +13,7 @@ class AdminDependencies {
   final AuthRepository authRepository;
   final UserRepository userRepository;
   final AdminRepository adminRepository;
+  final CrudRepository<CategoryModel> categoryRepository;
   final AppLocalStorage localStorage;
 
   /// The bundled catalogue offered by "Import sample catalogue".
@@ -20,6 +23,7 @@ class AdminDependencies {
     required this.authRepository,
     required this.userRepository,
     required this.adminRepository,
+    required this.categoryRepository,
     required this.localStorage,
     required this.sampleCatalog,
   });
@@ -28,6 +32,11 @@ class AdminDependencies {
     authRepository: FirebaseAuthRepository(),
     userRepository: FirestoreUserRepository(),
     adminRepository: FirestoreAdminRepository(),
+    categoryRepository: FirestoreCrudRepository<CategoryModel>(
+      collection: "categories",
+      toJson: (category) => category.toJson(),
+      fromJson: (id, data) => CategoryModel.fromJson({...data, "id": id}),
+    ),
     localStorage: AppLocalStorage(),
     sampleCatalog: LocalShopRepository(),
   );

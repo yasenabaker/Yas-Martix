@@ -124,10 +124,21 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function validCategory(data) {
+      return data.keys().hasOnly(
+               ['name', 'image', 'banner', 'isFeatured', 'parentId', 'createdAt', 'updatedAt'])
+        && isText(data.name, 50) && data.name.size() > 0
+        && isText(data.image, 500)
+        && isText(data.banner, 500)
+        && data.isFeatured is bool
+        && isText(data.parentId, 100);
+    }
+
     // Catalogue: anyone may read, only admins may write.
     match /categories/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && validCategory(request.resource.data);
+      allow delete: if isAdmin();
     }
     match /brands/{id} {
       allow read: if true;

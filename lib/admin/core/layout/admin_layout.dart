@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/admin/core/layout/admin_breakpoints.dart';
 import 'package:yas_martix/admin/core/layout/admin_header.dart';
 import 'package:yas_martix/admin/core/layout/admin_sidebar.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
-import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 
 /// One responsive layout for every admin page (course video 62):
@@ -16,17 +16,21 @@ class AdminLayout extends StatelessWidget {
   /// Shown under the title; the dashboard has none.
   final bool showBreadcrumbs;
 
+  /// A sub-page's own title (e.g. "Create Category"); the menu page's
+  /// name when null. With a title, the menu page becomes a breadcrumb.
+  final String? title;
+
   const AdminLayout({
     super.key,
     required this.route,
     required this.child,
     this.showBreadcrumbs = true,
+    this.title,
   });
 
   @override
   Widget build(BuildContext context) {
     final desktop = AdminBreakpoints.isDesktop(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final page = Column(
       children: [
         const AdminHeader(),
@@ -38,9 +42,9 @@ class AdminLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (showBreadcrumbs) _Breadcrumbs(route: route),
+                if (showBreadcrumbs) _Breadcrumbs(route: route, title: title),
                 Text(
-                  AdminMenu.labelOf(route),
+                  title ?? AdminMenu.labelOf(route),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: YSizes.spaceBtwSections),
@@ -53,7 +57,7 @@ class AdminLayout extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: dark ? YAppColors.dark : YAppColors.light,
+      backgroundColor: AdminColors.page(context),
       drawer: desktop ? null : Drawer(child: AdminSidebar(currentRoute: route)),
       body: desktop
           ? Row(
@@ -67,11 +71,13 @@ class AdminLayout extends StatelessWidget {
   }
 }
 
-/// "Dashboard / Products" (course video 77); the first part is a link.
+/// "Dashboard / Products" or "Dashboard / Categories / Create Category"
+/// (course video 77); every part but the last is a link.
 class _Breadcrumbs extends StatelessWidget {
   final String route;
+  final String? title;
 
-  const _Breadcrumbs({required this.route});
+  const _Breadcrumbs({required this.route, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +93,16 @@ class _Breadcrumbs extends StatelessWidget {
             child: Text("Dashboard", style: style),
           ),
           Text("  /  ", style: style),
+          if (title != null) ...[
+            InkWell(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Text(AdminMenu.labelOf(route), style: style),
+            ),
+            Text("  /  ", style: style),
+          ],
           Flexible(
             child: Text(
-              AdminMenu.labelOf(route),
+              title ?? AdminMenu.labelOf(route),
               style: style,
               overflow: TextOverflow.ellipsis,
             ),

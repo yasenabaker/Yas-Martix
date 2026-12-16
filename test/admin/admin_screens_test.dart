@@ -5,12 +5,14 @@ import 'package:yas_martix/admin/admin_dependencies.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 
 import '../helpers/app_test_harness.dart';
 import '../helpers/fake_backend.dart';
+import '../widgets/widget_test_helpers.dart';
 
 /// Orders across this month and last month in every status.
 List<OrderModel> sampleOrders() {
@@ -224,6 +226,8 @@ void main() {
           "dashboard, empty store": (true, FakeAdminRepository.new, null),
           "dashboard with orders": (true, adminWithData, null),
           "section page": (true, adminWithData, AdminRoutes.orders),
+          "categories": (true, adminWithData, AdminRoutes.categories),
+          "create category": (true, adminWithData, AdminRoutes.createCategory),
         };
 
     for (final page in pages.entries) {
@@ -254,13 +258,19 @@ void main() {
                   deps: adminTestDependencies(
                     auth: FakeAuthRepository(signedIn: signedIn),
                     admin: admin(),
+                    categories: fakeCategories(
+                      (await FakeShopRepository().fetchCatalog()).categories,
+                    ),
                   ),
                 );
                 if (route != null) {
                   final navigator = tester.state<NavigatorState>(
                     find.byType(Navigator).first,
                   );
-                  navigator.pushReplacementNamed(route);
+                  navigator.pushReplacementNamed(
+                    route,
+                    arguments: (item: null, existing: const <CategoryModel>[]),
+                  );
                   await settle(tester);
                 }
                 // Scroll to the bottom so every section is laid out.

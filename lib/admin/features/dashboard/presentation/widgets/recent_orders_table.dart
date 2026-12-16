@@ -2,6 +2,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
+import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/admin/core/widgets/admin_card.dart';
 import 'package:yas_martix/admin/core/widgets/order_status_style.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
@@ -116,7 +117,7 @@ class _OrdersSource extends DataTableSource {
             order.number,
             style: Theme.of(
               context,
-            ).textTheme.bodyLarge!.copyWith(color: YAppColors.primary),
+            ).textTheme.bodyLarge!.copyWith(color: AdminColors.link(context)),
           ),
         ),
         DataCell(Text(_date.format(order.orderDate))),

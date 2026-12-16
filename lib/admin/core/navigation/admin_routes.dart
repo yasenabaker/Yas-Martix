@@ -11,6 +11,8 @@ class AdminRoutes {
   static const String banners = "/banners";
   static const String products = "/products";
   static const String categories = "/categories";
+  static const String createCategory = "/categories/create";
+  static const String editCategory = "/categories/edit";
   static const String brands = "/brands";
   static const String customers = "/customers";
   static const String orders = "/orders";

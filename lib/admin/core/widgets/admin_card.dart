@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 
@@ -15,14 +16,12 @@ class AdminCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding,
+    final radius = BorderRadius.circular(YSizes.cardRadiusLg);
+    // The shadow sits on a plain box; the colour is a Material, so ripples
+    // and list tiles inside the card show (a coloured Container hides them).
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? YAppColors.darkerGrey
-            : YAppColors.white,
-        borderRadius: BorderRadius.circular(YSizes.cardRadiusLg),
+        borderRadius: radius,
         boxShadow: [
           BoxShadow(
             color: YAppColors.darkGrey.withValues(alpha: 0.08),
@@ -31,7 +30,19 @@ class AdminCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      child: Material(
+        color: AdminColors.card(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: AdminColors.cardBorder(context) == null
+              ? BorderSide.none
+              : BorderSide(color: AdminColors.cardBorder(context)!),
+        ),
+        child: Padding(
+          padding: padding,
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      ),
     );
   }
 }

@@ -25,6 +25,9 @@ abstract class AdminRepository {
 
   Future<int> countProducts();
 
+  /// Products listed under the category (a category in use is not deleted).
+  Future<int> countProductsInCategory(String categoryId);
+
   /// Writes the bundled sample catalogue to Firestore.
   Future<void> importCatalog(CatalogData catalog);
 }
@@ -79,15 +82,31 @@ class FirestoreAdminRepository implements AdminRepository {
     return result.count ?? 0;
   });
 
+  @override
+  Future<int> countProductsInCategory(String categoryId) => _guard(() async {
+    final result = await _db
+        .collection("products")
+        .where("categoryIds", arrayContains: categoryId)
+        .count()
+        .get();
+    return result.count ?? 0;
+  });
+
   /// Batches of up to 450 writes (Firestore allows 500 per batch).
   @override
   Future<void> importCatalog(CatalogData catalog) => _guard(() async {
     final writes =
         <(DocumentReference<Map<String, dynamic>>, Map<String, dynamic>)>[
           for (final c in catalog.categories)
-            (_db.collection("categories").doc(c.id), c.toJson()),
+            (
+              _db.collection("categories").doc(c.id),
+              {...c.toJson(), "createdAt": FieldValue.serverTimestamp()},
+            ),
           for (final b in catalog.brands)
-            (_db.collection("brands").doc(b.id), b.toJson()),
+            (
+              _db.collection("brands").doc(b.id),
+              {...b.toJson(), "createdAt": FieldValue.serverTimestamp()},
+            ),
           for (final p in catalog.products)
             (
               _db.collection("products").doc(p.id),

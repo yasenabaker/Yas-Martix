@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/admin/core/widgets/admin_card.dart';
 import 'package:yas_martix/admin/core/widgets/admin_loader.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
 import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
-import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/constants/text_strings.dart';
@@ -71,7 +71,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: dark ? YAppColors.dark : YAppColors.light,
+      backgroundColor: AdminColors.page(context),
       body: BlocConsumer<AdminAuthCubit, AdminAuthState>(
         listener: (context, state) {
           if (state.errorMessage.isNotEmpty) {

@@ -10,11 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
+import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
 import '../../helpers/fake_backend.dart';
 import '../admin_screens_test.dart' show adminWithData;
+import '../../widgets/widget_test_helpers.dart';
 
 Future<void> _loadIconFonts() async {
   final home = Platform.environment["HOME"]!;
@@ -101,5 +103,54 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });
+  }
+
+  // Categories: the table and the create form.
+  for (final page in [AdminRoutes.categories, AdminRoutes.createCategory]) {
+    for (final size in const {
+      "desktop": Size(1440, 900),
+      "mobile": Size(390, 844),
+    }.entries) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            "${page.split("/").where((p) => p.isNotEmpty).join("_")}_${size.key}_${mode.name}";
+        testWidgets(name, skip: !enabled, (tester) async {
+          tester.view.physicalSize = size.value * 2;
+          tester.view.devicePixelRatio = 2;
+          addTearDown(() => resetView(tester));
+          final categories =
+              (await FakeShopRepository().fetchCatalog()).categories;
+          await tester.pumpWidget(
+            AdminApp(
+              dependencies: adminTestDependencies(
+                auth: FakeAuthRepository(signedIn: true),
+                categories: fakeCategories([
+                  for (var i = 0; i < categories.length; i++)
+                    categories[i].copyWith(
+                      createdAt: DateTime(2026, 12, 1 + i, 10, 30),
+                      parentId: i == 3 ? categories[0].id : "",
+                    ),
+                ]),
+              ),
+              themeMode: mode,
+            ),
+          );
+          await settle(tester);
+          tester
+              .state<NavigatorState>(find.byType(Navigator).first)
+              .pushReplacementNamed(
+                page,
+                arguments: (item: null, existing: categories),
+              );
+          await settle(tester);
+          await expectLater(
+            find.byType(AdminApp),
+            matchesGoldenFile("out/$name.png"),
+          );
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 5));
+        });
+      }
+    }
   }
 }

@@ -3,11 +3,13 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
+import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/admin/admin_dependencies.dart';
 import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
+import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/order/order_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
@@ -314,6 +316,13 @@ class FakeAdminRepository implements AdminRepository {
   @override
   Future<int> countProducts() async => productCount;
 
+  /// Products per category id, for the "category in use" check.
+  final Map<String, int> productsInCategory = {};
+
+  @override
+  Future<int> countProductsInCategory(String categoryId) async =>
+      productsInCategory[categoryId] ?? 0;
+
   @override
   Future<void> importCatalog(CatalogData catalog) async {
     if (failImport) {
@@ -323,6 +332,57 @@ class FakeAdminRepository implements AdminRepository {
     productCount = catalog.products.length;
   }
 }
+
+/// In-memory admin collection; [idOf] and [withId] read and set ids.
+class FakeCrudRepository<T> implements CrudRepository<T> {
+  final List<T> items;
+  final String Function(T item) idOf;
+  final T Function(T item, String id, DateTime createdAt) withId;
+  bool fail = false;
+  int _next = 1;
+
+  FakeCrudRepository({List<T>? items, required this.idOf, required this.withId})
+    : items = items ?? [];
+
+  void _maybeFail() {
+    if (fail) throw const AppException("You don't have permission to do this.");
+  }
+
+  @override
+  Future<List<T>> fetchAll() async {
+    _maybeFail();
+    return [...items];
+  }
+
+  @override
+  Future<T> create(T item) async {
+    _maybeFail();
+    final saved = withId(item, "new${_next++}", DateTime(2026, 12, 16));
+    items.add(saved);
+    return saved;
+  }
+
+  @override
+  Future<void> update(String id, T item) async {
+    _maybeFail();
+    final index = items.indexWhere((i) => idOf(i) == id);
+    items[index] = item;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _maybeFail();
+    items.removeWhere((i) => idOf(i) == id);
+  }
+}
+
+FakeCrudRepository<CategoryModel> fakeCategories([
+  List<CategoryModel>? items,
+]) => FakeCrudRepository<CategoryModel>(
+  items: items,
+  idOf: (c) => c.id,
+  withId: (c, id, at) => c.copyWith(id: id, createdAt: at),
+);
 
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
@@ -361,6 +421,7 @@ AppDependencies testDependencies({
 AdminDependencies adminTestDependencies({
   FakeAuthRepository? auth,
   FakeAdminRepository? admin,
+  FakeCrudRepository<CategoryModel>? categories,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -368,6 +429,7 @@ AdminDependencies adminTestDependencies({
     authRepository: auth ?? FakeAuthRepository(),
     userRepository: FakeUserRepository(),
     adminRepository: admin ?? FakeAdminRepository(),
+    categoryRepository: categories ?? fakeCategories(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );
