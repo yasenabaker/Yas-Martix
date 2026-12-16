@@ -6,7 +6,7 @@ import 'package:yas_martix/admin/core/layout/admin_layout.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/core/widgets/admin_loader.dart';
 import 'package:yas_martix/admin/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
+import 'package:yas_martix/admin/features/dashboard/presentation/widgets/demo_data_card.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/order_status_chart.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/recent_orders_table.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/stat_card.dart';
@@ -70,14 +70,29 @@ class _DashboardBody extends StatelessWidget {
 
   const _DashboardBody({required this.state});
 
-  Future<void> _import(BuildContext context) async {
-    final error = await context.read<DashboardCubit>().importSampleCatalog();
+  Future<void> _run(
+    BuildContext context,
+    Future<String?> Function() work,
+    String done,
+  ) async {
+    final error = await work();
     if (!context.mounted) return;
     if (error == null) {
-      YLoaders.success(context, "Catalogue imported");
+      YLoaders.success(context, done);
     } else {
-      YLoaders.error(context, "Import failed", message: error);
+      YLoaders.error(context, "Something went wrong", message: error);
     }
+  }
+
+  Widget _demoCard(BuildContext context) {
+    final cubit = context.read<DashboardCubit>();
+    return DemoDataCard(
+      demoCustomers: state.demoCustomers,
+      hasProducts: state.productCount > 0,
+      isBusy: state.isImporting,
+      onLoad: () => _run(context, cubit.loadDemoData, "Demo data loaded"),
+      onRemove: () => _run(context, cubit.removeDemoData, "Demo data removed"),
+    );
   }
 
   @override
@@ -164,11 +179,8 @@ class _DashboardBody extends StatelessWidget {
 
     return Column(
       children: [
-        if (state.productCount == 0) ...[
-          ImportCatalogCard(
-            isImporting: state.isImporting,
-            onImport: () => _import(context),
-          ),
+        if (state.productCount == 0 || state.demoCustomers == 0) ...[
+          _demoCard(context),
           gap,
         ],
         statGrid,
@@ -184,6 +196,11 @@ class _DashboardBody extends StatelessWidget {
           )
         else
           Column(children: [weekly, gap, statuses, gap, recent]),
+        // Once loaded, the card moves to the bottom (to remove it later).
+        if (state.productCount > 0 && state.demoCustomers > 0) ...[
+          gap,
+          _demoCard(context),
+        ],
       ],
     );
   }

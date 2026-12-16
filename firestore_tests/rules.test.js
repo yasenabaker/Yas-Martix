@@ -386,3 +386,35 @@ describe("settings", () => {
     await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ shippingFee: -1 })));
   });
 });
+
+describe("demo data", () => {
+  const demoUser = { firstName: "Mona", lastName: "Adel", userName: "mona", email: "mona@demo.yasmartix.com",
+    phoneNumber: "01012345678", createdAt: new Date(2026, 10, 1), isDemo: true };
+  const address = { name: "Mona Adel", phoneNumber: "01012345678", street: "1 St", postalCode: "11", city: "Giza",
+    state: "Giza", country: "Egypt", selected: true, createdAt: new Date(), isDemo: true };
+  const order = (extra = {}) => ({
+    userId: "demo-customer-01", items: [{ productId: "p1", quantity: 1, unitPrice: 50 }], address,
+    paymentMethod: "visa", subtotal: 50, shippingFee: 5, taxFee: 5, discount: 0, total: 60,
+    status: "delivered", orderDate: new Date(2026, 9, 1), isDemo: true, ...extra,
+  });
+
+  test("an admin adds and removes demo customers, addresses and orders", async () => {
+    const boss = as("boss");
+    await assertSucceeds(setDoc(doc(boss, "users/demo-customer-01"), demoUser));
+    await assertSucceeds(setDoc(doc(boss, "users/demo-customer-01/addresses/home"), address));
+    await assertSucceeds(setDoc(doc(boss, "orders/demo-order-001"), order()));
+    await assertSucceeds(getDocs(query(collection(boss, "orders"), where("isDemo", "==", true))));
+    await assertSucceeds(deleteDoc(doc(boss, "users/demo-customer-01/addresses/home")));
+    await assertSucceeds(deleteDoc(doc(boss, "users/demo-customer-01")));
+  });
+
+  test("demo writes are refused for real ids, non-admins and bad totals", async () => {
+    await assertFails(setDoc(doc(as("boss"), "users/alice"), demoUser));
+    await assertFails(setDoc(doc(as("alice"), "users/demo-x"), demoUser));
+    await assertFails(setDoc(doc(as("boss"), "users/demo-x"), { ...demoUser, role: "admin" }));
+    await assertFails(setDoc(doc(as("boss"), "orders/o9"), order({ userId: "alice" })));
+    await assertFails(setDoc(doc(as("boss"), "orders/o9"), order({ total: 1 })));
+    await assertFails(setDoc(doc(as("alice"), "orders/o9"), order()));
+    await assertFails(deleteDoc(doc(as("boss"), "users/alice")));
+  });
+});

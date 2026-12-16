@@ -86,6 +86,8 @@ and add one line to the index.
 | SEC-07 | Promo codes were written in the app (anyone could read them) | Fixed |
 | APP-35 | Media library on Cloudinary (Firebase Storage needs the paid plan) | Done |
 | APP-36 | Tax and shipping were fixed in the app code | Fixed |
+| APP-37 | The app crashed at start on the web (splash) | Fixed |
+| APP-38 | No test customers or orders to try the panel with | Done |
 
 ---
 
@@ -291,6 +293,18 @@ and add one line to the index.
 - **Fix:** Settings page writes `settings/store` (store name, tax %, shipping fee, free shipping over an amount); the app's checkout reads it with the catalogue, so a change applies to the next order. Defaults stay 10% / $5 until the admin saves. `YPricingCalculator` removed.
 - **Check:** the Orders price check also compares an order's shipping and tax with the current settings (an order placed before a change can show a difference: that is expected).
 - **Profile page:** first/last name, username, phone (the rules don't let the email or the admin role change), and a password-reset email instead of typing a new password in the panel.
+
+### APP-37: The app crashed at start on the web
+- **Symptom (Tikno, Chrome):** `Did you forget to run "dart run flutter_native_splash:create"? Could not run the JS command removeSplashFromWeb()`.
+- **Cause:** the native splash is set up for Android and iOS only (`web: false`), but `main()` called it on every platform.
+- **Fix:** `preserve()` and `remove()` only when not on the web.
+
+### APP-38: Demo data
+- **Dashboard → "Load demo data":** imports the sample catalogue if the store is empty, then 12 customers (Egyptian names, addresses), 36 orders over the last six months (every status, some with YAS10), the codes YAS10 / WELCOME20 / EID50, and 3 home banners (only if there are none).
+- Built from the real catalogue with the store's tax and shipping, so the Orders price check passes. Fixed seed: same data each time.
+- Demo customers have ids `demo-...` and every demo document has `isDemo: true`. **"Remove demo data"** deletes exactly those customers (with addresses) and orders; products, codes and banners stay.
+- **Rules:** an admin may create users/addresses only under `demo-...` ids with `isDemo: true` (never a role), and demo orders only for demo customers, with totals that add up. 38 emulator tests.
+- Demo orders never move stock: changing their status (even cancelling a delivered one) leaves the products' stock as it is.
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).

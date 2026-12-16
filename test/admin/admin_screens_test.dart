@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
 import 'package:yas_martix/admin/admin_dependencies.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
-import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
@@ -149,7 +148,7 @@ void main() {
       await close(tester);
     });
 
-    testWidgets("an empty store offers the import, which fills it", (
+    testWidgets("an empty store loads demo data, then removes it", (
       tester,
     ) async {
       final admin = FakeAdminRepository();
@@ -160,14 +159,23 @@ void main() {
           admin: admin,
         ),
       );
-      expect(find.byType(ImportCatalogCard), findsOneWidget);
+      expect(find.text("Your store has no products yet"), findsOneWidget);
 
-      await tester.tap(find.text("Import sample catalogue"));
+      await tester.tap(find.text("Load demo data"));
       await settle(tester);
 
-      expect(admin.productCount, greaterThan(0));
-      expect(find.byType(ImportCatalogCard), findsNothing);
-      expect(find.text("Catalogue imported"), findsOneWidget);
+      expect(admin.productCount, greaterThan(0), reason: "catalogue imported");
+      expect(admin.customers.length, 12);
+      expect(admin.orders.length, 36);
+      expect(find.text("Demo data loaded"), findsOneWidget);
+      expect(find.text("Demo data is loaded (12 customers)"), findsOneWidget);
+
+      await tester.ensureVisible(find.text("Remove demo data"));
+      await tester.pump();
+      await tester.tap(find.text("Remove demo data"));
+      await settle(tester);
+      expect(admin.customers, isEmpty);
+      expect(admin.orders, isEmpty);
       await close(tester);
     });
 

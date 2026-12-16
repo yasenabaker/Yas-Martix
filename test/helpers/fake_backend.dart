@@ -9,6 +9,7 @@ import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
+import 'package:yas_martix/core/data/demo/demo_data.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
@@ -317,8 +318,8 @@ class FakeAdminRepository implements AdminRepository {
     List<CustomerRecord>? customers,
     this.productCount = 0,
   }) : admins = admins ?? {demoUser.id},
-       orders = orders ?? [],
-       customers = customers ?? [];
+       orders = [...?orders],
+       customers = [...?customers];
 
   @override
   Future<bool> isAdmin(String uid) async => admins.contains(uid);
@@ -362,7 +363,9 @@ class FakeAdminRepository implements AdminRepository {
   ) async {
     final index = orders.indexWhere((o) => o.id == order.id);
     final current = index == -1 ? order : orders[index];
-    final sign = OrderStock.direction(current.status, status);
+    final sign = DemoData.isDemoId(order.id)
+        ? 0
+        : OrderStock.direction(current.status, status);
     final changed = [
       for (final p in products) OrderStock.apply(p, current.items, sign),
     ];
@@ -372,6 +375,24 @@ class FakeAdminRepository implements AdminRepository {
     final updated = current.copyWith(status: status);
     if (index != -1) orders[index] = updated;
     return updated;
+  }
+
+  DemoData? demo;
+
+  @override
+  Future<void> loadDemoData(DemoData data) async {
+    demo = data;
+    customers.addAll([
+      for (final c in data.customers)
+        CustomerRecord(user: c.user, registeredAt: c.registeredAt),
+    ]);
+    orders.addAll(data.orders);
+  }
+
+  @override
+  Future<void> removeDemoData() async {
+    customers.removeWhere((c) => DemoData.isDemoId(c.user.id));
+    orders.removeWhere((o) => DemoData.isDemoId(o.id));
   }
 
   @override

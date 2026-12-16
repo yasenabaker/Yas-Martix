@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/demo/demo_data.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -43,6 +44,13 @@ abstract class AdminRepository {
   Future<OrderModel> updateOrderStatus(OrderModel order, OrderStatus status);
 
   Future<void> deleteOrder(String id);
+
+  /// Writes [data]: demo customers with their addresses, demo orders, the
+  /// demo promo codes, and the banners if there are none yet.
+  Future<void> loadDemoData(DemoData data);
+
+  /// Deletes every demo customer (with addresses) and demo order.
+  Future<void> removeDemoData();
 }
 
 class FirestoreAdminRepository implements AdminRepository {
@@ -168,7 +176,10 @@ class FirestoreAdminRepository implements AdminRepository {
         order.id,
         (await tx.get(orderRef)).data() ?? const {},
       );
-      final sign = OrderStock.direction(current.status, status);
+      // Demo orders never took stock, so they never move it.
+      final sign = DemoData.isDemoId(order.id)
+          ? 0
+          : OrderStock.direction(current.status, status);
       final updates = <DocumentReference<Map<String, dynamic>>, ProductModel>{};
       if (sign != 0) {
         for (final id in {for (final i in current.items) i.productId}) {
@@ -197,4 +208,107 @@ class FirestoreAdminRepository implements AdminRepository {
   @override
   Future<void> deleteOrder(String id) =>
       _guard(() => _db.collection("orders").doc(id).delete());
+
+  /// Firestore takes at most 500 writes per batch.
+  Future<void> _write(List<void Function(WriteBatch batch)> writes) async {
+    for (var start = 0; start < writes.length; start += 450) {
+      final batch = _db.batch();
+      for (final write in writes.skip(start).take(450)) {
+        write(batch);
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<void> loadDemoData(DemoData data) => _guard(() async {
+    final writes = <void Function(WriteBatch)>[];
+    for (final c in data.customers) {
+      final user = _db.collection("users").doc(c.user.id);
+      writes.add(
+        (b) => b.set(user, {
+          "firstName": c.user.firstName,
+          "lastName": c.user.lastName,
+          "userName": c.user.userName,
+          "email": c.user.email,
+          "phoneNumber": c.user.phoneNumber,
+          "createdAt": Timestamp.fromDate(c.registeredAt),
+          "isDemo": true,
+        }),
+      );
+      for (final (i, a) in c.addresses.indexed) {
+        writes.add(
+          (b) => b.set(user.collection("addresses").doc(a.id), {
+            ...a.toJson(),
+            "selected": i == 0,
+            "createdAt": Timestamp.fromDate(c.registeredAt),
+            "isDemo": true,
+          }),
+        );
+      }
+    }
+    for (final o in data.orders) {
+      writes.add(
+        (b) => b.set(_db.collection("orders").doc(o.id), {
+          "userId": o.userId,
+          "items": [for (final i in o.items) i.toJson()],
+          "address": o.address.toJson(),
+          "paymentMethod": o.paymentMethod.name,
+          "subtotal": o.subtotal,
+          "shippingFee": o.shippingFee,
+          "taxFee": o.taxFee,
+          "discount": o.discount,
+          "total": o.total,
+          "status": o.status.name,
+          "orderDate": Timestamp.fromDate(o.orderDate),
+          if (o.couponCode.isNotEmpty) "couponCode": o.couponCode,
+          "isDemo": true,
+        }),
+      );
+    }
+    for (final c in data.coupons) {
+      writes.add(
+        (b) => b.set(_db.collection("coupons").doc(c.code), {
+          ...c.toJson(),
+          "createdAt": FieldValue.serverTimestamp(),
+        }),
+      );
+    }
+    final banners = _db.collection("banners");
+    if ((await banners.limit(1).get()).docs.isEmpty) {
+      for (final banner in data.banners) {
+        writes.add(
+          (b) => b.set(banners.doc(), {
+            ...banner.toJson(),
+            "createdAt": FieldValue.serverTimestamp(),
+          }),
+        );
+      }
+    }
+    await _write(writes);
+  });
+
+  @override
+  Future<void> removeDemoData() => _guard(() async {
+    final writes = <void Function(WriteBatch)>[];
+    final users = await _db
+        .collection("users")
+        .where("isDemo", isEqualTo: true)
+        .get();
+    for (final user in users.docs) {
+      final addresses = await user.reference.collection("addresses").get();
+      for (final a in addresses.docs) {
+        writes.add((b) => b.delete(a.reference));
+      }
+      writes.add((b) => b.delete(user.reference));
+    }
+    final orders = await _db
+        .collection("orders")
+        .where("isDemo", isEqualTo: true)
+        .get();
+    for (final o in orders.docs) {
+      writes.add((b) => b.delete(o.reference));
+    }
+    await _write(writes);
+  });
 }

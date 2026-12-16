@@ -31,7 +31,7 @@ class AdminDependencies {
   final SettingsRepository settingsRepository;
   final AppLocalStorage localStorage;
 
-  /// The bundled catalogue offered by "Import sample catalogue".
+  /// The bundled catalogue used by "Load demo data".
   final ShopRepository sampleCatalog;
 
   const AdminDependencies({
