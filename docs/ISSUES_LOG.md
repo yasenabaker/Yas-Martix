@@ -448,6 +448,11 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 
 ## ENV: build environment
 
+### ENV-03: `flutter pub get` fails on an older Flutter
+- **Symptom (Tikno, 2026-12-16):** "shared_preferences 2.5.6 requires SDK version ^3.11.0 ... version solving failed".
+- **Cause:** the project is built on Flutter 3.50.3 / Dart 3.14.3. About 30 locked packages (Firebase 7.x, cached_network_image, sqflite, shared_preferences ...) need Dart 3.12+.
+- **Fix:** `flutter upgrade` (stable), then `flutter pub get`. `pubspec.yaml` now says `flutter: ">=3.50.0"`, so an old Flutter gets a plain message instead of this one.
+
 ### ENV-01: Flutter could not be downloaded
 - **Cause:** the workspace network blocked `storage.googleapis.com` (Flutter SDK) and `pub.dev` (packages).
 - **Fix:** both hosts were allowed in Claude settings → Capabilities.
