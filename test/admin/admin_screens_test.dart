@@ -7,6 +7,7 @@ import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/product_variation_model.dart';
@@ -180,10 +181,10 @@ void main() {
           admin: adminWithData(),
         ),
       );
-      await tester.tap(find.text("Coupons"));
+      await tester.tap(find.text("Media"));
       await settle(tester);
       expect(find.text("Dashboard  /  "), findsNothing);
-      expect(find.text("Coupons"), findsWidgets);
+      expect(find.text("Media"), findsWidgets);
       expect(find.text("This section is being built"), findsOneWidget);
 
       await tester.tap(find.text("Logout"));
@@ -244,7 +245,9 @@ void main() {
           "login": (false, FakeAdminRepository.new, null),
           "dashboard, empty store": (true, FakeAdminRepository.new, null),
           "dashboard with orders": (true, adminWithData, null),
-          "section page": (true, adminWithData, AdminRoutes.coupons),
+          "section page": (true, adminWithData, AdminRoutes.media),
+          "coupons": (true, adminWithData, AdminRoutes.coupons),
+          "create coupon": (true, adminWithData, AdminRoutes.createCoupon),
           "customers": (true, adminWithData, AdminRoutes.customers),
           "banners": (true, adminWithData, AdminRoutes.banners),
           "create banner": (true, adminWithData, AdminRoutes.createBanner),
@@ -314,7 +317,9 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route == AdminRoutes.createBanner
+                    arguments: route == AdminRoutes.createCoupon
+                        ? (item: null, existing: const <CouponModel>[])
+                        : route == AdminRoutes.createBanner
                         ? (item: null, targets: BannerTargets.fixed)
                         : route == AdminRoutes.customerDetails
                         ? (
@@ -326,6 +331,7 @@ void main() {
                             order: sampleOrders().first,
                             customer: null,
                             products: sample.products,
+                            coupons: const <String, CouponModel>{},
                           )
                         : route.startsWith(AdminRoutes.products)
                         ? (

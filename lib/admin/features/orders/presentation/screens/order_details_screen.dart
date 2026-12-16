@@ -237,7 +237,13 @@ class OrderDetailsScreen extends StatelessWidget {
       for (final item in order.items) _ItemRow(item: item),
       const Divider(height: YSizes.spaceBtwSections),
       total("Subtotal", order.subtotal),
-      if (order.discount > 0) total("Discount", -order.discount),
+      if (order.discount > 0)
+        total(
+          order.couponCode.isEmpty
+              ? "Discount"
+              : "Discount (${order.couponCode})",
+          -order.discount,
+        ),
       total("Shipping", order.shippingFee),
       total("Tax", order.taxFee),
       const Divider(height: YSizes.spaceBtwSections),

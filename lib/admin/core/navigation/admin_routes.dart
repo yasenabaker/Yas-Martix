@@ -25,6 +25,8 @@ class AdminRoutes {
   static const String orders = "/orders";
   static const String orderDetails = "/orders/details";
   static const String coupons = "/coupons";
+  static const String createCoupon = "/coupons/create";
+  static const String editCoupon = "/coupons/edit";
   static const String profile = "/profile";
   static const String settings = "/settings";
 }

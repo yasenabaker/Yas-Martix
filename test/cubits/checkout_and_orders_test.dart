@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/cart_item_model.dart';
@@ -12,8 +13,12 @@ import '../helpers/fake_backend.dart';
 
 void main() {
   group("CheckoutCubit", () {
-    test("valid coupon gives the discount", () {
-      final cubit = CheckoutCubit()..applyCoupon(" yas10 ");
+    CheckoutCubit checkout() =>
+        CheckoutCubit(couponRepository: FakeCouponRepository());
+
+    test("valid coupon gives the discount", () async {
+      final cubit = checkout();
+      await cubit.applyCoupon(" yas10 ", subtotal: 200);
       final summary = cubit.state.summary(200, "EG");
 
       expect(cubit.state.hasCoupon, isTrue);
@@ -22,20 +27,54 @@ void main() {
       expect(summary.total, 205);
     });
 
-    test("invalid coupon gives no discount and a message", () {
-      final cubit = CheckoutCubit()..applyCoupon("NOPE");
+    test("invalid coupon gives no discount and a message", () async {
+      final cubit = checkout();
+      await cubit.applyCoupon("NOPE", subtotal: 100);
 
       expect(cubit.state.hasCoupon, isFalse);
       expect(cubit.state.couponMessage, isNotEmpty);
       expect(cubit.state.summary(100, "EG").discount, 0);
     });
 
+    test(
+      "a coupon's rules: minimum order, expiry, inactive, fixed amount",
+      () async {
+        final repo = FakeCouponRepository();
+        repo.coupons["BIG"] = const CouponModel(
+          code: "BIG",
+          type: CouponType.fixed,
+          value: 15,
+          minimumOrder: 100,
+        );
+        repo.coupons["OLD"] = CouponModel(
+          code: "OLD",
+          type: CouponType.percent,
+          value: 10,
+          expiresAt: DateTime(2020),
+        );
+        final cubit = CheckoutCubit(couponRepository: repo);
+        await cubit.applyCoupon("big", subtotal: 50);
+        expect(cubit.state.couponMessage, contains("100"));
+        expect(cubit.state.hasCoupon, isFalse);
+        await cubit.applyCoupon("big", subtotal: 120);
+        expect(cubit.state.summary(120, "EG").discount, 15);
+        expect(cubit.state.summary(120, "EG").couponCode, "BIG");
+        expect(
+          cubit.state.summary(80, "EG").discount,
+          0,
+          reason: "the cart fell below the minimum",
+        );
+        await cubit.applyCoupon("old", subtotal: 120);
+        expect(cubit.state.couponMessage, contains("expired"));
+      },
+    );
+
     test("empty cart has no shipping fee", () {
-      expect(CheckoutCubit().state.summary(0, "EG").total, 0);
+      expect(checkout().state.summary(0, "EG").total, 0);
     });
 
     test("payment method can be changed", () {
-      final cubit = CheckoutCubit()..selectPaymentMethod(PaymentMethod.visa);
+      final cubit = checkout()..selectPaymentMethod(PaymentMethod.visa);
       expect(cubit.state.paymentMethod, PaymentMethod.visa);
     });
   });
@@ -53,7 +92,9 @@ void main() {
       ),
       quantity: 2,
     );
-    final summary = CheckoutCubit().state.summary(200, "EG");
+    final summary = CheckoutCubit(
+      couponRepository: FakeCouponRepository(),
+    ).state.summary(200, "EG");
 
     test("placed order is saved first, pending, with the checkout totals "
         "and a copy of the product", () async {

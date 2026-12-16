@@ -1,46 +1,60 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
+import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/helpers/pricing_calculator.dart';
+import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
 part 'checkout_state.dart';
 
 class CheckoutCubit extends Cubit<CheckoutState> {
-  CheckoutCubit() : super(const CheckoutState());
+  final CouponRepository _coupons;
 
-  /// Demo coupons: code -> discount rate.
-  static const Map<String, double> _coupons = {
-    "YAS10": 0.10,
-    "WELCOME20": 0.20,
-  };
+  /// The course's demo codes were written in the app; now the admin
+  /// creates codes on the Coupons page and the app looks them up.
+  CheckoutCubit({required CouponRepository couponRepository})
+    : _coupons = couponRepository,
+      super(const CheckoutState());
 
   void selectPaymentMethod(PaymentMethod method) {
     emit(state.copyWith(paymentMethod: method));
   }
 
-  void applyCoupon(String code) {
-    final normalized = code.trim().toUpperCase();
-    final rate = _coupons[normalized];
-    if (rate == null) {
+  Future<void> applyCoupon(String code, {required double subtotal}) async {
+    emit(state.copyWith(isCheckingCoupon: true, couponMessage: ""));
+    try {
+      final coupon = await _coupons.find(code);
+      final problem = coupon == null
+          ? "This code is not valid"
+          : coupon.problemFor(subtotal, DateTime.now());
+      if (problem != null) {
+        emit(
+          CheckoutState(
+            paymentMethod: state.paymentMethod,
+            couponMessage: problem,
+          ),
+        );
+      } else {
+        emit(
+          CheckoutState(
+            paymentMethod: state.paymentMethod,
+            coupon: coupon,
+            couponMessage: "${coupon!.label} applied",
+          ),
+        );
+      }
+    } catch (error) {
       emit(
-        state.copyWith(
-          couponCode: "",
-          discountRate: 0,
-          couponMessage: "This code is not valid",
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          couponCode: normalized,
-          discountRate: rate,
-          couponMessage: "${(rate * 100).round()}% discount applied",
+        CheckoutState(
+          paymentMethod: state.paymentMethod,
+          couponMessage: AppException.from(error).message,
         ),
       );
     }
   }
 
   void removeCoupon() =>
-      emit(state.copyWith(couponCode: "", discountRate: 0, couponMessage: ""));
+      emit(CheckoutState(paymentMethod: state.paymentMethod));
 
   void reset() => emit(const CheckoutState());
 }

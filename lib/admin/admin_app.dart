@@ -17,6 +17,10 @@ import 'package:yas_martix/admin/features/categories/cubit/categories_cubit.dart
 import 'package:yas_martix/admin/features/categories/cubit/category_form_cubit.dart';
 import 'package:yas_martix/admin/features/categories/presentation/screens/categories_screen.dart';
 import 'package:yas_martix/admin/features/categories/presentation/screens/category_form_screen.dart';
+import 'package:yas_martix/admin/features/coupons/cubit/coupon_form_cubit.dart';
+import 'package:yas_martix/admin/features/coupons/cubit/coupons_cubit.dart';
+import 'package:yas_martix/admin/features/coupons/presentation/screens/coupon_form_screen.dart';
+import 'package:yas_martix/admin/features/coupons/presentation/screens/coupons_screen.dart';
 import 'package:yas_martix/admin/features/customers/cubit/customer_details_cubit.dart';
 import 'package:yas_martix/admin/features/customers/cubit/customers_cubit.dart';
 import 'package:yas_martix/admin/features/customers/presentation/screens/customer_details_screen.dart';
@@ -140,6 +144,11 @@ class AdminApp extends StatelessWidget {
       ),
       AdminRoutes.orderDetails: (AdminRoutes.orders, args is OrderDetailsArgs),
       AdminRoutes.createBanner: (AdminRoutes.banners, args is BannerFormArgs),
+      AdminRoutes.createCoupon: (AdminRoutes.coupons, args is CouponFormArgs),
+      AdminRoutes.editCoupon: (
+        AdminRoutes.coupons,
+        args is CouponFormArgs && args.item != null,
+      ),
       AdminRoutes.editBanner: (
         AdminRoutes.banners,
         args is BannerFormArgs && args.item != null,
@@ -232,6 +241,7 @@ class AdminApp extends StatelessWidget {
         create: (_) => OrdersCubit(
           adminRepository: deps.adminRepository,
           productRepository: deps.productRepository,
+          couponRepository: deps.couponRepository,
         )..load(),
         child: const OrdersScreen(),
       ),
@@ -243,6 +253,7 @@ class AdminApp extends StatelessWidget {
             order: details.order,
             customer: details.customer,
             products: details.products,
+            coupons: details.coupons,
           );
         },
         child: const OrderDetailsScreen(),
@@ -281,6 +292,24 @@ class AdminApp extends StatelessWidget {
           );
         },
         child: const BannerFormScreen(),
+      ),
+      AdminRoutes.coupons => BlocProvider(
+        create: (_) => CouponsCubit(
+          repository: deps.couponRepository,
+          adminRepository: deps.adminRepository,
+        )..load(),
+        child: const CouponsScreen(),
+      ),
+      AdminRoutes.createCoupon || AdminRoutes.editCoupon => BlocProvider(
+        create: (_) {
+          final form = args as CouponFormArgs;
+          return CouponFormCubit(
+            repository: deps.couponRepository,
+            existing: form.existing,
+            original: form.item,
+          );
+        },
+        child: const CouponFormScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

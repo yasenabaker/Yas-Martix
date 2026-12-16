@@ -66,6 +66,7 @@ class OrderCubit extends Cubit<OrderState> {
           shippingFee: summary.shippingFee,
           taxFee: summary.taxFee,
           discount: summary.discount,
+          couponCode: summary.couponCode,
           orderDate: DateTime.now(),
         ),
       );

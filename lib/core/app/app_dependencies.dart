@@ -1,5 +1,6 @@
 import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
+import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/repositories/order/order_repository.dart';
 import 'package:yas_martix/core/data/repositories/firestore_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
@@ -14,6 +15,7 @@ import 'package:yas_martix/core/utils/network/network_info.dart';
 class AppDependencies {
   final AuthRepository authRepository;
   final AddressRepository addressRepository;
+  final CouponRepository couponRepository;
   final OrderRepository orderRepository;
   final UserRepository userRepository;
   final ShopRepository shopRepository;
@@ -23,6 +25,7 @@ class AppDependencies {
   const AppDependencies({
     required this.authRepository,
     required this.addressRepository,
+    required this.couponRepository,
     required this.orderRepository,
     required this.userRepository,
     required this.shopRepository,
@@ -35,6 +38,7 @@ class AppDependencies {
   factory AppDependencies.firebase() => AppDependencies(
     authRepository: FirebaseAuthRepository(),
     addressRepository: FirestoreAddressRepository(),
+    couponRepository: FirestoreCouponRepository(),
     orderRepository: FirestoreOrderRepository(),
     userRepository: FirestoreUserRepository(),
     shopRepository: FirestoreShopRepository(fallback: LocalShopRepository()),

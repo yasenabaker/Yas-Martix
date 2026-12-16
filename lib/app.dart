@@ -67,7 +67,10 @@ class App extends StatelessWidget {
               networkInfo: deps.networkInfo,
             ),
           ),
-          BlocProvider(create: (_) => CheckoutCubit()),
+          BlocProvider(
+            create: (_) =>
+                CheckoutCubit(couponRepository: deps.couponRepository),
+          ),
           BlocProvider(
             create: (_) => OrderCubit(
               repository: deps.orderRepository,

@@ -83,6 +83,7 @@ and add one line to the index.
 | APP-32 | Admin radios / toggles in Flutter's default purple | Fixed (admin) |
 | APP-33 | Table rows touching; buttons and chips not in Inter | Fixed |
 | APP-34 | Orders: the course never checks prices or touches stock | Improved |
+| SEC-07 | Promo codes were written in the app (anyone could read them) | Fixed |
 
 ---
 
@@ -270,6 +271,12 @@ and add one line to the index.
   - A confirmed order can't be deleted until it is cancelled (its pieces would be lost).
   - Status filter with counts; search by order number, customer name or email.
 - **Open:** a Cloud Function (paid plan) could check prices when the order is written; until then the admin confirms after the check.
+
+### SEC-07: Promo codes were written in the app
+- **Symptom:** `YAS10` and `WELCOME20` were a list inside `CheckoutCubit`; anyone could read them from the app, and nobody could add, stop or end a code without a new release. The course's sidebar has Coupons but never builds them.
+- **Fix:** Coupons page in the admin: code, percent (≤ 90%) or fixed amount, minimum order, end date, active, and how many orders used it. Codes live at `coupons/{CODE}`: the app reads only the code the customer types (`get`), never the list (`list` is admin only). The discount is worked out again from the code at every total, so it drops to 0 if the cart falls below the minimum. Orders keep the `couponCode`.
+- **Check:** the Orders price check (APP-34) now also flags a discount without a code, an unknown code, or a discount that isn't what the code gives.
+- **Open:** a per-customer or total use limit needs a counter the customer would write; left out until there is server code.
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).

@@ -1,4 +1,5 @@
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -96,7 +97,13 @@ class PriceIssue {
 class OrderPriceCheck {
   OrderPriceCheck._();
 
-  static List<PriceIssue> check(OrderModel order, List<ProductModel> catalog) {
+  /// [coupons] by code: a discount must come from a real code and match
+  /// what that code gives on the order's subtotal.
+  static List<PriceIssue> check(
+    OrderModel order,
+    List<ProductModel> catalog, {
+    Map<String, CouponModel> coupons = const {},
+  }) {
     final byId = {for (final p in catalog) p.id: p};
     final issues = <PriceIssue>[];
     var subtotal = 0.0;
@@ -124,6 +131,30 @@ class OrderPriceCheck {
           "sum of the lines (\$${subtotal.toStringAsFixed(2)}).",
         ),
       );
+    }
+    if (order.discount > 0) {
+      final coupon = coupons[order.couponCode];
+      if (order.couponCode.isEmpty) {
+        issues.add(
+          PriceIssue(
+            "A discount of \$${order.discount.toStringAsFixed(2)} without a promo code.",
+          ),
+        );
+      } else if (coupon == null) {
+        issues.add(
+          PriceIssue('The promo code "${order.couponCode}" does not exist.'),
+        );
+      } else {
+        final expected = coupon.discountFor(order.subtotal, order.orderDate);
+        if ((expected - order.discount).abs() > 0.009) {
+          issues.add(
+            PriceIssue(
+              '"${coupon.code}" gives \$${expected.toStringAsFixed(2)} on this '
+              "order, not \$${order.discount.toStringAsFixed(2)}.",
+            ),
+          );
+        }
+      }
     }
     return issues;
   }

@@ -8,6 +8,8 @@ import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
+import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
@@ -443,6 +445,33 @@ FakeCrudRepository<BannerModel> fakeBanners([List<BannerModel>? items]) =>
       withId: (b, id, at) => b.copyWith(id: id, createdAt: at),
     );
 
+/// The two codes the course's demo used, now as admin-made coupons.
+class FakeCouponRepository implements CouponRepository {
+  final Map<String, CouponModel> coupons = {
+    "YAS10": const CouponModel(
+      code: "YAS10",
+      type: CouponType.percent,
+      value: 10,
+    ),
+    "WELCOME20": const CouponModel(
+      code: "WELCOME20",
+      type: CouponType.percent,
+      value: 20,
+    ),
+  };
+
+  @override
+  Future<CouponModel?> find(String code) async =>
+      coupons[CouponModel.normalize(code)];
+}
+
+FakeCrudRepository<CouponModel> fakeCoupons([List<CouponModel>? items]) =>
+    FakeCrudRepository<CouponModel>(
+      items: items,
+      idOf: (c) => c.code,
+      withId: (c, id, at) => c.copyWith(createdAt: at),
+    );
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -460,6 +489,7 @@ AppDependencies testDependencies({
   FakeNetworkInfo? network,
   FakeAddressRepository? addresses,
   FakeOrderRepository? orders,
+  FakeCouponRepository? coupons,
 }) {
   // Every app start is a fresh device: no saved cart, wishlist or email
   // from an earlier test (TEST-03). Cleared before the storage is created.
@@ -468,6 +498,7 @@ AppDependencies testDependencies({
   return AppDependencies(
     authRepository: auth ?? FakeAuthRepository(signedIn: signedIn),
     addressRepository: addresses ?? FakeAddressRepository(),
+    couponRepository: coupons ?? FakeCouponRepository(),
     orderRepository: orders ?? FakeOrderRepository(),
     userRepository: users ?? FakeUserRepository(),
     shopRepository: FakeShopRepository(),
@@ -485,6 +516,7 @@ AdminDependencies adminTestDependencies({
   FakeCrudRepository<ProductModel>? products,
   FakeAddressRepository? addresses,
   FakeCrudRepository<BannerModel>? banners,
+  FakeCrudRepository<CouponModel>? coupons,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -497,6 +529,7 @@ AdminDependencies adminTestDependencies({
     productRepository: products ?? fakeProducts(),
     addressRepository: addresses ?? FakeAddressRepository(),
     bannerRepository: banners ?? fakeBanners(),
+    couponRepository: coupons ?? fakeCoupons(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

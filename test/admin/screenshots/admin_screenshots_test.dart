@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
@@ -131,6 +132,8 @@ void main() {
     AdminRoutes.customerDetails,
     AdminRoutes.banners,
     AdminRoutes.createBanner,
+    AdminRoutes.coupons,
+    AdminRoutes.createCoupon,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -152,6 +155,32 @@ void main() {
               dependencies: adminTestDependencies(
                 auth: FakeAuthRepository(signedIn: true),
                 admin: adminWithData(),
+                coupons: fakeCoupons([
+                  const CouponModel(
+                    code: "YAS10",
+                    type: CouponType.percent,
+                    value: 10,
+                  ),
+                  CouponModel(
+                    code: "EID50",
+                    type: CouponType.fixed,
+                    value: 50,
+                    minimumOrder: 300,
+                    expiresAt: DateTime(2027, 4, 1),
+                  ),
+                  CouponModel(
+                    code: "SUMMER25",
+                    type: CouponType.percent,
+                    value: 25,
+                    expiresAt: DateTime(2026, 9, 1),
+                  ),
+                  const CouponModel(
+                    code: "VIP15",
+                    type: CouponType.percent,
+                    value: 15,
+                    active: false,
+                  ),
+                ]),
                 banners: fakeBanners([
                   for (final (i, image) in const [
                     "assets/images/banners/banner_2.jpg",
@@ -204,7 +233,9 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page == AdminRoutes.createBanner
+                arguments: page == AdminRoutes.createCoupon
+                    ? (item: null, existing: const <CouponModel>[])
+                    : page == AdminRoutes.createBanner
                     ? (item: null, targets: BannerTargets.fixed)
                     : page == AdminRoutes.customerDetails
                     ? (
@@ -216,6 +247,7 @@ void main() {
                         order: sampleOrders()[1],
                         customer: adminWithData().customers.first,
                         products: sample.products,
+                        coupons: const <String, CouponModel>{},
                       )
                     : page.startsWith(AdminRoutes.products)
                     ? (

@@ -4,6 +4,7 @@ import 'package:yas_martix/admin/core/widgets/order_status_style.dart';
 import 'package:yas_martix/admin/features/orders/cubit/order_details_cubit.dart';
 import 'package:yas_martix/admin/features/orders/cubit/orders_cubit.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
@@ -151,6 +152,50 @@ void main() {
     });
   });
 
+  test("a discount must come from a real code and match it", () {
+    const ten = CouponModel(code: "YAS10", type: CouponType.percent, value: 10);
+    final base = _order();
+    OrderModel withDiscount(double d, String code) => OrderModel(
+      id: base.id,
+      items: base.items,
+      address: base.address,
+      paymentMethod: base.paymentMethod,
+      subtotal: base.subtotal,
+      shippingFee: 10,
+      taxFee: 5,
+      discount: d,
+      couponCode: code,
+      orderDate: base.orderDate,
+    );
+    final ok = withDiscount(base.subtotal * 0.1, "YAS10");
+    expect(
+      OrderPriceCheck.check(ok, [_shirt, _shoe], coupons: {"YAS10": ten}),
+      isEmpty,
+    );
+    expect(
+      OrderPriceCheck.check(
+        withDiscount(50, "YAS10"),
+        [_shirt, _shoe],
+        coupons: {"YAS10": ten},
+      ).single.message,
+      contains("gives"),
+    );
+    expect(
+      OrderPriceCheck.check(withDiscount(5, ""), [
+        _shirt,
+        _shoe,
+      ]).single.message,
+      contains("without a promo code"),
+    );
+    expect(
+      OrderPriceCheck.check(withDiscount(5, "FAKE"), [
+        _shirt,
+        _shoe,
+      ]).single.message,
+      contains("does not exist"),
+    );
+  });
+
   group("OrdersCubit", () {
     late FakeAdminRepository admin;
     late OrdersCubit cubit;
@@ -174,6 +219,7 @@ void main() {
       cubit = OrdersCubit(
         adminRepository: admin,
         productRepository: fakeProducts([_shirt, _shoe]),
+        couponRepository: fakeCoupons(),
       );
       await cubit.load();
     });

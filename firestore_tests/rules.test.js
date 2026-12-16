@@ -331,3 +331,25 @@ describe("banners", () => {
     await assertSucceeds(deleteDoc(doc(as("boss"), "banners/b1")));
   });
 });
+
+describe("coupons", () => {
+  const coupon = (extra = {}) => ({
+    type: "percent", value: 10, minimumOrder: 0, active: true, expiresAt: null, ...extra,
+  });
+
+  test("an admin makes valid codes; a customer reads one but can't list", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "coupons/EID25"), coupon()));
+    await assertSucceeds(getDoc(doc(as("alice"), "coupons/EID25")));
+    await assertFails(getDocs(collection(as("alice"), "coupons")));
+    await assertSucceeds(getDocs(collection(as("boss"), "coupons")));
+    await assertFails(setDoc(doc(as("alice"), "coupons/FREE"), coupon()));
+  });
+
+  test("bad codes are refused, even from an admin", async () => {
+    await assertFails(setDoc(doc(as("boss"), "coupons/ab"), coupon()));
+    await assertFails(setDoc(doc(as("boss"), "coupons/HALF"), coupon({ value: 95 })));
+    await assertFails(setDoc(doc(as("boss"), "coupons/ZERO"), coupon({ value: 0 })));
+    await assertFails(setDoc(doc(as("boss"), "coupons/ODD"), coupon({ type: "free" })));
+    await assertSucceeds(setDoc(doc(as("boss"), "coupons/MINUS15"), coupon({ type: "fixed", value: 150 })));
+  });
+});

@@ -18,6 +18,9 @@ class OrderModel {
   final OrderStatus status;
   final DateTime orderDate;
 
+  /// The promo code behind [discount] ("" when none).
+  final String couponCode;
+
   const OrderModel({
     this.id = "",
     this.userId = "",
@@ -30,11 +33,12 @@ class OrderModel {
     this.discount = 0,
     this.status = OrderStatus.pending,
     required this.orderDate,
+    this.couponCode = "",
   });
 
   double get total => subtotal + shippingFee + taxFee - discount;
 
-  OrderModel copyWith({OrderStatus? status}) => OrderModel(
+  OrderModel copyWith({OrderStatus? status, String? couponCode}) => OrderModel(
     id: id,
     userId: userId,
     items: items,
@@ -46,6 +50,7 @@ class OrderModel {
     discount: discount,
     status: status ?? this.status,
     orderDate: orderDate,
+    couponCode: couponCode ?? this.couponCode,
   );
 
   /// Short, readable order number from the document id, e.g. "#C5B94A".
@@ -71,6 +76,7 @@ class OrderModel {
     "total": total,
     "status": status.name,
     "orderDate": FieldValue.serverTimestamp(),
+    if (couponCode.isNotEmpty) "couponCode": couponCode,
   };
 
   factory OrderModel.fromJson(String id, Map<String, dynamic> json) {
@@ -101,6 +107,7 @@ class OrderModel {
       ),
       // A just-written order has no server time until it syncs.
       orderDate: date is Timestamp ? date.toDate() : DateTime.now(),
+      couponCode: json["couponCode"] as String? ?? "",
     );
   }
 }

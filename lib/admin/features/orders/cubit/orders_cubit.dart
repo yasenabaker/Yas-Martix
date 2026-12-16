@@ -1,5 +1,6 @@
 import 'package:yas_martix/admin/core/list/base_list_cubit.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -11,10 +12,12 @@ import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 class OrdersCubit extends BaseListCubit<OrderModel> {
   final AdminRepository _admin;
   final CrudRepository<ProductModel> _products;
+  final CrudRepository<CouponModel> _coupons;
 
   /// Loaded with the orders: names for the table, prices for the check.
   Map<String, CustomerRecord> customers = const {};
   List<ProductModel> products = const [];
+  Map<String, CouponModel> coupons = const {};
 
   /// Only orders with this status, or all.
   OrderStatus? statusFilter;
@@ -22,8 +25,10 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
   OrdersCubit({
     required AdminRepository adminRepository,
     required CrudRepository<ProductModel> productRepository,
+    required CrudRepository<CouponModel> couponRepository,
   }) : _admin = adminRepository,
-       _products = productRepository;
+       _products = productRepository,
+       _coupons = couponRepository;
 
   static const int orderColumn = 0;
   static const int dateColumn = 2;
@@ -31,11 +36,13 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
 
   @override
   Future<List<OrderModel>> fetchItems() async {
-    final (orders, customers, products) = await (
+    final (orders, customers, products, coupons) = await (
       _admin.fetchAllOrders(),
       _admin.fetchCustomers(),
       _products.fetchAll(),
+      _coupons.fetchAll(),
     ).wait;
+    this.coupons = {for (final c in coupons) c.code: c};
     this.customers = {for (final c in customers) c.user.id: c};
     this.products = products;
     return orders;
@@ -84,7 +91,7 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
   }
 
   List<PriceIssue> priceIssues(OrderModel order) =>
-      OrderPriceCheck.check(order, products);
+      OrderPriceCheck.check(order, products, coupons: coupons);
 
   /// Deleting a confirmed order would lose its pieces for good.
   @override

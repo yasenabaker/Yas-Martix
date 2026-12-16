@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -11,6 +12,7 @@ typedef OrderDetailsArgs = ({
   OrderModel order,
   CustomerRecord? customer,
   List<ProductModel> products,
+  Map<String, CouponModel> coupons,
 });
 
 class OrderDetailsState {
@@ -34,17 +36,19 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
   final AdminRepository _admin;
   final CustomerRecord? customer;
   final List<ProductModel> products;
+  final Map<String, CouponModel> coupons;
 
   OrderDetailsCubit({
     required AdminRepository adminRepository,
     required OrderModel order,
     required this.products,
+    this.coupons = const {},
     this.customer,
   }) : _admin = adminRepository,
        super(OrderDetailsState(order: order));
 
   List<PriceIssue> get priceIssues =>
-      OrderPriceCheck.check(state.order, products);
+      OrderPriceCheck.check(state.order, products, coupons: coupons);
 
   Future<void> changeStatus(OrderStatus status) async {
     final order = state.order;

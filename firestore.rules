@@ -103,9 +103,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(
              ['userId', 'items', 'address', 'paymentMethod', 'subtotal',
-              'shippingFee', 'taxFee', 'discount', 'total', 'status', 'orderDate'])
+              'shippingFee', 'taxFee', 'discount', 'total', 'status', 'orderDate',
+              'couponCode'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
+        && isText(request.resource.data.get('couponCode', ''), 20)
         && request.resource.data.orderDate == request.time
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
@@ -159,6 +161,27 @@ service cloud.firestore {
         && isText(data.image, 500) && data.image.size() > 0
         && isText(data.target, 120)
         && data.active is bool;
+    }
+
+    // Promo codes: the code is the document id. A customer may read the
+    // code they type (get) but not list every code.
+    function validCoupon(code, data) {
+      return code.matches('^[A-Z0-9_-]{3,20}$')
+        && data.keys().hasOnly(['type', 'value', 'minimumOrder', 'active', 'expiresAt',
+                                'createdAt', 'updatedAt'])
+        && data.type in ['percent', 'fixed']
+        && data.value is number && data.value > 0
+        && (data.type == 'fixed' || data.value <= 90)
+        && data.minimumOrder is number && data.minimumOrder >= 0
+        && data.active is bool
+        && (data.expiresAt == null || data.expiresAt is timestamp);
+    }
+
+    match /coupons/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && validCoupon(code, request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /banners/{id} {

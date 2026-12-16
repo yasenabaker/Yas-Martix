@@ -4,9 +4,10 @@ import 'package:yas_martix/core/common/widgets/containers/rounded_container.dart
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
+import 'package:yas_martix/features/cart/cubits/cart_cubit/cart_cubit.dart';
 import 'package:yas_martix/features/checkout/cubits/checkout_cubit/checkout_cubit.dart';
 
-/// Promo code field. Try YAS10 or WELCOME20.
+/// Promo code field; the codes are made on the admin's Coupons page.
 class CouponCode extends StatefulWidget {
   const CouponCode({super.key});
 
@@ -67,14 +68,22 @@ class _CouponCodeState extends State<CouponCode> {
                   SizedBox(
                     width: 90,
                     child: ElevatedButton(
-                      onPressed: () {
-                        if (state.hasCoupon) {
-                          cubit.removeCoupon();
-                          _controller.clear();
-                        } else if (_controller.text.trim().isNotEmpty) {
-                          cubit.applyCoupon(_controller.text);
-                        }
-                      },
+                      onPressed: state.isCheckingCoupon
+                          ? null
+                          : () {
+                              if (state.hasCoupon) {
+                                cubit.removeCoupon();
+                                _controller.clear();
+                              } else if (_controller.text.trim().isNotEmpty) {
+                                cubit.applyCoupon(
+                                  _controller.text,
+                                  subtotal: context
+                                      .read<CartCubit>()
+                                      .state
+                                      .subtotal,
+                                );
+                              }
+                            },
                       style: ElevatedButton.styleFrom(
                         foregroundColor: isDarkMode
                             ? YAppColors.white
