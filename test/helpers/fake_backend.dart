@@ -510,8 +510,21 @@ class FakeMediaRepository implements MediaRepository {
   FakeMediaRepository({this.canUpload = false, List<MediaModel>? items})
     : items = items ?? [];
 
+  /// How many pages were read (to check nothing is read twice).
+  int reads = 0;
+
   @override
-  Future<List<MediaModel>> fetchAll() async => [...items];
+  Future<List<MediaModel>> fetchPage(
+    MediaFolder folder, {
+    String? afterId,
+  }) async {
+    reads++;
+    final inFolder = items.where((m) => m.folder == folder).toList();
+    final start = afterId == null
+        ? 0
+        : inFolder.indexWhere((m) => m.id == afterId) + 1;
+    return inFolder.skip(start).take(MediaRepository.pageSize).toList();
+  }
 
   @override
   Future<MediaModel> upload({

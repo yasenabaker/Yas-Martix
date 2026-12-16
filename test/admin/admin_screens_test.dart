@@ -209,7 +209,7 @@ void main() {
         ),
       );
       await tester.enterText(
-        find.widgetWithText(TextField, "Search pages..."),
+        find.widgetWithText(TextField, "Search anything..."),
         "cust",
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);

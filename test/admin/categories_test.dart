@@ -287,6 +287,8 @@ void main() {
       await settle(tester);
       await tester.tap(find.bySemanticsLabel("icons8-bowling-64.png"));
       await settle(tester);
+      await tester.tap(find.textContaining(RegExp(r"^Add( \(\d+\))?$")).last);
+      await settle(tester);
       await tester.tap(find.text("Create"));
       await settle(tester);
 

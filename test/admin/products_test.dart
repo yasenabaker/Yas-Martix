@@ -347,6 +347,8 @@ void main() {
       await tapVisible(tester, find.bySemanticsLabel(RegExp("^Add image")));
       await tester.tap(find.bySemanticsLabel("NikeAirMax.png"));
       await settle(tester);
+      await tester.tap(find.textContaining(RegExp(r"^Add( \(\d+\))?$")).last);
+      await settle(tester);
       await tapVisible(tester, find.byType(DropdownButtonFormField<String>));
       await tester.tap(find.text("Nike").last);
       await settle(tester);

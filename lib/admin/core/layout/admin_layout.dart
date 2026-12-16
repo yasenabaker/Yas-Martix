@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/admin/core/layout/admin_breakpoints.dart';
 import 'package:yas_martix/admin/core/layout/admin_header.dart';
@@ -20,12 +21,16 @@ class AdminLayout extends StatelessWidget {
   /// name when null. With a title, the menu page becomes a breadcrumb.
   final String? title;
 
+  /// Buttons at the right of the title (e.g. "Upload Images").
+  final List<Widget> actions;
+
   const AdminLayout({
     super.key,
     required this.route,
     required this.child,
     this.showBreadcrumbs = true,
     this.title,
+    this.actions = const [],
   });
 
   @override
@@ -43,9 +48,40 @@ class AdminLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (showBreadcrumbs) _Breadcrumbs(route: route, title: title),
-                Text(
-                  title ?? AdminMenu.labelOf(route),
-                  style: Theme.of(context).textTheme.headlineSmall,
+                // Full width, so the actions sit at the right edge.
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: YSizes.spaceBtwItems,
+                    runSpacing: YSizes.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // A sub-page has a back arrow, as in the course.
+                          if (title != null) ...[
+                            IconButton(
+                              tooltip: "Back",
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(Iconsax.arrow_left),
+                            ),
+                            const SizedBox(width: YSizes.xs),
+                          ],
+                          Flexible(
+                            child: Text(
+                              title ?? AdminMenu.labelOf(route),
+                              style: Theme.of(context).textTheme.headlineSmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (actions.isNotEmpty)
+                        Row(mainAxisSize: MainAxisSize.min, children: actions),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: YSizes.spaceBtwSections),
                 child,

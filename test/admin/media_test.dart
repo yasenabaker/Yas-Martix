@@ -23,23 +23,62 @@ void main() {
     () async {
       final repo = FakeMediaRepository(canUpload: true);
       final cubit = MediaCubit(repository: repo);
-      await cubit.load();
-      await cubit.upload([
+      cubit.addPending([
         (name: "shoe.png", bytes: _png),
         (name: "notes.pdf", bytes: _png),
         (name: "shirt.webp", bytes: _png),
-      ], MediaFolder.products);
-      expect(cubit.state.items.length, 2);
-      expect(cubit.state.doneMessage, "2 pictures uploaded");
+      ]);
+      expect(cubit.state.pending.length, 2);
       expect(cubit.state.errorMessage, contains("notes.pdf"));
-      cubit.showFolder(MediaFolder.brands);
-      expect(cubit.state.visible, isEmpty);
-      cubit.showFolder(MediaFolder.products);
-      expect(cubit.state.visible.length, 2);
-      await cubit.remove(cubit.state.items.first);
+      expect(await cubit.upload(), isEmpty, reason: "no folder chosen yet");
+      expect(cubit.state.errorMessage, contains("Select the folder"));
+      cubit.setUploadFolder(MediaFolder.products);
+      final added = await cubit.upload();
+      expect(added.length, 2);
+      expect(cubit.state.pending, isEmpty);
+      expect(cubit.state.doneMessage, "2 pictures uploaded");
+      await cubit.showFolder(MediaFolder.brands);
+      expect(cubit.state.pageOf(MediaFolder.brands).items, isEmpty);
+      await cubit.showFolder(MediaFolder.products);
+      expect(cubit.state.pageOf(MediaFolder.products).items.length, 2);
+      await cubit.remove(cubit.state.pageOf(MediaFolder.products).items.first);
       expect(repo.items.length, 1);
     },
   );
+
+  test("a folder is read 20 at a time, and only once", () async {
+    final repo = FakeMediaRepository(
+      items: [
+        for (var i = 0; i < 45; i++)
+          MediaModel(
+            id: "m${i.toString().padLeft(2, "0")}",
+            url: "assets/icons/brands/nike.png",
+            folder: MediaFolder.brands,
+            name: "b$i.png",
+          ),
+      ],
+    );
+    final cubit = MediaCubit(repository: repo);
+    await cubit.showFolder(MediaFolder.brands);
+    expect(cubit.state.pageOf(MediaFolder.brands).items.length, 20);
+    expect(cubit.state.pageOf(MediaFolder.brands).hasMore, isTrue);
+    await cubit.loadMore(MediaFolder.brands);
+    await cubit.loadMore(MediaFolder.brands);
+    final page = cubit.state.pageOf(MediaFolder.brands);
+    expect(page.items.length, 45);
+    expect(page.hasMore, isFalse);
+    expect({for (final m in page.items) m.id}.length, 45);
+    final reads = repo.reads;
+    await cubit.showFolder(MediaFolder.products);
+    await cubit.showFolder(MediaFolder.brands);
+    expect(repo.reads, reads + 1, reason: "brands are not read again");
+  });
+
+  test("ids sort newest first", () {
+    final older = CloudinaryMediaRepository.newId(DateTime(2026, 1, 1));
+    final newer = CloudinaryMediaRepository.newId(DateTime(2026, 6, 1));
+    expect(newer.compareTo(older), lessThan(0));
+  });
 
   testWidgets("without Cloudinary the page explains the setup", (tester) async {
     await pumpAdmin(
@@ -81,11 +120,14 @@ void main() {
     await tester.tap(find.text("Choose image"));
     await settle(tester);
     expect(find.text("Media library"), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel("nike.png"));
+    await tester.tap(find.bySemanticsLabel("nike-new.png"));
+    await settle(tester);
+    await tester.tap(find.text("Add"));
     await settle(tester);
     await tester.tap(find.text("Create"));
     await settle(tester);
     expect(brands.items.single.image, "assets/icons/brands/nike.png");
+    expect(media.reads, 1, reason: "the picker read the folder once");
     await close(tester);
   });
 }

@@ -71,6 +71,8 @@ void main() {
     await settle(tester);
     await tester.tap(find.bySemanticsLabel("banner_2.jpg"));
     await settle(tester);
+    await tester.tap(find.textContaining(RegExp(r"^Add( \(\d+\))?$")).last);
+    await settle(tester);
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await settle(tester);
     await tester.tap(find.text("Brand: Nike").last);

@@ -41,7 +41,6 @@ import 'package:yas_martix/admin/features/products/presentation/screens/product_
 import 'package:yas_martix/admin/features/products/presentation/screens/products_screen.dart';
 import 'package:yas_martix/admin/features/shared/section_in_progress_screen.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
-import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
 import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
 import 'package:yas_martix/admin/features/media/presentation/screens/media_screen.dart';
@@ -61,8 +60,8 @@ class AdminApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final deps = dependencies;
     // Every image field in the panel can pick from the Media library.
-    return RepositoryProvider<MediaRepository>.value(
-      value: deps.mediaRepository,
+    return BlocProvider(
+      create: (_) => MediaCubit(repository: deps.mediaRepository),
       child: BlocProvider(
         create: (_) => AdminAuthCubit(
           authRepository: deps.authRepository,
@@ -324,10 +323,7 @@ class AdminApp extends StatelessWidget {
         },
         child: const CouponFormScreen(),
       ),
-      AdminRoutes.media => BlocProvider(
-        create: (_) => MediaCubit(repository: deps.mediaRepository)..load(),
-        child: const MediaScreen(),
-      ),
+      AdminRoutes.media => const MediaScreen(),
       AdminRoutes.settings => BlocProvider(
         create: (_) =>
             SettingsCubit(repository: deps.settingsRepository)..load(),

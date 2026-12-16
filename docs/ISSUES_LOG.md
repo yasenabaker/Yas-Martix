@@ -317,6 +317,23 @@ and add one line to the index.
 - **Also:** a brand that still has products cannot be deleted (the course deletes it and leaves the products pointing at nothing).
 ---
 
+### APP-39: Media library did not follow the course (videos 92-96)
+- **Symptom:** The Media page read every picture at once. Uploads went through a plain list. The picker was a dialog that read the library again each time it opened. The header had the admin on the left and no bell.
+- **Cause:** The first version was built before the course screenshots were compared side by side.
+- **Fix:**
+  - Pictures are read 20 at a time per folder (`where folder`, `orderBy(documentId)`, `startAfter`), with a "Load More" button.
+  - Ids count down in time, so the newest come first and no composite index is needed.
+  - `MediaCubit` is now app-wide, so a folder already read is not read again by any picker.
+  - New `MediaUploader`: drop zone (web), Select Images, Select Folder, Remove All, Upload (n), and the "Uploading Images" dialog.
+  - New `MediaGrid`: Media Folders dropdown, tiles, and Load More.
+  - A tapped picture opens with Image Name, Copy URL, size and Delete Image.
+  - The picker is now a bottom sheet with Close and Add. It takes one picture (thumbnail, logo, banner) or several (`pickImages`), and keeps an "App images" tab.
+  - Header: bell, then the avatar, name and email at the far right. The search hint is now "Search anything...".
+  - `AdminLayout` gets `actions` at the right of the title, and a back arrow on sub-pages.
+- **Where:** `lib/admin/features/media/`, `lib/admin/core/media/image_picker_dialog.dart`, `lib/admin/core/layout/`, `media_repository.dart`
+- **Verify:** `test/admin/media_test.dart`: 20 per page, no second read, newest-first ids, and the picker reads once. Screenshots: `media_*`, `media_*_details`, `banners_create_*_picker`.
+- **Rule:** Before calling an admin page done, compare it with the course screenshot.
+
 ## TOOL: Flutter / Dart tooling
 
 ### TOOL-01: `dart fix --apply` swapped the imports

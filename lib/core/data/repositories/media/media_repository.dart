@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,7 +13,12 @@ abstract class MediaRepository {
   /// False until the Cloudinary values are given to the build.
   bool get canUpload;
 
-  Future<List<MediaModel>> fetchAll();
+  /// Pictures are read in pages (course video 95: fewer Firestore reads).
+  static const int pageSize = 20;
+
+  /// The next [pageSize] pictures of [folder], newest first, after the
+  /// picture with id [afterId] (the first page when null).
+  Future<List<MediaModel>> fetchPage(MediaFolder folder, {String? afterId});
 
   Future<MediaModel> upload({
     required Uint8List bytes,
@@ -51,12 +57,28 @@ class CloudinaryMediaRepository implements MediaRepository {
   @override
   bool get canUpload => CloudinaryConfig.isConfigured;
 
+  /// Ids sort newest first (the time counted down, then a random tail),
+  /// so a page is `orderBy(documentId)` and needs no composite index.
+  static String newId(DateTime at) {
+    final countdown = (9999999999999 - at.millisecondsSinceEpoch)
+        .toString()
+        .padLeft(13, "0");
+    final tail = Random.secure().nextInt(1 << 32).toRadixString(36);
+    return "$countdown-$tail";
+  }
+
   @override
-  Future<List<MediaModel>> fetchAll() async {
+  Future<List<MediaModel>> fetchPage(
+    MediaFolder folder, {
+    String? afterId,
+  }) async {
     try {
-      final snapshot = await _media
-          .orderBy("createdAt", descending: true)
-          .get();
+      var query = _media
+          .where("folder", isEqualTo: folder.name)
+          .orderBy(FieldPath.documentId)
+          .limit(MediaRepository.pageSize);
+      if (afterId != null) query = query.startAfter([afterId]);
+      final snapshot = await query.get();
       return [
         for (final doc in snapshot.docs)
           MediaModel.fromJson(doc.id, doc.data()),
@@ -110,11 +132,12 @@ class CloudinaryMediaRepository implements MediaRepository {
         width: (body["width"] as num? ?? 0).toInt(),
         height: (body["height"] as num? ?? 0).toInt(),
       );
-      final ref = await _media.add({
+      final id = newId(DateTime.now());
+      await _media.doc(id).set({
         ...item.toJson(),
         "createdAt": FieldValue.serverTimestamp(),
       });
-      return item.copyWith(id: ref.id, createdAt: DateTime.now());
+      return item.copyWith(id: id, createdAt: DateTime.now());
     } on AppException {
       rethrow;
     } catch (error) {

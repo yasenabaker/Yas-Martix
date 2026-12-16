@@ -60,27 +60,39 @@ class AdminHeader extends StatelessWidget implements PreferredSizeWidget {
               onPressed: () => Scaffold.of(context).openDrawer(),
             ),
           if (!mobile)
-            SizedBox(
-              width: 400,
-              child: TextField(
-                onSubmitted: (value) => _search(context, value),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Iconsax.search_normal),
-                  hintText: "Search pages...",
-                  isDense: true,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: TextField(
+                  onSubmitted: (value) => _search(context, value),
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Iconsax.search_normal),
+                    hintText: "Search anything...",
+                    isDense: true,
+                  ),
                 ),
               ),
             ),
           const Spacer(),
-          const CircularImage(
-            imageURL: YImageStrings.user,
+          // As in the course: bell, then the admin at the far right.
+          IconButton(
+            tooltip: "Notifications",
+            onPressed: () {},
+            icon: const Icon(Iconsax.notification),
+          ),
+          const SizedBox(width: YSizes.sm),
+          CircularImage(
+            imageURL: (admin?.image.isNotEmpty ?? false)
+                ? admin!.image
+                : YImageStrings.user,
             width: 40,
             height: 40,
             padding: 2,
           ),
           if (!mobile && admin != null) ...[
             const SizedBox(width: YSizes.sm),
-            Flexible(
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

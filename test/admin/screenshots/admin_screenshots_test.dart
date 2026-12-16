@@ -14,6 +14,9 @@ import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
+import 'package:yas_martix/admin/features/media/presentation/widgets/media_grid.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
@@ -295,10 +298,40 @@ void main() {
                     : (item: null, existing: categories),
               );
           await settle(tester);
+          if (page == AdminRoutes.media) {
+            await tester.tap(find.text("Upload Images"));
+            await tester
+                .element(find.byType(MediaGrid))
+                .read<MediaCubit>()
+                .showFolder(MediaFolder.products);
+            await settle(tester);
+          }
           await expectLater(
             find.byType(AdminApp),
             matchesGoldenFile("out/$name.png"),
           );
+          // The picture dialog and the picker sheet (course videos 95-96).
+          if (page == AdminRoutes.media) {
+            final tile = find.bySemanticsLabel("NikeAirMax.png").first;
+            await tester.ensureVisible(tile);
+            await tester.pumpAndSettle();
+            await tester.tap(tile);
+            await settle(tester);
+            await expectLater(
+              find.byType(AdminApp),
+              matchesGoldenFile("out/${name}_details.png"),
+            );
+          }
+          if (page == AdminRoutes.createBanner) {
+            await tester.tap(
+              find.bySemanticsLabel(RegExp("^Choose banner image")),
+            );
+            await settle(tester);
+            await expectLater(
+              find.byType(AdminApp),
+              matchesGoldenFile("out/${name}_picker.png"),
+            );
+          }
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 5));
         });
