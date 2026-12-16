@@ -31,8 +31,8 @@ const profile = (email) => ({
   createdAt: serverTimestamp(),
 });
 
-const as = (uid, email = `${uid}@mail.com`) =>
-  env.authenticatedContext(uid, { email }).firestore();
+const as = (uid, email = `${uid}@mail.com`, verified = true) =>
+  env.authenticatedContext(uid, { email, email_verified: verified }).firestore();
 const guest = () => env.unauthenticatedContext().firestore();
 
 before(async () => {
@@ -52,6 +52,11 @@ beforeEach(async () => {
     await setDoc(doc(db, "users/alice"), { ...profile("alice@mail.com"), createdAt: new Date() });
     await setDoc(doc(db, "users/boss"), { ...profile("boss@mail.com"), role: "admin", createdAt: new Date() });
     await setDoc(doc(db, "products/p1"), product());
+    // 5% tax and 10 shipping; YAS10 takes 10% off.
+    await setDoc(doc(db, "settings/store"),
+      { storeName: "Yas Martix", taxRate: 5, shippingFee: 10, freeShippingOver: 1000 });
+    await setDoc(doc(db, "coupons/YAS10"),
+      { type: "percent", value: 10, minimumOrder: 0, active: true, expiresAt: null });
   });
 });
 
@@ -183,6 +188,7 @@ const order = (uid, extra = {}) => ({
   total: 105,
   status: "pending",
   orderDate: serverTimestamp(),
+  couponCode: "YAS10",
   ...extra,
 });
 
@@ -218,6 +224,46 @@ describe("addresses", () => {
 describe("orders", () => {
   test("a customer places an order for themselves", async () => {
     await assertSucceeds(setDoc(doc(as("alice"), "orders/o1"), order("alice")));
+  });
+
+  test("an unverified account can't order", async () => {
+    await assertFails(setDoc(doc(as("alice", "alice@mail.com", false), "orders/u1"), order("alice")));
+  });
+
+  test("an order can't give itself a discount, skip tax or shipping", async () => {
+    const free = { discount: 100, total: 15 };
+    // Discount without a code, a made-up code, more than the code gives.
+    await assertFails(setDoc(doc(as("alice"), "orders/x1"), order("alice", { ...free, couponCode: "" })));
+    await assertFails(setDoc(doc(as("alice"), "orders/x2"), order("alice", { ...free, couponCode: "FREE100" })));
+    await assertFails(setDoc(doc(as("alice"), "orders/x3"), order("alice", free)));
+    // No code and no discount is fine.
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/x4"),
+      order("alice", { couponCode: "", discount: 0, total: 115 })));
+    // Tax and shipping must be the store's.
+    await assertFails(setDoc(doc(as("alice"), "orders/x5"), order("alice", { taxFee: 0, total: 100 })));
+    await assertFails(setDoc(doc(as("alice"), "orders/x6"), order("alice", { shippingFee: 0, total: 95 })));
+    await assertFails(setDoc(doc(as("alice"), "orders/x7"), order("alice", { paymentMethod: "cash-on-moon" })));
+  });
+
+  test("an expired, switched-off or too-small-order code gives nothing", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "coupons/OLD10"), { type: "percent", value: 10, minimumOrder: 0, active: true,
+        expiresAt: new Date(2020, 0, 1) });
+      await setDoc(doc(db, "coupons/OFF10"), { type: "percent", value: 10, minimumOrder: 0, active: false,
+        expiresAt: null });
+      await setDoc(doc(db, "coupons/BIG10"), { type: "percent", value: 10, minimumOrder: 500, active: true,
+        expiresAt: null });
+    });
+    for (const code of ["OLD10", "OFF10", "BIG10"]) {
+      await assertFails(setDoc(doc(as("alice"), `orders/c-${code}`), order("alice", { couponCode: code })));
+    }
+  });
+
+  test("free shipping applies above the store's amount", async () => {
+    const big = { items: [{ productId: "p1", quantity: 20, unitPrice: 50 }], subtotal: 1000,
+      shippingFee: 0, taxFee: 50, discount: 100, total: 950 };
+    await assertSucceeds(setDoc(doc(as("alice"), "orders/f1"), order("alice", big)));
   });
 
   test("nobody places an order in someone else's name", async () => {
@@ -397,6 +443,25 @@ describe("settings", () => {
       settings({ logo: "https://res.cloudinary.com/inazwvpv/image/upload/v1/yas-martix/app/l.png" })));
     await assertSucceeds(setDoc(doc(as("boss"), "settings/store"), settings({ logo: "" })));
     await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ logo: "https://evil.com/l.png" })));
+  });
+});
+
+describe("hidden catalogue", () => {
+  test("hidden products and switched-off banners are only for admins", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "products/hidden"), product({ isPublished: false }));
+      await setDoc(doc(db, "banners/on"), { image: "a.png", target: "", active: true });
+      await setDoc(doc(db, "banners/off"), { image: "a.png", target: "", active: false });
+    });
+    await assertSucceeds(getDoc(doc(guest(), "products/p1")));
+    await assertFails(getDoc(doc(guest(), "products/hidden")));
+    await assertSucceeds(getDoc(doc(as("boss"), "products/hidden")));
+    await assertSucceeds(getDocs(query(collection(guest(), "products"), where("isPublished", "==", true))));
+    await assertFails(getDocs(collection(guest(), "products")));
+    await assertSucceeds(getDoc(doc(guest(), "banners/on")));
+    await assertFails(getDoc(doc(guest(), "banners/off")));
+    await assertSucceeds(getDocs(query(collection(guest(), "banners"), where("active", "==", true))));
   });
 });
 

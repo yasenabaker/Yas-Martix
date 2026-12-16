@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
+import 'package:yas_martix/admin/features/media/presentation/widgets/media_uploader.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 
@@ -79,6 +81,54 @@ void main() {
     final older = CloudinaryMediaRepository.newId(DateTime(2026, 1, 1));
     final newer = CloudinaryMediaRepository.newId(DateTime(2026, 6, 1));
     expect(newer.compareTo(older), lessThan(0));
+  });
+
+  testWidgets("upload from the page, open the picture, delete it", (
+    tester,
+  ) async {
+    final media = FakeMediaRepository(canUpload: true);
+    await pumpAdmin(
+      tester,
+      deps: adminTestDependencies(
+        auth: FakeAuthRepository(signedIn: true),
+        media: media,
+      ),
+    );
+    await tester.tap(find.text("Media").first);
+    await settle(tester);
+    await tester.tap(find.text("Upload Images"));
+    await settle(tester);
+    // Files picked or dropped land in the cubit (the picker is native).
+    final cubit = tester.element(find.byType(MediaUploader)).read<MediaCubit>();
+    cubit.addPending([(name: "shoe.png", bytes: _png)]);
+    await settle(tester);
+    expect(find.text("Upload (1)"), findsOneWidget);
+    // Without a folder it asks for one.
+    await tester.tap(find.text("Upload (1)"));
+    await settle(tester);
+    expect(media.items, isEmpty);
+    cubit.setUploadFolder(MediaFolder.products);
+    await settle(tester);
+    await tester.tap(find.text("Upload (1)"));
+    await settle(tester);
+    expect(media.items.single.name, "shoe.png");
+    expect(find.text("1 picture uploaded"), findsOneWidget);
+
+    // The new picture is in the Products folder; open it and delete it.
+    cubit.showFolder(MediaFolder.products);
+    await settle(tester);
+    final tile = find.bySemanticsLabel("shoe.png").first;
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await settle(tester);
+    expect(find.text("Copy URL"), findsOneWidget);
+    expect(uiProblems(tester), isEmpty);
+    await tester.tap(find.text("Delete Image"));
+    await settle(tester);
+    await tester.tap(find.text("Delete").last);
+    await settle(tester);
+    expect(media.items, isEmpty);
+    await close(tester);
   });
 
   testWidgets("without Cloudinary the page explains the setup", (tester) async {

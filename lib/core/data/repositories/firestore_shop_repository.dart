@@ -28,9 +28,16 @@ class FirestoreShopRepository implements ShopRepository {
   /// The document id becomes the model's `id`.
   Future<List<T>> _read<T>(
     String collection,
-    T Function(Map<String, dynamic> json) fromJson,
-  ) async {
-    final snapshot = await _db.collection(collection).get();
+    T Function(Map<String, dynamic> json) fromJson, {
+    String? onlyWhereTrue,
+  }) async {
+    // The rules only let customers read published products and active
+    // banners, so the query asks for exactly those.
+    Query<Map<String, dynamic>> query = _db.collection(collection);
+    if (onlyWhereTrue != null) {
+      query = query.where(onlyWhereTrue, isEqualTo: true);
+    }
+    final snapshot = await query.get();
     return snapshot.docs
         .map((doc) => fromJson({...doc.data(), "id": doc.id}))
         .toList();
@@ -42,10 +49,11 @@ class FirestoreShopRepository implements ShopRepository {
       final results = await Future.wait([
         _read(categories, CategoryModel.fromJson),
         _read(brands, BrandModel.fromJson),
-        _read(products, ProductModel.fromJson),
+        _read(products, ProductModel.fromJson, onlyWhereTrue: "isPublished"),
         _read(
           "banners",
           (json) => BannerModel.fromJson(json["id"] as String, json),
+          onlyWhereTrue: "active",
         ),
       ]);
       final sample = await fallback.fetchCatalog();

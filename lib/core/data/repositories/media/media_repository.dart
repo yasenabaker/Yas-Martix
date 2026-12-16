@@ -73,11 +73,18 @@ class CloudinaryMediaRepository implements MediaRepository {
     String? afterId,
   }) async {
     try {
-      var query = _media
-          .where("folder", isEqualTo: folder.name)
+      Query<Map<String, dynamic>> query = _media.where(
+        "folder",
+        isEqualTo: folder.name,
+      );
+      // "After this id" as a range on the id itself: the same result as
+      // startAfter, and it works in the emulator and in tests too.
+      if (afterId != null) {
+        query = query.where(FieldPath.documentId, isGreaterThan: afterId);
+      }
+      query = query
           .orderBy(FieldPath.documentId)
           .limit(MediaRepository.pageSize);
-      if (afterId != null) query = query.startAfter([afterId]);
       final snapshot = await query.get();
       return [
         for (final doc in snapshot.docs)

@@ -125,6 +125,50 @@ service cloud.firestore {
       }
     }
 
+    // The store's tax and shipping (defaults while settings/store is
+    // missing: 10% tax, 5 shipping), checked against what the app sent.
+    function settingsPath() {
+      return /databases/$(database)/documents/settings/store;
+    }
+
+    function validTax(data) {
+      return (exists(settingsPath())
+          && math.abs(data.taxFee - data.subtotal * get(settingsPath()).data.taxRate / 100) <= 0.011)
+        || (!exists(settingsPath())
+          && math.abs(data.taxFee - data.subtotal * 0.1) <= 0.011);
+    }
+
+    function shipsFree(data) {
+      return get(settingsPath()).data.freeShippingOver > 0
+        && data.subtotal >= get(settingsPath()).data.freeShippingOver;
+    }
+
+    function validShipping(data) {
+      return (exists(settingsPath())
+          && ((shipsFree(data) && data.shippingFee == 0)
+              || (!shipsFree(data) && data.shippingFee == get(settingsPath()).data.shippingFee)))
+        || (!exists(settingsPath()) && data.shippingFee == 5);
+    }
+
+    // No code: no discount. A code: it must exist, be active, not be
+    // expired, fit the minimum order, and not give more than it allows.
+    function couponAllows(data, c) {
+      return c.active == true
+        && data.subtotal >= c.minimumOrder
+        && (c.expiresAt == null || c.expiresAt > request.time)
+        && ((c.type == 'percent' && data.discount <= data.subtotal * c.value / 100 + 0.011)
+            || (c.type == 'fixed' && data.discount <= c.value + 0.001));
+    }
+
+    function validDiscount(data) {
+      return (data.get('couponCode', '') == '' && data.discount == 0)
+        || (data.get('couponCode', '') != ''
+            && data.couponCode.matches('^[A-Z0-9_-]{3,20}$')
+            && exists(/databases/$(database)/documents/coupons/$(data.couponCode))
+            && couponAllows(data,
+                 get(/databases/$(database)/documents/coupons/$(data.couponCode)).data));
+    }
+
     // Orders: one collection with the customer's userId, so the admin
     // panel reads them all with one query.
     match /orders/{orderId} {
@@ -134,13 +178,20 @@ service cloud.firestore {
       // A customer places an order for themselves only: status starts as
       // pending, the date is the server's, and the totals add up.
       allow create: if signedIn()
+        // Only verified accounts order (the app also asks to verify first).
+        && request.auth.token.email_verified == true
         && request.resource.data.keys().hasOnly(
              ['userId', 'items', 'address', 'paymentMethod', 'subtotal',
               'shippingFee', 'taxFee', 'discount', 'total', 'status', 'orderDate',
               'couponCode'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.paymentMethod in
+             ['payPal', 'googlePay', 'visa', 'applePay', 'masterCard', 'creditCard']
         && isText(request.resource.data.get('couponCode', ''), 20)
+        && validDiscount(request.resource.data)
+        && validTax(request.resource.data)
+        && validShipping(request.resource.data)
         && request.resource.data.orderDate == request.time
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
@@ -291,8 +342,9 @@ service cloud.firestore {
       allow write: if isAdmin() && id == 'store' && validSettings(request.resource.data);
     }
 
+    // Switched-off banners stay private to the admin panel.
     match /banners/{id} {
-      allow read: if true;
+      allow read: if resource.data.active == true || isAdmin();
       allow create, update: if isAdmin() && validBanner(request.resource.data);
       allow delete: if isAdmin();
     }
@@ -321,8 +373,9 @@ service cloud.firestore {
         && data.colors is list && data.sizes is list;
     }
 
+    // Hidden products stay private to the admin panel.
     match /products/{id} {
-      allow read: if true;
+      allow read: if resource.data.isPublished == true || isAdmin();
       allow create, update: if isAdmin() && validProduct(request.resource.data);
       allow delete: if isAdmin();
     }

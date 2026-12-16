@@ -229,7 +229,13 @@ class _PendingTile extends StatelessWidget {
             color: YAppColors.light,
             borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
           ),
-          child: Image.memory(file.bytes, fit: BoxFit.contain),
+          // A damaged file shows an icon instead of breaking the list.
+          child: Image.memory(
+            file.bytes,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                const Icon(Iconsax.gallery_slash, color: YAppColors.darkGrey),
+          ),
         ),
         Positioned(
           right: 0,

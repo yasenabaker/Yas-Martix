@@ -94,6 +94,12 @@ and add one line to the index.
 | APP-44 | App screens said "coming soon"; no privacy/terms/help pages | Fixed |
 | APP-45 | Products could be saved with no description | Fixed |
 | APP-46 | Media library empty after "Load demo data"; picker sheet not full screen | Fixed |
+| SEC-08 | An order could give itself a discount, or skip tax and shipping | Fixed (rules) |
+| SEC-09 | Hidden products and switched-off banners could be read by anyone | Fixed (rules + query) |
+| SEC-10 | An account with an unverified email could place orders | Fixed (rules) |
+| SEC-11 | Console publish: a JavaScript `replace` doubled the rules text | Caught before publishing |
+| SEC-12 | Cloudinary unsigned preset is open to anyone who reads the web app | Open — settings to apply (see entry) |
+| APP-47 | An address was deleted with one tap, no question | Fixed |
 
 ---
 
@@ -634,6 +640,46 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** "select all" did not reach the editor, so the paste was inserted instead of replacing.
 - **Fix:** replace the whole editor document in one step, then check that it is identical to `firestore.rules` before pressing Publish.
 - **Rule:** never publish rules without comparing the editor's full text with the file.
+
+### SEC-08: An order could give itself a discount, or skip tax and shipping (final audit)
+- **Symptom:** The rules only checked that the order's numbers added up. A modified app could send `discount = subtotal` with no promo code (a free order), any made-up code, or tax and shipping of 0.
+- **Fix:** The rules now re-check every new order against the store's own data:
+  - No code means discount 0.
+  - A code must exist, be active, not be expired and meet the minimum order. The discount can't be more than the code gives: `value`% of the subtotal, or `value` for a fixed code.
+  - Tax must be the store's `taxRate`% of the subtotal (within a cent).
+  - Shipping must be the store's fee, or 0 above the free-shipping amount. Without `settings/store` the defaults apply: 10% tax and 5 shipping.
+  - `paymentMethod` must be one of the app's six.
+  - The app shows a clear message when the rules refuse an order (`FirestoreOrderRepository.refused`).
+- **Still open (SEC-05):** Each line's unit price is not re-checked against the catalogue: rules can't loop over the items, and Cloud Functions need the paid Blaze plan. The admin's price check (APP-34) flags these orders before confirming, and stock only moves on confirm.
+- **Verify:** Emulator tests "an order can't give itself a discount, skip tax or shipping", "an expired, switched-off or too-small-order code gives nothing", and "free shipping applies above the store's amount".
+
+### SEC-09: Hidden products and switched-off banners were public
+- **Fix:**
+  - `products`: read only if `isPublished == true`, or by an admin.
+  - `banners`: read only if `active == true`, or by an admin.
+  - The app's queries ask for exactly those (`where("isPublished" / "active", isEqualTo: true)`), so they pass the rules.
+- **Verify:** Emulator "hidden catalogue", and `firestore_admin_repositories_test.dart` "only published products and switched-on banners are read".
+
+### SEC-10: An unverified account could order
+- **Fix:** Order creation needs `request.auth.token.email_verified == true`. The app already sent unverified accounts to the verify screen; now the database enforces it too.
+- **Verify:** Emulator "an unverified account can't order".
+
+### SEC-11: Console publish — `String.replace` doubled the rules
+- **What happened:** A text edit in the console editor used JavaScript `replace` with a replacement string that contained `$'`. JS treats that as "the rest of the text", so the draft doubled to 24 447 characters. The checksum check caught it and nothing was published. Later, an old version (10:17) was opened by mistake while publishing; again, nothing was published from it.
+- **Rule:** Fill the editor with the whole file (or `replace(a, () => b)`), compare length and checksum with `firestore.rules`, and only then find and press Publish.
+
+### SEC-12: Cloudinary unsigned upload preset (open)
+- **Risk:** The preset name and cloud name sit in the web app, so anyone can upload pictures to the store's Cloudinary (a storage and credits cost, no data leak). Deleting or overwriting needs the API secret, which is never in the app, and "Disallow public ID" is on.
+- **To do in the Cloudinary console** (Settings → Upload → `yas_martix_admin`):
+  - Allowed formats: `jpg, jpeg, png, webp`.
+  - Max file size: 5 MB.
+  - Incoming transformation: `c_limit,w_2000,h_2000`.
+  - Folder: `yas-martix`.
+- **Fully closing it** needs signed uploads from a server (Cloud Functions on Blaze).
+
+### APP-47: An address was deleted with one tap
+- **Fix:** "Delete address?" asks first, with the name and city. Cancel keeps the address.
+- **Verify:** `more_flows_test.dart` "addresses: delete asks first; Cancel keeps it".
 
 ---
 

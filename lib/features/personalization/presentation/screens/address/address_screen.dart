@@ -67,7 +67,30 @@ class AddressScreen extends StatelessWidget {
                     address: address,
                     isSelected: address.id == state.selectedId,
                     onTap: () => cubit.selectAddress(address.id),
-                    onDelete: () => cubit.deleteAddress(address.id),
+                    // Asks first: a deleted address can't be brought back.
+                    onDelete: () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (dialog) => AlertDialog(
+                          title: const Text("Delete address?"),
+                          content: Text(
+                            "${address.name}, ${address.city} will be "
+                            "removed from your addresses.",
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(dialog).pop(false),
+                              child: const Text("Cancel"),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(dialog).pop(true),
+                              child: const Text("Delete"),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) cubit.deleteAddress(address.id);
+                    },
                   ),
               ],
             ),

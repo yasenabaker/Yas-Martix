@@ -44,13 +44,30 @@ class FirestoreOrderRepository implements OrderRepository {
     ]..sort((a, b) => b.orderDate.compareTo(a.orderDate));
   });
 
+  /// The security rules re-check the fees, the promo code and the
+  /// account; a refusal means one of them changed since the cart was
+  /// opened (or the email isn't verified), so say that instead of a
+  /// bare "no permission".
+  static const AppException refused = AppException(
+    "The order wasn't accepted: the store's prices, fees or promo code "
+    "changed, or your email isn't verified yet. Refresh and try again.",
+    code: "order-refused",
+  );
+
   @override
-  Future<OrderModel> placeOrder(OrderModel order) => _guard(() async {
-    final doc = _db.collection(collection).doc();
-    await doc.set(order.toJson());
-    return OrderModel.fromJson(doc.id, {
-      ...order.toJson(),
-      "orderDate": Timestamp.now(),
-    });
-  });
+  Future<OrderModel> placeOrder(OrderModel order) async {
+    try {
+      final doc = _db.collection(collection).doc();
+      await doc.set(order.toJson());
+      return OrderModel.fromJson(doc.id, {
+        ...order.toJson(),
+        "orderDate": Timestamp.now(),
+      });
+    } on FirebaseException catch (error) {
+      if (error.code == "permission-denied") throw refused;
+      throw AppException.from(error);
+    } catch (error) {
+      throw AppException.from(error);
+    }
+  }
 }
