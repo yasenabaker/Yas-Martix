@@ -140,9 +140,19 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validCategory(request.resource.data);
       allow delete: if isAdmin();
     }
+    function validBrand(data) {
+      return data.keys().hasOnly(
+               ['name', 'image', 'isFeatured', 'categoryIds', 'createdAt', 'updatedAt'])
+        && isText(data.name, 50) && data.name.size() > 0
+        && isText(data.image, 500)
+        && data.isFeatured is bool
+        && data.categoryIds is list && data.categoryIds.size() <= 30;
+    }
+
     match /brands/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && validBrand(request.resource.data);
+      allow delete: if isAdmin();
     }
     match /banners/{id} {
       allow read: if true;

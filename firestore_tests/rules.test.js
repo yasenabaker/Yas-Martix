@@ -252,6 +252,34 @@ describe("categories", () => {
   });
 });
 
+describe("brands", () => {
+  const brand = (extra = {}) => ({
+    name: "Nike",
+    image: "assets/icons/brands/nike.png",
+    isFeatured: true,
+    categoryIds: ["shoes", "sports"],
+    createdAt: serverTimestamp(),
+    ...extra,
+  });
+
+  test("an admin creates, edits and deletes a brand", async () => {
+    const ref = doc(as("boss"), "brands/b1");
+    await assertSucceeds(setDoc(ref, brand()));
+    await assertSucceeds(updateDoc(ref, { categoryIds: ["shoes"], updatedAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+
+  test("a customer cannot change brands", async () => {
+    await assertFails(setDoc(doc(as("alice"), "brands/b1"), brand()));
+  });
+
+  test("even an admin cannot save a broken brand", async () => {
+    await assertFails(setDoc(doc(as("boss"), "brands/b1"), brand({ name: "" })));
+    await assertFails(setDoc(doc(as("boss"), "brands/b1"), brand({ categoryIds: "shoes" })));
+    await assertFails(setDoc(doc(as("boss"), "brands/b1"), brand({ rating: 5 })));
+  });
+});
+
 describe("everything else", () => {
   test("unknown collections are closed", async () => {
     await assertFails(setDoc(doc(as("alice"), "secrets/x"), { a: 1 }));

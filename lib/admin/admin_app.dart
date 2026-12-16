@@ -5,6 +5,10 @@ import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/core/widgets/admin_loader.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
 import 'package:yas_martix/admin/features/auth/presentation/admin_login_screen.dart';
+import 'package:yas_martix/admin/features/brands/cubit/brand_form_cubit.dart';
+import 'package:yas_martix/admin/features/brands/cubit/brands_cubit.dart';
+import 'package:yas_martix/admin/features/brands/presentation/screens/brand_form_screen.dart';
+import 'package:yas_martix/admin/features/brands/presentation/screens/brands_screen.dart';
 import 'package:yas_martix/admin/features/categories/cubit/categories_cubit.dart';
 import 'package:yas_martix/admin/features/categories/cubit/category_form_cubit.dart';
 import 'package:yas_martix/admin/features/categories/presentation/screens/categories_screen.dart';
@@ -77,25 +81,37 @@ class AdminApp extends StatelessWidget {
     required AdminDependencies deps,
   }) {
     final requested = settings.name ?? AdminRoutes.dashboard;
-    final known = [
+    final args = settings.arguments;
+
+    // Each form page: its list, and whether the arguments it got are
+    // enough. A form opened from a typed or refreshed address has no data
+    // to work with, so it goes to its list instead.
+    final forms = <String, (String list, bool ok)>{
+      AdminRoutes.createCategory: (
+        AdminRoutes.categories,
+        args is CategoryFormArgs,
+      ),
+      AdminRoutes.editCategory: (
+        AdminRoutes.categories,
+        args is CategoryFormArgs && args.item != null,
+      ),
+      AdminRoutes.createBrand: (AdminRoutes.brands, args is BrandFormArgs),
+      AdminRoutes.editBrand: (
+        AdminRoutes.brands,
+        args is BrandFormArgs && args.item != null,
+      ),
+    };
+    final known = {
       for (final item in [...AdminMenu.main, ...AdminMenu.other]) item.route,
-      AdminRoutes.createCategory,
-      AdminRoutes.editCategory,
-    ];
+      ...forms.keys,
+    };
     var name = !isAdmin
         ? AdminRoutes.login
         : known.contains(requested)
         ? requested
         : AdminRoutes.dashboard;
-
-    // A form opened from a typed or refreshed address has no data to
-    // work with: go to its list instead.
-    final args = settings.arguments;
-    final formArgs = args is CategoryFormArgs ? args : null;
-    if ((name == AdminRoutes.createCategory && formArgs == null) ||
-        (name == AdminRoutes.editCategory && formArgs?.item == null)) {
-      name = AdminRoutes.categories;
-    }
+    final form = forms[name];
+    if (form != null && !form.$2) name = form.$1;
 
     final Widget page = switch (name) {
       AdminRoutes.login => const AdminLoginScreen(),
@@ -114,12 +130,35 @@ class AdminApp extends StatelessWidget {
         child: const CategoriesScreen(),
       ),
       AdminRoutes.createCategory || AdminRoutes.editCategory => BlocProvider(
-        create: (_) => CategoryFormCubit(
-          repository: deps.categoryRepository,
-          existing: formArgs!.existing,
-          original: formArgs.item,
-        ),
+        create: (_) {
+          final form = args as CategoryFormArgs;
+          return CategoryFormCubit(
+            repository: deps.categoryRepository,
+            existing: form.existing,
+            original: form.item,
+          );
+        },
         child: const CategoryFormScreen(),
+      ),
+      AdminRoutes.brands => BlocProvider(
+        create: (_) => BrandsCubit(
+          repository: deps.brandRepository,
+          categoryRepository: deps.categoryRepository,
+          adminRepository: deps.adminRepository,
+        )..load(),
+        child: const BrandsScreen(),
+      ),
+      AdminRoutes.createBrand || AdminRoutes.editBrand => BlocProvider(
+        create: (_) {
+          final form = args as BrandFormArgs;
+          return BrandFormCubit(
+            repository: deps.brandRepository,
+            existing: form.existing,
+            categories: form.categories,
+            original: form.item,
+          );
+        },
+        child: const BrandFormScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

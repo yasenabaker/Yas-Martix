@@ -3,6 +3,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
+import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
@@ -319,6 +320,13 @@ class FakeAdminRepository implements AdminRepository {
   /// Products per category id, for the "category in use" check.
   final Map<String, int> productsInCategory = {};
 
+  /// Products per brand id, for the "brand in use" check.
+  final Map<String, int> productsOfBrand = {};
+
+  @override
+  Future<int> countProductsOfBrand(String brandId) async =>
+      productsOfBrand[brandId] ?? 0;
+
   @override
   Future<int> countProductsInCategory(String categoryId) async =>
       productsInCategory[categoryId] ?? 0;
@@ -376,6 +384,13 @@ class FakeCrudRepository<T> implements CrudRepository<T> {
   }
 }
 
+FakeCrudRepository<BrandModel> fakeBrands([List<BrandModel>? items]) =>
+    FakeCrudRepository<BrandModel>(
+      items: items,
+      idOf: (b) => b.id,
+      withId: (b, id, at) => b.copyWith(id: id, createdAt: at),
+    );
+
 FakeCrudRepository<CategoryModel> fakeCategories([
   List<CategoryModel>? items,
 ]) => FakeCrudRepository<CategoryModel>(
@@ -422,6 +437,7 @@ AdminDependencies adminTestDependencies({
   FakeAuthRepository? auth,
   FakeAdminRepository? admin,
   FakeCrudRepository<CategoryModel>? categories,
+  FakeCrudRepository<BrandModel>? brands,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -430,6 +446,7 @@ AdminDependencies adminTestDependencies({
     userRepository: FakeUserRepository(),
     adminRepository: admin ?? FakeAdminRepository(),
     categoryRepository: categories ?? fakeCategories(),
+    brandRepository: brands ?? fakeBrands(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

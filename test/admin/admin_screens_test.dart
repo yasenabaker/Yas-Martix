@@ -5,6 +5,7 @@ import 'package:yas_martix/admin/admin_dependencies.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
 import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
@@ -206,7 +207,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text("Brands"));
       await settle(tester);
-      expect(find.text("This section is being built"), findsOneWidget);
+      expect(find.text("Create New Brand"), findsOneWidget);
       await close(tester);
     });
   });
@@ -228,6 +229,8 @@ void main() {
           "section page": (true, adminWithData, AdminRoutes.orders),
           "categories": (true, adminWithData, AdminRoutes.categories),
           "create category": (true, adminWithData, AdminRoutes.createCategory),
+          "brands": (true, adminWithData, AdminRoutes.brands),
+          "create brand": (true, adminWithData, AdminRoutes.createBrand),
         };
 
     for (final page in pages.entries) {
@@ -261,15 +264,25 @@ void main() {
                     categories: fakeCategories(
                       (await FakeShopRepository().fetchCatalog()).categories,
                     ),
+                    brands: fakeBrands(
+                      (await FakeShopRepository().fetchCatalog()).brands,
+                    ),
                   ),
                 );
                 if (route != null) {
                   final navigator = tester.state<NavigatorState>(
                     find.byType(Navigator).first,
                   );
+                  final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: (item: null, existing: const <CategoryModel>[]),
+                    arguments: route.startsWith(AdminRoutes.brands)
+                        ? (
+                            item: null,
+                            existing: const <BrandModel>[],
+                            categories: sample.categories,
+                          )
+                        : (item: null, existing: const <CategoryModel>[]),
                   );
                   await settle(tester);
                 }

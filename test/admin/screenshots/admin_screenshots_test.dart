@@ -106,7 +106,12 @@ void main() {
   }
 
   // Categories: the table and the create form.
-  for (final page in [AdminRoutes.categories, AdminRoutes.createCategory]) {
+  for (final page in [
+    AdminRoutes.categories,
+    AdminRoutes.createCategory,
+    AdminRoutes.brands,
+    AdminRoutes.createBrand,
+  ]) {
     for (final size in const {
       "desktop": Size(1440, 900),
       "mobile": Size(390, 844),
@@ -118,8 +123,8 @@ void main() {
           tester.view.physicalSize = size.value * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(() => resetView(tester));
-          final categories =
-              (await FakeShopRepository().fetchCatalog()).categories;
+          final sample = await FakeShopRepository().fetchCatalog();
+          final categories = sample.categories;
           await tester.pumpWidget(
             AdminApp(
               dependencies: adminTestDependencies(
@@ -131,6 +136,17 @@ void main() {
                       parentId: i == 3 ? categories[0].id : "",
                     ),
                 ]),
+                brands: fakeBrands([
+                  for (var i = 0; i < sample.brands.length; i++)
+                    sample.brands[i].copyWith(
+                      createdAt: DateTime(2026, 12, 1 + i, 10, 30),
+                      categoryIds: <String>{
+                        for (final p in sample.products)
+                          if (p.brandId == sample.brands[i].id)
+                            ...p.categoryIds,
+                      }.toList(),
+                    ),
+                ]),
               ),
               themeMode: mode,
             ),
@@ -140,7 +156,13 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: (item: null, existing: categories),
+                arguments: page.startsWith(AdminRoutes.brands)
+                    ? (
+                        item: null,
+                        existing: sample.brands,
+                        categories: categories,
+                      )
+                    : (item: null, existing: categories),
               );
           await settle(tester);
           await expectLater(

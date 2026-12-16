@@ -76,6 +76,7 @@ and add one line to the index.
 | APP-25 | New logo (YM monogram): stacked logo too small in the login | Fixed |
 | APP-26 | Ripples and list tiles invisible inside admin cards | Fixed |
 | APP-27 | Dark theme: unticked checkboxes and blue links hard to read | Fixed |
+| APP-28 | Brands: the course keeps brand–category links in a separate collection | Improved |
 
 ---
 
@@ -228,6 +229,11 @@ and add one line to the index.
 - **Cause:** the dark checkbox theme set no border; `data_table_2` also uses its own checkbox theme; the dark card (#4F4F4F) was too light for blue text.
 - **Fix:** grey 2 px border for unticked boxes in the dark theme (customer app too), passed to the table; `AdminColors`: dark page #232323, card #272727 with a border, link blue #8EA0FF (6.1:1). Buttons keep the brand blue. Chart grid dimmed in dark.
 - **Rule:** every new colour pair is measured, not judged by eye.
+
+### APP-28: Brand–category links in a separate collection (course design)
+- **Course:** a `BrandCategory` collection with one document per link; the brands table reads it with an extra query per page and deleting a brand leaves orphan links.
+- **Here:** a `categoryIds` list on the brand itself (max 30, checked by the rules). One read for the table, one write per save, nothing to clean up. The import fills it from the products of each brand; unknown ids are dropped when saving.
+- **Also:** a brand that still has products cannot be deleted (the course deletes it and leaves the products pointing at nothing).
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -374,7 +380,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
 - **Where:** `firestore.rules`, `firebase.json`
 - **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
-- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17; the old test-mode version stays in the console's history).
+- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17, brand validation 10:39; the old test-mode version stays in the console's history).
 - **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
 
 ### SEC-03: Admin access checked only inside the app

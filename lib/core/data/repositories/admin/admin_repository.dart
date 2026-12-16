@@ -28,6 +28,9 @@ abstract class AdminRepository {
   /// Products listed under the category (a category in use is not deleted).
   Future<int> countProductsInCategory(String categoryId);
 
+  /// Products of the brand (a brand in use is not deleted).
+  Future<int> countProductsOfBrand(String brandId);
+
   /// Writes the bundled sample catalogue to Firestore.
   Future<void> importCatalog(CatalogData catalog);
 }
@@ -92,6 +95,22 @@ class FirestoreAdminRepository implements AdminRepository {
     return result.count ?? 0;
   });
 
+  @override
+  Future<int> countProductsOfBrand(String brandId) => _guard(() async {
+    final result = await _db
+        .collection("products")
+        .where("brandId", isEqualTo: brandId)
+        .count()
+        .get();
+    return result.count ?? 0;
+  });
+
+  /// The sample brands have no categories: take them from their products.
+  static List<String> _brandCategories(CatalogData catalog, String brandId) => {
+    for (final p in catalog.products)
+      if (p.brandId == brandId) ...p.categoryIds,
+  }.toList()..sort();
+
   /// Batches of up to 450 writes (Firestore allows 500 per batch).
   @override
   Future<void> importCatalog(CatalogData catalog) => _guard(() async {
@@ -105,7 +124,12 @@ class FirestoreAdminRepository implements AdminRepository {
           for (final b in catalog.brands)
             (
               _db.collection("brands").doc(b.id),
-              {...b.toJson(), "createdAt": FieldValue.serverTimestamp()},
+              {
+                ...b
+                    .copyWith(categoryIds: _brandCategories(catalog, b.id))
+                    .toJson(),
+                "createdAt": FieldValue.serverTimestamp(),
+              },
             ),
           for (final p in catalog.products)
             (
