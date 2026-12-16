@@ -4,6 +4,8 @@ import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/core/data/repositories/settings/settings_repository.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 
@@ -13,11 +15,13 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
   final AdminRepository _admin;
   final CrudRepository<ProductModel> _products;
   final CrudRepository<CouponModel> _coupons;
+  final SettingsRepository _settings;
 
   /// Loaded with the orders: names for the table, prices for the check.
   Map<String, CustomerRecord> customers = const {};
   List<ProductModel> products = const [];
   Map<String, CouponModel> coupons = const {};
+  StoreSettings settings = const StoreSettings();
 
   /// Only orders with this status, or all.
   OrderStatus? statusFilter;
@@ -26,9 +30,11 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
     required AdminRepository adminRepository,
     required CrudRepository<ProductModel> productRepository,
     required CrudRepository<CouponModel> couponRepository,
+    required SettingsRepository settingsRepository,
   }) : _admin = adminRepository,
        _products = productRepository,
-       _coupons = couponRepository;
+       _coupons = couponRepository,
+       _settings = settingsRepository;
 
   static const int orderColumn = 0;
   static const int dateColumn = 2;
@@ -36,12 +42,14 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
 
   @override
   Future<List<OrderModel>> fetchItems() async {
-    final (orders, customers, products, coupons) = await (
+    final (orders, customers, products, coupons, settings) = await (
       _admin.fetchAllOrders(),
       _admin.fetchCustomers(),
       _products.fetchAll(),
       _coupons.fetchAll(),
+      _settings.fetch(),
     ).wait;
+    this.settings = settings;
     this.coupons = {for (final c in coupons) c.code: c};
     this.customers = {for (final c in customers) c.user.id: c};
     this.products = products;
@@ -90,8 +98,12 @@ class OrdersCubit extends BaseListCubit<OrderModel> {
     return name.isNotEmpty ? name : order.address.name;
   }
 
-  List<PriceIssue> priceIssues(OrderModel order) =>
-      OrderPriceCheck.check(order, products, coupons: coupons);
+  List<PriceIssue> priceIssues(OrderModel order) => OrderPriceCheck.check(
+    order,
+    products,
+    coupons: coupons,
+    settings: settings,
+  );
 
   /// Deleting a confirmed order would lose its pieces for good.
   @override

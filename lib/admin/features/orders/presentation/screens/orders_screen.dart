@@ -34,6 +34,7 @@ class OrdersScreen extends StatelessWidget {
         customer: cubit.customers[order.userId],
         products: cubit.products,
         coupons: cubit.coupons,
+        settings: cubit.settings,
       ),
     );
     if (updated is OrderModel) cubit.upsert(updated);

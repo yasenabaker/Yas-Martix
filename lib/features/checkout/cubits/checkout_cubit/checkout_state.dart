@@ -23,11 +23,12 @@ class CheckoutState {
   /// All the money shown on the checkout screen comes from here,
   /// so the numbers on the screen and in the saved order always match.
   /// The discount drops to 0 if the cart falls below the code's minimum.
-  CheckoutSummary summary(double subtotal, String location) {
-    final shipping = subtotal == 0
-        ? 0.0
-        : YPricingCalculator.getShippingCost(location);
-    final tax = subtotal * YPricingCalculator.getTaxRateForLocation(location);
+  CheckoutSummary summary(
+    double subtotal, [
+    StoreSettings settings = const StoreSettings(),
+  ]) {
+    final shipping = settings.shippingFor(subtotal);
+    final tax = settings.taxFor(subtotal);
     final discount = coupon?.discountFor(subtotal, DateTime.now()) ?? 0;
     return CheckoutSummary(
       subtotal: subtotal,

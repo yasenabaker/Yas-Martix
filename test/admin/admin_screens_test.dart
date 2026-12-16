@@ -181,11 +181,10 @@ void main() {
           admin: adminWithData(),
         ),
       );
-      await tester.tap(find.text("Profile"));
+      await tester.tap(find.text("Settings"));
       await settle(tester);
       expect(find.text("Dashboard  /  "), findsNothing);
-      expect(find.text("Profile"), findsWidgets);
-      expect(find.text("This section is being built"), findsOneWidget);
+      expect(find.text("Store Settings"), findsOneWidget);
 
       await tester.tap(find.text("Logout"));
       await settle(tester);
@@ -245,7 +244,8 @@ void main() {
           "login": (false, FakeAdminRepository.new, null),
           "dashboard, empty store": (true, FakeAdminRepository.new, null),
           "dashboard with orders": (true, adminWithData, null),
-          "section page": (true, adminWithData, AdminRoutes.profile),
+          "profile": (true, adminWithData, AdminRoutes.profile),
+          "settings": (true, adminWithData, AdminRoutes.settings),
           "media": (true, adminWithData, AdminRoutes.media),
           "coupons": (true, adminWithData, AdminRoutes.coupons),
           "create coupon": (true, adminWithData, AdminRoutes.createCoupon),
@@ -333,6 +333,7 @@ void main() {
                             customer: null,
                             products: sample.products,
                             coupons: const <String, CouponModel>{},
+                            settings: null,
                           )
                         : route.startsWith(AdminRoutes.products)
                         ? (

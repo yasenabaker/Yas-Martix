@@ -136,6 +136,8 @@ void main() {
     AdminRoutes.coupons,
     AdminRoutes.createCoupon,
     AdminRoutes.media,
+    AdminRoutes.profile,
+    AdminRoutes.settings,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -274,6 +276,7 @@ void main() {
                         customer: adminWithData().customers.first,
                         products: sample.products,
                         coupons: const <String, CouponModel>{},
+                        settings: null,
                       )
                     : page.startsWith(AdminRoutes.products)
                     ? (

@@ -85,6 +85,7 @@ and add one line to the index.
 | APP-34 | Orders: the course never checks prices or touches stock | Improved |
 | SEC-07 | Promo codes were written in the app (anyone could read them) | Fixed |
 | APP-35 | Media library on Cloudinary (Firebase Storage needs the paid plan) | Done (needs setup) |
+| APP-36 | Tax and shipping were fixed in the app code | Fixed |
 
 ---
 
@@ -288,6 +289,12 @@ and add one line to the index.
   3. Run/build with `--dart-define=CLOUDINARY_CLOUD_NAME=<cloud> --dart-define=CLOUDINARY_UPLOAD_PRESET=<preset>`.
 - **Security:** the API secret is never in the app. "Remove" takes a picture out of the library only; deleting the file on Cloudinary needs the secret, so it's done in the Cloudinary console. An unsigned preset lets anyone who finds it upload into that folder; the limits above keep that small.
 
+### APP-36: Tax and shipping were fixed in the app code
+- **Course:** `YPricingCalculator` always returns 10% tax and $5 shipping ("lookup ... from an API" comments); the Settings page saves values the app never reads.
+- **Fix:** Settings page writes `settings/store` (store name, tax %, shipping fee, free shipping over an amount); the app's checkout reads it with the catalogue, so a change applies to the next order. Defaults stay 10% / $5 until the admin saves. `YPricingCalculator` removed.
+- **Check:** the Orders price check also compares an order's shipping and tax with the current settings (an order placed before a change can show a difference: that is expected).
+- **Profile page:** first/last name, username, phone (the rules don't let the email or the admin role change), and a password-reset email instead of typing a new password in the panel.
+
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).
 - **Cause:** the script lined up glyph boxes, and the tip of the arm is the Y's leftmost point.
@@ -443,7 +450,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
 - **Where:** `firestore.rules`, `firebase.json`
 - **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
-- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17, brand validation 10:39, product validation 11:21; the old test-mode version stays in the console's history).
+- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17, brand validation 10:39, product validation 11:21, banners, coupons, media, settings and order couponCode 14:36; the old test-mode version stays in the console's history).
 - **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
 
 ### SEC-03: Admin access checked only inside the app

@@ -55,7 +55,7 @@ void _placeOrder(BuildContext c) {
     items: cart.items,
     address: c.read<AddressCubit>().state.selectedAddress!,
     paymentMethod: checkout.paymentMethod,
-    summary: checkout.summary(cart.subtotal, "Egypt"),
+    summary: checkout.summary(cart.subtotal),
   );
 }
 

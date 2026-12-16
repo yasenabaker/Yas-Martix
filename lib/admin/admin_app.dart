@@ -32,6 +32,10 @@ import 'package:yas_martix/admin/features/orders/cubit/orders_cubit.dart';
 import 'package:yas_martix/admin/features/orders/presentation/screens/order_details_screen.dart';
 import 'package:yas_martix/admin/features/orders/presentation/screens/orders_screen.dart';
 import 'package:yas_martix/admin/features/products/cubit/product_form_cubit.dart';
+import 'package:yas_martix/admin/features/profile/cubit/profile_cubit.dart';
+import 'package:yas_martix/admin/features/profile/presentation/profile_screen.dart';
+import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
+import 'package:yas_martix/admin/features/settings/presentation/settings_screen.dart';
 import 'package:yas_martix/admin/features/products/cubit/products_cubit.dart';
 import 'package:yas_martix/admin/features/products/presentation/screens/product_form_screen.dart';
 import 'package:yas_martix/admin/features/products/presentation/screens/products_screen.dart';
@@ -249,6 +253,7 @@ class AdminApp extends StatelessWidget {
           adminRepository: deps.adminRepository,
           productRepository: deps.productRepository,
           couponRepository: deps.couponRepository,
+          settingsRepository: deps.settingsRepository,
         )..load(),
         child: const OrdersScreen(),
       ),
@@ -261,6 +266,7 @@ class AdminApp extends StatelessWidget {
             customer: details.customer,
             products: details.products,
             coupons: details.coupons,
+            settings: details.settings,
           );
         },
         child: const OrderDetailsScreen(),
@@ -321,6 +327,25 @@ class AdminApp extends StatelessWidget {
       AdminRoutes.media => BlocProvider(
         create: (_) => MediaCubit(repository: deps.mediaRepository)..load(),
         child: const MediaScreen(),
+      ),
+      AdminRoutes.settings => BlocProvider(
+        create: (_) =>
+            SettingsCubit(repository: deps.settingsRepository)..load(),
+        child: const SettingsScreen(),
+      ),
+      AdminRoutes.profile => Builder(
+        builder: (context) {
+          final admin = context.read<AdminAuthCubit>().state.admin;
+          if (admin == null) return const SectionInProgressScreen(route: "");
+          return BlocProvider(
+            create: (_) => ProfileCubit(
+              user: admin,
+              userRepository: deps.userRepository,
+              authRepository: deps.authRepository,
+            ),
+            child: const ProfileScreen(),
+          );
+        },
       ),
       _ => SectionInProgressScreen(route: name),
     };

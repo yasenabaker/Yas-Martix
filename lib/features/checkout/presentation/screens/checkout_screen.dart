@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yas_martix/core/common/widgets/layouts/page_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/features/store/cubits/catalog_cubit/catalog_cubit.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/core/common/widgets/app_bar/custom_app_bar.dart';
 import 'package:yas_martix/core/common/widgets/empty_state/empty_state.dart';
@@ -11,7 +13,6 @@ import 'package:yas_martix/features/cart/presentation/widgets/cart_items.dart';
 import 'package:yas_martix/features/checkout/cubits/checkout_cubit/checkout_cubit.dart';
 import 'package:yas_martix/features/checkout/presentation/widgets/billing_details_card.dart';
 import 'package:yas_martix/features/checkout/presentation/widgets/place_order_button.dart';
-import 'package:yas_martix/features/personalization/cubits/address_cubit/address_cubit.dart';
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
@@ -20,10 +21,10 @@ class CheckoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cartState = context.watch<CartCubit>().state;
     final checkoutState = context.watch<CheckoutCubit>().state;
-    final address = context.watch<AddressCubit>().state.selectedAddress;
+    final catalog = context.watch<CatalogCubit>().state;
     final summary = checkoutState.summary(
       cartState.subtotal,
-      address?.country ?? "",
+      catalog is CatalogLoaded ? catalog.data.settings : const StoreSettings(),
     );
 
     return Scaffold(

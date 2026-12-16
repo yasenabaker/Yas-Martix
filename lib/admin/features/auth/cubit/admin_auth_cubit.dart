@@ -47,6 +47,11 @@ class AdminAuthCubit extends Cubit<AdminAuthState> {
 
   static const String notAdmin = "This account does not have admin access.";
 
+  /// After the Profile page saves: the header shows the new name.
+  void adminUpdated(UserModel admin) {
+    if (state.isAdmin) emit(AdminAuthState(status: state.status, admin: admin));
+  }
+
   /// Restores a saved admin session at start-up.
   Future<void> restoreSession() async {
     try {

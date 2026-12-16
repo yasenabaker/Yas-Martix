@@ -371,3 +371,18 @@ describe("media", () => {
     await assertSucceeds(deleteDoc(doc(as("boss"), "media/m1")));
   });
 });
+
+describe("settings", () => {
+  const settings = (extra = {}) => ({
+    storeName: "Yas Martix", taxRate: 14, shippingFee: 50, freeShippingOver: 1000, ...extra,
+  });
+
+  test("everyone reads the store settings; only an admin writes valid ones", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "settings/store"), settings()));
+    await assertSucceeds(getDoc(doc(guest(), "settings/store")));
+    await assertFails(setDoc(doc(as("alice"), "settings/store"), settings({ taxRate: 0 })));
+    await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ taxRate: 50 })));
+    await assertFails(setDoc(doc(as("boss"), "settings/other"), settings()));
+    await assertFails(setDoc(doc(as("boss"), "settings/store"), settings({ shippingFee: -1 })));
+  });
+});

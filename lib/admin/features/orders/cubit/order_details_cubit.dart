@@ -4,6 +4,7 @@ import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
@@ -13,6 +14,7 @@ typedef OrderDetailsArgs = ({
   CustomerRecord? customer,
   List<ProductModel> products,
   Map<String, CouponModel> coupons,
+  StoreSettings? settings,
 });
 
 class OrderDetailsState {
@@ -37,18 +39,24 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
   final CustomerRecord? customer;
   final List<ProductModel> products;
   final Map<String, CouponModel> coupons;
+  final StoreSettings? settings;
 
   OrderDetailsCubit({
     required AdminRepository adminRepository,
     required OrderModel order,
     required this.products,
     this.coupons = const {},
+    this.settings,
     this.customer,
   }) : _admin = adminRepository,
        super(OrderDetailsState(order: order));
 
-  List<PriceIssue> get priceIssues =>
-      OrderPriceCheck.check(state.order, products, coupons: coupons);
+  List<PriceIssue> get priceIssues => OrderPriceCheck.check(
+    state.order,
+    products,
+    coupons: coupons,
+    settings: settings,
+  );
 
   Future<void> changeStatus(OrderStatus status) async {
     final order = state.order;

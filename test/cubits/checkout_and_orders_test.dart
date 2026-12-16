@@ -19,7 +19,7 @@ void main() {
     test("valid coupon gives the discount", () async {
       final cubit = checkout();
       await cubit.applyCoupon(" yas10 ", subtotal: 200);
-      final summary = cubit.state.summary(200, "EG");
+      final summary = cubit.state.summary(200);
 
       expect(cubit.state.hasCoupon, isTrue);
       expect(summary.discount, 20);
@@ -33,7 +33,7 @@ void main() {
 
       expect(cubit.state.hasCoupon, isFalse);
       expect(cubit.state.couponMessage, isNotEmpty);
-      expect(cubit.state.summary(100, "EG").discount, 0);
+      expect(cubit.state.summary(100).discount, 0);
     });
 
     test(
@@ -57,10 +57,10 @@ void main() {
         expect(cubit.state.couponMessage, contains("100"));
         expect(cubit.state.hasCoupon, isFalse);
         await cubit.applyCoupon("big", subtotal: 120);
-        expect(cubit.state.summary(120, "EG").discount, 15);
-        expect(cubit.state.summary(120, "EG").couponCode, "BIG");
+        expect(cubit.state.summary(120).discount, 15);
+        expect(cubit.state.summary(120).couponCode, "BIG");
         expect(
-          cubit.state.summary(80, "EG").discount,
+          cubit.state.summary(80).discount,
           0,
           reason: "the cart fell below the minimum",
         );
@@ -70,7 +70,7 @@ void main() {
     );
 
     test("empty cart has no shipping fee", () {
-      expect(checkout().state.summary(0, "EG").total, 0);
+      expect(checkout().state.summary(0).total, 0);
     });
 
     test("payment method can be changed", () {
@@ -94,7 +94,7 @@ void main() {
     );
     final summary = CheckoutCubit(
       couponRepository: FakeCouponRepository(),
-    ).state.summary(200, "EG");
+    ).state.summary(200);
 
     test("placed order is saved first, pending, with the checkout totals "
         "and a copy of the product", () async {

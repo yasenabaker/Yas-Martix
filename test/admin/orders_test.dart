@@ -10,6 +10,7 @@ import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/product_variation_model.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
@@ -80,8 +81,9 @@ OrderModel _order({
     address: demoAddresses.first,
     paymentMethod: PaymentMethod.visa,
     subtotal: items.fold(0, (sum, i) => sum + i.totalPrice),
-    shippingFee: 10,
-    taxFee: 5,
+    // The default store settings: $5 shipping, 10% tax.
+    shippingFee: 5,
+    taxFee: items.fold<double>(0, (sum, i) => sum + i.totalPrice) * 0.1,
     status: status,
     orderDate: DateTime(2026, 12, 10),
   );
@@ -161,8 +163,8 @@ void main() {
       address: base.address,
       paymentMethod: base.paymentMethod,
       subtotal: base.subtotal,
-      shippingFee: 10,
-      taxFee: 5,
+      shippingFee: base.shippingFee,
+      taxFee: base.taxFee,
       discount: d,
       couponCode: code,
       orderDate: base.orderDate,
@@ -196,6 +198,22 @@ void main() {
     );
   });
 
+  test("shipping and tax are checked against the store settings", () {
+    const egypt = StoreSettings(taxRate: 14, shippingFee: 5);
+    final issues = OrderPriceCheck.check(_order(), [
+      _shirt,
+      _shoe,
+    ], settings: egypt);
+    expect(issues.single.message, contains("Tax"));
+    expect(
+      OrderPriceCheck.check(_order(), [
+        _shirt,
+        _shoe,
+      ], settings: const StoreSettings()),
+      isEmpty,
+    );
+  });
+
   group("OrdersCubit", () {
     late FakeAdminRepository admin;
     late OrdersCubit cubit;
@@ -220,6 +238,7 @@ void main() {
         adminRepository: admin,
         productRepository: fakeProducts([_shirt, _shoe]),
         couponRepository: fakeCoupons(),
+        settingsRepository: FakeSettingsRepository(),
       );
       await cubit.load();
     });

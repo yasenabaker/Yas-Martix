@@ -3,6 +3,7 @@ import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
 /// When an order takes stock off the shelves (SEC-05).
@@ -103,6 +104,7 @@ class OrderPriceCheck {
     OrderModel order,
     List<ProductModel> catalog, {
     Map<String, CouponModel> coupons = const {},
+    StoreSettings? settings,
   }) {
     final byId = {for (final p in catalog) p.id: p};
     final issues = <PriceIssue>[];
@@ -131,6 +133,26 @@ class OrderPriceCheck {
           "sum of the lines (\$${subtotal.toStringAsFixed(2)}).",
         ),
       );
+    }
+    if (settings != null) {
+      final shipping = settings.shippingFor(order.subtotal);
+      final tax = settings.taxFor(order.subtotal);
+      if ((shipping - order.shippingFee).abs() > 0.009) {
+        issues.add(
+          PriceIssue(
+            "Shipping is \$${order.shippingFee.toStringAsFixed(2)}; the store's "
+            "settings give \$${shipping.toStringAsFixed(2)}.",
+          ),
+        );
+      }
+      if ((tax - order.taxFee).abs() > 0.011) {
+        issues.add(
+          PriceIssue(
+            "Tax is \$${order.taxFee.toStringAsFixed(2)}; the store's "
+            "settings give \$${tax.toStringAsFixed(2)}.",
+          ),
+        );
+      }
     }
     if (order.discount > 0) {
       final coupon = coupons[order.couponCode];

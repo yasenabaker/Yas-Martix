@@ -1,3 +1,4 @@
+import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
@@ -48,10 +49,19 @@ class FirestoreShopRepository implements ShopRepository {
         ),
       ]);
       final sample = await fallback.fetchCatalog();
+      final settings = StoreSettings.fromJson(
+        (await _db.collection("settings").doc("store").get()).data(),
+      );
       final productList = results[2] as List<ProductModel>;
       if (productList.isEmpty) {
         YLoggerHelper.info("Firestore catalogue is empty: showing the sample.");
-        return sample;
+        return CatalogData(
+          categories: sample.categories,
+          brands: sample.brands,
+          products: sample.products,
+          reviews: sample.reviews,
+          settings: settings,
+        );
       }
       return CatalogData(
         categories: results[0] as List<CategoryModel>,
@@ -63,6 +73,7 @@ class FirestoreShopRepository implements ShopRepository {
           for (final b in results[3] as List<BannerModel>)
             if (b.active && b.image.isNotEmpty) b,
         ],
+        settings: settings,
       );
     } catch (error) {
       throw AppException.from(error);

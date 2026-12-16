@@ -12,6 +12,8 @@ import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/core/data/repositories/settings/settings_repository.dart';
 import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
@@ -515,6 +517,17 @@ class FakeMediaRepository implements MediaRepository {
       items.removeWhere((m) => m.id == item.id);
 }
 
+class FakeSettingsRepository implements SettingsRepository {
+  StoreSettings settings;
+  FakeSettingsRepository([this.settings = const StoreSettings()]);
+
+  @override
+  Future<StoreSettings> fetch() async => settings;
+
+  @override
+  Future<void> save(StoreSettings settings) async => this.settings = settings;
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -561,6 +574,7 @@ AdminDependencies adminTestDependencies({
   FakeCrudRepository<BannerModel>? banners,
   FakeCrudRepository<CouponModel>? coupons,
   FakeMediaRepository? media,
+  FakeSettingsRepository? settings,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -575,6 +589,7 @@ AdminDependencies adminTestDependencies({
     bannerRepository: banners ?? fakeBanners(),
     couponRepository: coupons ?? fakeCoupons(),
     mediaRepository: media ?? FakeMediaRepository(),
+    settingsRepository: settings ?? FakeSettingsRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

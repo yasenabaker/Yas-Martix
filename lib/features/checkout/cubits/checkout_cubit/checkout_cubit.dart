@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
-import 'package:yas_martix/core/helpers/pricing_calculator.dart';
+import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/utils/exceptions/app_exception.dart';
 
 part 'checkout_state.dart';
