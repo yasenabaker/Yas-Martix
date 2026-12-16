@@ -60,6 +60,7 @@ and add one line to the index.
 | TEST-01 | Overflow tests failed with the default test font | Fixed |
 | TEST-02 | `Flexible` inside a widget broke a parent `Row` | Fixed |
 | TEST-03 | Saved cart leaked from one test into the next | Fixed |
+| TEST-04 | Tests kept showing a replaced image | Fixed |
 | TOOL-05 | `dart format lib/core` touched untouched files again | Fixed |
 | ENV-01 | Flutter SDK and packages could not be downloaded | Fixed |
 | SEC-01 | The course's "Remember Me" stores the password in plain text | Avoided |
@@ -70,7 +71,9 @@ and add one line to the index.
 | SEC-06 | Console paste added the new rules beside the old ones | Fixed |
 | TOOL-06 | Flutter 3.50 marks `package:flutter/material.dart` deprecated | Open |
 | TOOL-07 | `data_table_2` 3.x is built on `material_ui`, the rest of the app is not | Pinned 2.x |
+| TOOL-08 | `flutter_launcher_icons` broke an Xcode build setting | Reverted |
 | APP-24 | Admin logo nearly invisible: the logo file names were read backwards | Fixed |
+| APP-25 | New logo (YM monogram): stacked logo too small in the login | Fixed |
 
 ---
 
@@ -206,6 +209,12 @@ and add one line to the index.
 - **Fix:** `dark ? darkAppLogo : lightAppLogo`, as the customer app's login already does; the extra "Yas-Martix" text next to it was removed because the logo already contains the name.
 - **Verify:** `ADMIN_SHOTS=1 flutter test test/admin/screenshots --update-goldens` and look at `test/admin/screenshots/out/`.
 - **Rule:** look at every new screen in both themes before committing.
+### APP-25: New logo (YM monogram)
+- **Change:** Option C of the logo study (https://claude.ai/artifact/Rm3HtT5H5wq6cry2RXUo64), chosen Dec 2026: an upright M whose middle forms a Y with a blue stem, "Yas Martix" in Space Grotesk, "ONLINE STORE" in Inter.
+- **Symptom found while applying it:** the stacked logo (mark above the name) at the login's 90 px height made "ONLINE STORE" unreadable, and it touched "Welcome Back".
+- **Fix:** the horizontal logo (mark beside the name) is the app's logo everywhere (`assets/logos/yas_martix_logo_{light,dark}.png`, 56 px high, a section gap before the title); the stacked one stays in `docs/brand/`.
+- **Files:** splash marks `assets/logos/splash_mark_{light,dark}.png`; app icon `docs/brand/app_icon.png` (+ adaptive foreground) -> `dart run flutter_launcher_icons` (then see TOOL-08); splash -> `dart run flutter_native_splash:create`; web icons and favicon in `web/`. All rendered by `tools/brand/render_logo.py`.
+- **Rule:** a logo is checked at its real size in every place it shows (login, sidebar, launcher shapes), not only in the design.
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -306,6 +315,12 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** version 3 moved to the new `material_ui` package (see TOOL-06); its `DataTableSource`, `Theme` and `Material` are different classes from `flutter/material`'s, so mixing them would also lose the app's theme.
 - **Fix:** pinned `data_table_2: ^2.6.0` (2.8.0 uses `flutter/material`). Move to 3.x in the same commit as the TOOL-06 migration.
 
+### TOOL-08: `flutter_launcher_icons` broke an Xcode build setting
+- **Symptom:** after generating the icons, `project.pbxproj` had `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon` (was `YES`), which can break the iOS build.
+- **Cause:** the tool's search-and-replace for the app icon name also matches this setting.
+- **Fix:** `git checkout -- ios/Runner.xcodeproj/project.pbxproj` after every run (the icon images are not in that file).
+- **Rule:** review the diff of every generator, not only its success message.
+
 ## TEST: tests
 
 ### TEST-01: Default test font gave false overflows
@@ -323,6 +338,11 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Cause:** the cart is now saved per user on the device; the in-memory device storage was shared by all tests in a file, so quantities kept growing.
 - **Fix:** `testDependencies()` clears the device storage before it creates `AppLocalStorage` (clearing later in `pumpApp` was too late: the storage already pointed at the old data). The growing quantity also revealed APP-23.
 - **Rule:** anything an app start reads (storage, fakes) is created fresh per test.
+### TEST-04: Tests kept showing a replaced image
+- **Symptom:** after replacing `yas_martix_logo_light.png`, test screenshots still showed the old logo.
+- **Cause:** `flutter test` copies assets to `build/unit_test_assets` and does not refresh a file replaced under the same name.
+- **Fix:** `rm -rf build/unit_test_assets` before testing after any asset change.
+- **Rule:** replacing an asset = clear that folder, then test.
 ---
 
 ## SEC: security

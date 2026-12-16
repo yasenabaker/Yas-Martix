@@ -40,13 +40,11 @@ class AdminSidebar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: YSizes.md),
           children: [
             const SizedBox(height: YSizes.lg),
-            // The logo already shows the name. The "dark" file has light
-            // letters for dark backgrounds, and the other way round.
             Align(
               alignment: Alignment.centerLeft,
               child: Image.asset(
                 dark ? YImageStrings.darkAppLogo : YImageStrings.lightAppLogo,
-                height: 64,
+                height: 52,
                 semanticLabel: "Yas-Martix",
               ),
             ),

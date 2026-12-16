@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
+import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
 import '../../helpers/fake_backend.dart';
@@ -71,9 +72,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(() => resetView(tester));
-    await tester.pumpWidget(
-      AdminApp(dependencies: adminTestDependencies()),
-    );
+    await tester.pumpWidget(AdminApp(dependencies: adminTestDependencies()));
     await settle(tester);
     await expectLater(
       find.byType(AdminApp),
@@ -82,4 +81,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
+
+  // The customer app's login, to check the logo there too.
+  for (final mode in [Brightness.light, Brightness.dark]) {
+    testWidgets("app login phone ${mode.name}", skip: !enabled, (tester) async {
+      tester.view.physicalSize = const Size(390, 844) * 3;
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.platformBrightnessTestValue = mode;
+      addTearDown(() => resetView(tester));
+      await pumpApp(
+        tester,
+        initialRoute: AppRoutes.loginScreen,
+        dependencies: testDependencies(signedIn: false),
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile("out/app_login_${mode.name}.png"),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
 }

@@ -35,6 +35,7 @@ dependencies:
 
 dev_dependencies:
   fake_cloud_firestore: ^4.5.0
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
@@ -79,14 +80,26 @@ flutter:
   #         weight: 700
 flutter_native_splash:
   color: "#FFFFFF"
-  color_dark: "#272727"
-  image: assets/logos/light-logo-removebg-preview.png
-  image_dark: assets/logos/dark-logo.png
+  color_dark: "#141821"
+  image: assets/logos/splash_mark_light.png
+  image_dark: assets/logos/splash_mark_dark.png
 
   android_12:
     color: "#FFFFFF"
-    color_dark: "#272727"
-    image: assets/logos/light-logo-removebg-preview.png
-    image_dark: assets/logos/dark-logo.png
+    color_dark: "#141821"
+    image: assets/logos/splash_mark_light.png
+    image_dark: assets/logos/splash_mark_dark.png
 
   web: false
+
+# App icon (the chosen logo, Option C). Regenerate with:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "docs/brand/app_icon.png"
+  adaptive_icon_background: "#141821"
+  adaptive_icon_foreground: "docs/brand/app_icon_foreground.png"
+  web:
+    generate: false

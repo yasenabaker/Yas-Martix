@@ -1,10 +1,10 @@
 class YImageStrings {
   YImageStrings._();
 
-  // -- App Logos
+  // -- App Logos: the mark beside the name. "dark" = for dark backgrounds
+  // (light letters), "light" = for light backgrounds. Source: docs/brand.
   static const String darkAppLogo = "assets/logos/yas_martix_logo_dark.png";
-  static const String lightAppLogo =
-      "assets/logos/yas_martix_logo_light.png";
+  static const String lightAppLogo = "assets/logos/yas_martix_logo_light.png";
 
   // -- Social Logos
   static const String google = "assets/logos/google_icon.png";

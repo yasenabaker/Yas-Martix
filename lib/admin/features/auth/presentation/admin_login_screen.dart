@@ -105,7 +105,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           dark
                               ? YImageStrings.darkAppLogo
                               : YImageStrings.lightAppLogo,
-                          height: 64,
+                          height: 56,
                         ),
                         const SizedBox(height: YSizes.spaceBtwSections),
                         Text(

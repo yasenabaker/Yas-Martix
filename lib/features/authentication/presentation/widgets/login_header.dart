@@ -15,11 +15,13 @@ class LoginHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Image(
-          height: 90,
+          height: 56,
           image: AssetImage(
             isDark ? YImageStrings.darkAppLogo : YImageStrings.lightAppLogo,
           ),
+          semanticLabel: "Yas-Martix",
         ),
+        const SizedBox(height: YSizes.spaceBtwSections),
         Text(
           YTexts.loginTitle,
           style: Theme.of(context).textTheme.headlineMedium,
