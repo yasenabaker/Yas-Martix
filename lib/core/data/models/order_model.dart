@@ -54,9 +54,16 @@ class OrderModel {
   );
 
   /// Short, readable order number from the document id, e.g. "#C5B94A".
-  String get number => id.isEmpty
-      ? ""
-      : "#${id.substring(0, id.length < 6 ? id.length : 6).toUpperCase()}";
+  /// Short id shown to people. Demo orders ("demo-order-007") share their
+  /// first letters, so they show their own number instead ("#DEMO-007").
+  String get number {
+    if (id.isEmpty) return "";
+    final demo = _demoId.firstMatch(id);
+    if (demo != null) return "#DEMO-${demo.group(1)}";
+    return "#${id.substring(0, id.length < 6 ? id.length : 6).toUpperCase()}";
+  }
+
+  static final _demoId = RegExp(r"^demo-order-(\d+)$");
 
   /// Estimated delivery is three days after the order date.
   DateTime get deliveryDate => orderDate.add(const Duration(days: 3));

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/texts/sensitive_text.dart';
+import 'package:yas_martix/core/helpers/masking.dart';
 import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -280,7 +282,13 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   /// "Label  value" lines, as in the course's side cards.
-  Widget _line(BuildContext context, String label, String value) {
+  Widget _line(
+    BuildContext context,
+    String label,
+    String value, {
+    SensitiveKind? sensitive,
+    String suffix = "",
+  }) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: YSizes.sm),
@@ -289,10 +297,14 @@ class OrderDetailsScreen extends StatelessWidget {
         children: [
           SizedBox(width: 90, child: Text(label, style: textTheme.labelLarge)),
           Expanded(
-            child: Text(
-              value.isEmpty ? "-" : value,
-              style: textTheme.bodyLarge,
-            ),
+            child: sensitive == null
+                ? Text(value.isEmpty ? "-" : value, style: textTheme.bodyLarge)
+                : SensitiveText(
+                    value,
+                    kind: sensitive,
+                    suffix: suffix,
+                    style: textTheme.bodyLarge,
+                  ),
           ),
         ],
       ),
@@ -318,10 +330,10 @@ class OrderDetailsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(user.fullName, style: textTheme.titleMedium),
-                  Text(
+                  SensitiveText(
                     user.email,
+                    kind: SensitiveKind.email,
                     style: textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -338,13 +350,19 @@ class OrderDetailsScreen extends StatelessWidget {
     final address = cubit.state.order.address;
     return _card(context, "Contact Person", [
       _line(context, "Name", user?.fullName ?? address.name),
-      _line(context, "Email", user?.email ?? ""),
+      _line(
+        context,
+        "Email",
+        user?.email ?? "",
+        sensitive: SensitiveKind.email,
+      ),
       _line(
         context,
         "Phone",
         (user?.phoneNumber.isNotEmpty ?? false)
             ? user!.phoneNumber
             : address.phoneNumber,
+        sensitive: SensitiveKind.phone,
       ),
     ]);
   }
@@ -353,8 +371,18 @@ class OrderDetailsScreen extends StatelessWidget {
     final a = state.order.address;
     return _card(context, "Shipping Address", [
       _line(context, "Name", a.name),
-      _line(context, "Phone", a.phoneNumber),
-      _line(context, "Address", a.fullAddress),
+      _line(context, "Phone", a.phoneNumber, sensitive: SensitiveKind.phone),
+      _line(
+        context,
+        "Address",
+        a.street,
+        sensitive: SensitiveKind.street,
+        suffix: [
+          a.city,
+          a.state,
+          a.country,
+        ].where((p) => p.isNotEmpty).map((p) => ", $p").join(),
+      ),
     ]);
   }
 

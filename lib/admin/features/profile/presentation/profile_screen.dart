@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/helpers/masking.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/layout/admin_breakpoints.dart';
@@ -112,7 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   textAlign: TextAlign.center,
                 ),
                 Text(
-                  user.email,
+                  Masking.email(user.email),
                   style: textTheme.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -155,7 +156,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: YSizes.spaceBtwInputFields),
                 TextField(
                   enabled: false,
-                  controller: TextEditingController(text: user.email),
+                  controller: TextEditingController(
+                    text: Masking.email(user.email),
+                  ),
                   decoration: const InputDecoration(
                     labelText: "E-Mail",
                     helperText: "The sign-in email can't be changed here.",

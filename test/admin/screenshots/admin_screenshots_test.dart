@@ -7,6 +7,8 @@ library;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/data/models/order_model.dart';
+import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/admin/admin_app.dart';
@@ -20,10 +22,10 @@ import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
 import 'package:yas_martix/admin/features/media/presentation/widgets/media_grid.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
+import '../../helpers/privacy_rects.dart';
 import '../../helpers/app_test_harness.dart';
 import '../../helpers/fake_backend.dart';
-import '../admin_screens_test.dart'
-    show adminWithData, sampleOrders, variableSample;
+import '../admin_screens_test.dart' show variableSample;
 import '../../widgets/widget_test_helpers.dart';
 
 Future<void> _loadIconFonts() async {
@@ -59,11 +61,53 @@ Future<void> _waitForPictures(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// The same customers, addresses and orders "Load demo data" adds,
+/// so the pictures show a busy store with a different face per customer.
+late DemoData _demo;
+
+FakeAdminRepository _showcaseAdmin() => FakeAdminRepository(
+  orders: _demo.orders,
+  productCount: _demo.products.length,
+  customers: [
+    for (final c in _demo.customers)
+      CustomerRecord(user: c.user, registeredAt: c.registeredAt),
+  ],
+);
+
+FakeAddressRepository _showcaseAddresses() {
+  final repo = FakeAddressRepository(withDemoAddresses: false);
+  for (final c in _demo.customers) {
+    repo.byUser[c.user.id] = [...c.addresses];
+    if (c.addresses.isNotEmpty) repo.selected[c.user.id] = c.addresses.first.id;
+  }
+  return repo;
+}
+
+/// The demo customer with the most orders, and those orders.
+(CustomerRecord, List<OrderModel>) _bestCustomer() {
+  final c =
+      (_demo.customers.toList()..sort(
+            (a, b) => _demo.orders
+                .where((o) => o.userId == b.user.id)
+                .length
+                .compareTo(
+                  _demo.orders.where((o) => o.userId == a.user.id).length,
+                ),
+          ))
+          .first;
+  return (
+    CustomerRecord(user: c.user, registeredAt: c.registeredAt),
+    _demo.orders.where((o) => o.userId == c.user.id).toList(),
+  );
+}
+
 void main() {
   final enabled = Platform.environment.containsKey("ADMIN_SHOTS");
 
   setUpAll(() async {
     if (enabled) await _loadIconFonts();
+    final catalog = await FakeShopRepository().fetchCatalog();
+    _demo = DemoData.build(catalog, now: DateTime.now());
   });
 
   const cases = {
@@ -77,6 +121,7 @@ void main() {
       testWidgets("dashboard ${entry.key} ${mode.name}", skip: !enabled, (
         tester,
       ) async {
+        debugDisableShadows = false; // real soft shadows
         tester.view.physicalSize = entry.value * 2;
         tester.view.devicePixelRatio = 2;
         addTearDown(() => resetView(tester));
@@ -84,41 +129,54 @@ void main() {
           AdminApp(
             dependencies: adminTestDependencies(
               auth: FakeAuthRepository(signedIn: true),
-              admin: adminWithData(),
+              admin: _showcaseAdmin(),
+              addresses: _showcaseAddresses(),
             ),
             themeMode: mode,
           ),
         );
         await settle(tester);
         await _waitForPictures(tester);
+        await writePrivacyRects(
+          tester,
+          "test/admin/screenshots/out/dashboard_${entry.key}_${mode.name}.png",
+        );
         await expectLater(
           find.byType(AdminApp),
           matchesGoldenFile("out/dashboard_${entry.key}_${mode.name}.png"),
         );
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
+        debugDisableShadows = true;
       });
     }
   }
 
   testWidgets("login desktop light", skip: !enabled, (tester) async {
+    debugDisableShadows = false; // real soft shadows
     tester.view.physicalSize = const Size(1440, 900) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(() => resetView(tester));
     await tester.pumpWidget(AdminApp(dependencies: adminTestDependencies()));
     await settle(tester);
     await _waitForPictures(tester);
+    await writePrivacyRects(
+      tester,
+      "test/admin/screenshots/out/login_desktop_light.png",
+    );
     await expectLater(
       find.byType(AdminApp),
       matchesGoldenFile("out/login_desktop_light.png"),
     );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+    debugDisableShadows = true;
   });
 
   // The customer app's login, to check the logo there too.
   for (final mode in [Brightness.light, Brightness.dark]) {
     testWidgets("app login phone ${mode.name}", skip: !enabled, (tester) async {
+      debugDisableShadows = false; // real soft shadows
       tester.view.physicalSize = const Size(390, 844) * 3;
       tester.view.devicePixelRatio = 3;
       tester.platformDispatcher.platformBrightnessTestValue = mode;
@@ -128,12 +186,17 @@ void main() {
         initialRoute: AppRoutes.loginScreen,
         dependencies: testDependencies(signedIn: false),
       );
+      await writePrivacyRects(
+        tester,
+        "test/admin/screenshots/out/app_login_${mode.name}.png",
+      );
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile("out/app_login_${mode.name}.png"),
       );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
+      debugDisableShadows = true;
     });
   }
 
@@ -170,6 +233,7 @@ void main() {
         final name =
             "${page.split("/").where((p) => p.isNotEmpty).join("_")}_${size.key}_${mode.name}";
         testWidgets(name, skip: !enabled, (tester) async {
+          debugDisableShadows = false; // real soft shadows
           tester.view.physicalSize = size.value * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(() => resetView(tester));
@@ -179,7 +243,8 @@ void main() {
             AdminApp(
               dependencies: adminTestDependencies(
                 auth: FakeAuthRepository(signedIn: true),
-                admin: adminWithData(),
+                admin: _showcaseAdmin(),
+                addresses: _showcaseAddresses(),
                 media: FakeMediaRepository(
                   canUpload: true,
                   // The same pictures "Load demo data" adds.
@@ -276,14 +341,14 @@ void main() {
                     : page == AdminRoutes.createBanner
                     ? (item: null, targets: BannerTargets.fixed)
                     : page == AdminRoutes.customerDetails
-                    ? (
-                        customer: adminWithData().customers.first,
-                        orders: sampleOrders().take(6).toList(),
-                      )
+                    ? (customer: _bestCustomer().$1, orders: _bestCustomer().$2)
                     : page == AdminRoutes.orderDetails
                     ? (
-                        order: sampleOrders()[1],
-                        customer: adminWithData().customers.first,
+                        order: _bestCustomer().$2.firstWhere(
+                          (OrderModel o) => o.items.length > 1,
+                          orElse: () => _bestCustomer().$2.first,
+                        ),
+                        customer: _bestCustomer().$1,
                         products: sample.products,
                         coupons: const <String, CouponModel>{},
                         settings: null,
@@ -311,6 +376,10 @@ void main() {
             for (var i = 0; i < 8; i++) {
               await tester.pump(const Duration(milliseconds: 100));
             }
+            await writePrivacyRects(
+              tester,
+              "test/admin/screenshots/out/${name}_loading.png",
+            );
             await expectLater(
               find.byType(AdminApp),
               matchesGoldenFile("out/${name}_loading.png"),
@@ -326,6 +395,10 @@ void main() {
             await settle(tester);
           }
           await _waitForPictures(tester);
+          await writePrivacyRects(
+            tester,
+            "test/admin/screenshots/out/$name.png",
+          );
           await expectLater(
             find.byType(AdminApp),
             matchesGoldenFile("out/$name.png"),
@@ -338,6 +411,10 @@ void main() {
             await tester.tap(tile);
             await settle(tester);
             await _waitForPictures(tester);
+            await writePrivacyRects(
+              tester,
+              "test/admin/screenshots/out/${name}_details.png",
+            );
             await expectLater(
               find.byType(AdminApp),
               matchesGoldenFile("out/${name}_details.png"),
@@ -349,6 +426,10 @@ void main() {
             );
             await settle(tester);
             await _waitForPictures(tester);
+            await writePrivacyRects(
+              tester,
+              "test/admin/screenshots/out/${name}_picker.png",
+            );
             await expectLater(
               find.byType(AdminApp),
               matchesGoldenFile("out/${name}_picker.png"),
@@ -356,6 +437,7 @@ void main() {
           }
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 5));
+          debugDisableShadows = true;
         });
       }
     }

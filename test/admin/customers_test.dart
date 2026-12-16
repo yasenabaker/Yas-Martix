@@ -97,12 +97,24 @@ void main() {
     await settle(tester);
     expect(find.text("Sara Ali"), findsOneWidget);
     expect(find.byTooltip("Delete"), findsNothing);
+    // Contact details stay masked in the table.
+    expect(find.text("omar@mail.com"), findsNothing);
+    expect(find.text("om••••@•••.com"), findsOneWidget);
+    expect(find.text(demoUser.phoneNumber), findsNothing);
     await tester.tap(find.byTooltip("View").first);
     await settle(tester);
     expect(find.text("Customer Information"), findsOneWidget);
     expect(find.text("Shipping Address"), findsOneWidget);
     expect(find.text("No saved addresses"), findsOneWidget);
     expect(find.textContaining("Total Spent"), findsOneWidget);
+    // The phone shows only when the admin asks for it.
+    expect(find.text(demoUser.phoneNumber), findsNothing);
+    final eye = find.byTooltip("Show");
+    expect(eye, findsWidgets);
+    await tester.ensureVisible(eye.last);
+    await tester.tap(eye.last);
+    await tester.pump();
+    expect(find.text(demoUser.phoneNumber), findsOneWidget);
     // An order opens its details page, as in the course.
     final first = find.bySemanticsLabel(RegExp("^Open order"));
     expect(first, findsWidgets);

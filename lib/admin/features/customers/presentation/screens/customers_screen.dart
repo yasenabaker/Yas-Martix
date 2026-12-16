@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/helpers/masking.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -70,8 +71,10 @@ class CustomersScreen extends StatelessWidget {
               ],
             ),
           ),
-          DataCell(Text(c.user.email, overflow: TextOverflow.ellipsis)),
-          DataCell(Text(c.user.phoneNumber)),
+          DataCell(
+            Text(Masking.email(c.user.email), overflow: TextOverflow.ellipsis),
+          ),
+          DataCell(Text(Masking.phone(c.user.phoneNumber))),
           DataCell(Text("${cubit.ordersOf(c).length}")),
           DataCell(Text(cubit.spentBy(c).asPrice)),
           DataCell(

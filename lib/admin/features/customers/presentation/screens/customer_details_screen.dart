@@ -14,7 +14,9 @@ import 'package:yas_martix/admin/features/dashboard/presentation/widgets/recent_
 import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/common/widgets/texts/sensitive_text.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
+import 'package:yas_martix/core/helpers/masking.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/extensions/price_extension.dart';
 import 'package:yas_martix/core/helpers/app_image.dart';
@@ -92,7 +94,13 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
       );
 
   /// "Label" on the left, value on the right, as in the course.
-  static Widget _line(BuildContext context, String label, String value) {
+  static Widget _line(
+    BuildContext context,
+    String label,
+    String value, {
+    SensitiveKind? sensitive,
+    String suffix = "",
+  }) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: YSizes.spaceBtwItems),
@@ -101,10 +109,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
         children: [
           SizedBox(width: 140, child: Text(label, style: textTheme.labelLarge)),
           Expanded(
-            child: Text(
-              value.isEmpty ? "-" : value,
-              style: textTheme.bodyLarge,
-            ),
+            child: sensitive == null
+                ? Text(value.isEmpty ? "-" : value, style: textTheme.bodyLarge)
+                : SensitiveText(
+                    value,
+                    kind: sensitive,
+                    suffix: suffix,
+                    style: textTheme.bodyLarge,
+                  ),
           ),
         ],
       ),
@@ -133,10 +145,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                   style: textTheme.titleLarge,
                   overflow: TextOverflow.ellipsis,
                 ),
-                Text(
+                SensitiveText(
                   user.email,
+                  kind: SensitiveKind.email,
                   style: textTheme.bodyMedium,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -149,7 +161,12 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
         builder: (context, state) =>
             _line(context, "Country", _default(state)?.country ?? ""),
       ),
-      _line(context, "Phone Number", user.phoneNumber),
+      _line(
+        context,
+        "Phone Number",
+        user.phoneNumber,
+        sensitive: SensitiveKind.phone,
+      ),
       const Divider(height: YSizes.spaceBtwSections),
       _line(
         context,
@@ -197,15 +214,21 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
         else ...[
           _line(context, "Name", a.name),
           _line(context, "Country", a.country),
-          _line(context, "Phone Number", a.phoneNumber),
+          _line(
+            context,
+            "Phone Number",
+            a.phoneNumber,
+            sensitive: SensitiveKind.phone,
+          ),
           _line(
             context,
             "Address",
-            [
-              a.street,
+            a.street,
+            sensitive: SensitiveKind.street,
+            suffix: [
               a.city,
-              "${a.state} ${a.postalCode}".trim(),
-            ].where((p) => p.isNotEmpty).join(", "),
+              a.state,
+            ].where((p) => p.isNotEmpty).map((p) => ", $p").join(),
           ),
           if (others > 0)
             Text(

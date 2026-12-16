@@ -99,6 +99,9 @@ and add one line to the index.
 | SEC-10 | An account with an unverified email could place orders | Fixed (rules) |
 | SEC-11 | Console publish: a JavaScript `replace` doubled the rules text | Caught before publishing |
 | SEC-12 | Cloudinary unsigned preset is open to anyone who reads the web app | Open — settings to apply (see entry) |
+| SEC-13 | Customer emails, phones and streets shown in full in the admin panel and screenshots | Fixed |
+| UI-03 | Every demo order showed the same number "#DEMO-O" | Fixed |
+| TOOL-06 | Screenshots: first onboarding animation empty, shadows drawn as black rings, payment sheet not opened | Fixed |
 | APP-47 | An address was deleted with one tap, no question | Fixed |
 
 ---
@@ -676,6 +679,23 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
   - Incoming transformation: `c_limit,w_2000,h_2000`.
   - Folder: `yas-martix`.
 - **Fully closing it** needs signed uploads from a server (Cloud Functions on Blaze).
+
+### SEC-13: Personal data shown in full in the admin panel
+- **Risk:** Anyone looking at the screen, a screen share or a screenshot saw every customer's email, phone number and street.
+- **Fix:** `SensitiveText` and `Masking` (`lib/core/helpers/masking.dart`). The customers table always shows `ya••••@•••.com` and `••••••••678`. Customer and order details show them masked with an eye button to reveal one field when the admin really needs it (to call about an order). Streets are hidden; city and country stay readable. The admin's own email is masked in the header and profile too.
+- **Screenshots:** the screenshot tests write a `.json` beside each picture with every email, phone, street or masked value on screen (`test/helpers/privacy_rects.dart`), and `tools/screenshots/build_mostaql_set.py` blurs them. The store's own public contact (support@, privacy@) stays.
+- **Verify:** `test/core/masking_test.dart`, `customers_test.dart` "open a customer from the table".
+
+### UI-03: Demo orders all showed "#DEMO-O"
+- **Cause:** The number is the first 6 letters of the id, and every demo id starts with `demo-order-`.
+- **Fix:** Demo ids show their own number, `#DEMO-001`. Real ids are unchanged.
+- **Verify:** `demo_data_test.dart` "every demo order shows its own number".
+
+### TOOL-06: Screenshot fixes
+- The first onboarding Lottie carries 27 embedded pictures; the engine needs about 10 s of real time to decode them, so the shot now waits in real time (`_waitForLottie`). On a real phone it shows normally.
+- Tests draw shadows as solid black outlines by default; screenshot tests now set `debugDisableShadows = false` inside each test and restore it at the end.
+- The admin shots now use the same 12 demo customers, addresses and orders as "Load demo data".
+- The phone set covers 34 screens (sign up, verify email, addresses, payment sheet, coupons, notifications, privacy, terms...).
 
 ### APP-47: An address was deleted with one tap
 - **Fix:** "Delete address?" asks first, with the name and city. Cancel keeps the address.

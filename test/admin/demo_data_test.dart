@@ -14,6 +14,14 @@ import '../helpers/fake_backend.dart';
 import '../widgets/widget_test_helpers.dart';
 
 void main() {
+  test("every demo order shows its own number", () async {
+    final catalog = await FakeShopRepository().fetchCatalog();
+    final demo = DemoData.build(catalog, now: DateTime(2026, 12, 16));
+    final numbers = {for (final o in demo.orders) o.number};
+    expect(numbers.length, demo.orders.length);
+    expect(numbers, contains("#DEMO-001"));
+  });
+
   test("demo products, banners and pictures are complete", () async {
     final catalog = await FakeShopRepository().fetchCatalog();
     final demo = DemoData.build(catalog, now: DateTime(2026, 12, 16));
