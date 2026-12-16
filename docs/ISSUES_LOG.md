@@ -84,6 +84,7 @@ and add one line to the index.
 | APP-33 | Table rows touching; buttons and chips not in Inter | Fixed |
 | APP-34 | Orders: the course never checks prices or touches stock | Improved |
 | SEC-07 | Promo codes were written in the app (anyone could read them) | Fixed |
+| APP-35 | Media library on Cloudinary (Firebase Storage needs the paid plan) | Done (needs setup) |
 
 ---
 
@@ -277,6 +278,15 @@ and add one line to the index.
 - **Fix:** Coupons page in the admin: code, percent (≤ 90%) or fixed amount, minimum order, end date, active, and how many orders used it. Codes live at `coupons/{CODE}`: the app reads only the code the customer types (`get`), never the list (`list` is admin only). The discount is worked out again from the code at every total, so it drops to 0 if the cart falls below the minimum. Orders keep the `couponCode`.
 - **Check:** the Orders price check (APP-34) now also flags a discount without a code, an unknown code, or a discount that isn't what the code gives.
 - **Open:** a per-customer or total use limit needs a counter the customer would write; left out until there is server code.
+
+### APP-35: Media library on Cloudinary
+- **Course:** Firebase Storage, which needs the paid Blaze plan.
+- **Here:** pictures go to Cloudinary (free plan) with an *unsigned upload preset*; a record of each goes to Firestore `media/{id}` (admin only; the rules accept only `https://res.cloudinary.com/...` links up to 5 MB). Folders: products, categories, brands, banners, users. Several files at once; each is checked first (JPG, PNG, WebP, ≤ 5 MB) and a bad one doesn't stop the others. Every picture field in the panel now has two tabs: **Media library** (that folder's uploads) and **App images** (bundled).
+- **Setup (Tikno, once):**
+  1. Free account at cloudinary.com → note the *Cloud name*.
+  2. Settings → Upload → Upload presets → Add: *Signing mode: Unsigned*, folder `yas-martix`, allowed formats `jpg,png,webp`, max file size 5 MB. Note its name.
+  3. Run/build with `--dart-define=CLOUDINARY_CLOUD_NAME=<cloud> --dart-define=CLOUDINARY_UPLOAD_PRESET=<preset>`.
+- **Security:** the API secret is never in the app. "Remove" takes a picture out of the library only; deleting the file on Cloudinary needs the secret, so it's done in the Cloudinary console. An unsigned preset lets anyone who finds it upload into that folder; the limits above keep that small.
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).

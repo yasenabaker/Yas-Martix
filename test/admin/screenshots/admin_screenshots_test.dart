@@ -13,6 +13,7 @@ import 'package:yas_martix/admin/admin_app.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
@@ -134,6 +135,7 @@ void main() {
     AdminRoutes.createBanner,
     AdminRoutes.coupons,
     AdminRoutes.createCoupon,
+    AdminRoutes.media,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -155,6 +157,30 @@ void main() {
               dependencies: adminTestDependencies(
                 auth: FakeAuthRepository(signedIn: true),
                 admin: adminWithData(),
+                media: FakeMediaRepository(
+                  canUpload: true,
+                  items: [
+                    for (final (i, path) in const [
+                      "assets/images/products/NikeAirMax.png",
+                      "assets/images/products/NikeWildhorse.png",
+                      "assets/images/products/leather_jacket_1.png",
+                      "assets/images/banners/banner_2.jpg",
+                      "assets/icons/brands/nike.png",
+                      "assets/icons/brands/zara-logo.png",
+                    ].indexed)
+                      MediaModel(
+                        id: "m$i",
+                        url: path,
+                        folder: i < 3
+                            ? MediaFolder.products
+                            : i == 3
+                            ? MediaFolder.banners
+                            : MediaFolder.brands,
+                        name: path.split("/").last,
+                        bytes: 180000 + i * 9000,
+                      ),
+                  ],
+                ),
                 coupons: fakeCoupons([
                   const CouponModel(
                     code: "YAS10",

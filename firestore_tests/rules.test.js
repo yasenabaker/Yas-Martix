@@ -353,3 +353,21 @@ describe("coupons", () => {
     await assertSucceeds(setDoc(doc(as("boss"), "coupons/MINUS15"), coupon({ type: "fixed", value: 150 })));
   });
 });
+
+describe("media", () => {
+  const media = (extra = {}) => ({
+    url: "https://res.cloudinary.com/demo/image/upload/v1/yas-martix/products/shoe.png",
+    folder: "products", name: "shoe.png", bytes: 120000, width: 800, height: 800, ...extra,
+  });
+
+  test("only an admin lists and adds Cloudinary links", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "media/m1"), media()));
+    await assertSucceeds(getDocs(collection(as("boss"), "media")));
+    await assertFails(getDocs(collection(as("alice"), "media")));
+    await assertFails(setDoc(doc(as("alice"), "media/m2"), media()));
+    await assertFails(setDoc(doc(as("boss"), "media/m3"), media({ url: "https://evil.example/x.png" })));
+    await assertFails(setDoc(doc(as("boss"), "media/m3"), media({ bytes: 9000000 })));
+    await assertFails(updateDoc(doc(as("boss"), "media/m1"), { name: "x" }));
+    await assertSucceeds(deleteDoc(doc(as("boss"), "media/m1")));
+  });
+});

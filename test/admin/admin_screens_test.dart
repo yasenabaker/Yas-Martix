@@ -181,10 +181,10 @@ void main() {
           admin: adminWithData(),
         ),
       );
-      await tester.tap(find.text("Media"));
+      await tester.tap(find.text("Profile"));
       await settle(tester);
       expect(find.text("Dashboard  /  "), findsNothing);
-      expect(find.text("Media"), findsWidgets);
+      expect(find.text("Profile"), findsWidgets);
       expect(find.text("This section is being built"), findsOneWidget);
 
       await tester.tap(find.text("Logout"));
@@ -245,7 +245,8 @@ void main() {
           "login": (false, FakeAdminRepository.new, null),
           "dashboard, empty store": (true, FakeAdminRepository.new, null),
           "dashboard with orders": (true, adminWithData, null),
-          "section page": (true, adminWithData, AdminRoutes.media),
+          "section page": (true, adminWithData, AdminRoutes.profile),
+          "media": (true, adminWithData, AdminRoutes.media),
           "coupons": (true, adminWithData, AdminRoutes.coupons),
           "create coupon": (true, adminWithData, AdminRoutes.createCoupon),
           "customers": (true, adminWithData, AdminRoutes.customers),

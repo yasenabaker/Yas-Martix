@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -9,6 +11,8 @@ import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
@@ -472,6 +476,45 @@ FakeCrudRepository<CouponModel> fakeCoupons([List<CouponModel>? items]) =>
       withId: (c, id, at) => c.copyWith(createdAt: at),
     );
 
+/// The Media library in memory. Uploaded files get a bundled picture as
+/// their "link", so tests show real images without the network.
+class FakeMediaRepository implements MediaRepository {
+  @override
+  bool canUpload;
+  final List<MediaModel> items;
+  int _next = 1;
+
+  FakeMediaRepository({this.canUpload = false, List<MediaModel>? items})
+    : items = items ?? [];
+
+  @override
+  Future<List<MediaModel>> fetchAll() async => [...items];
+
+  @override
+  Future<MediaModel> upload({
+    required Uint8List bytes,
+    required String name,
+    required MediaFolder folder,
+  }) async {
+    final problem = MediaRepository.problemWith(name, bytes.length);
+    if (problem != null) throw AppException(problem);
+    final item = MediaModel(
+      id: "m${_next++}",
+      url: "assets/images/products/NikeAirMax.png",
+      folder: folder,
+      name: name,
+      bytes: bytes.length,
+      createdAt: DateTime(2026, 12, 16),
+    );
+    items.insert(0, item);
+    return item;
+  }
+
+  @override
+  Future<void> remove(MediaModel item) async =>
+      items.removeWhere((m) => m.id == item.id);
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -517,6 +560,7 @@ AdminDependencies adminTestDependencies({
   FakeAddressRepository? addresses,
   FakeCrudRepository<BannerModel>? banners,
   FakeCrudRepository<CouponModel>? coupons,
+  FakeMediaRepository? media,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -530,6 +574,7 @@ AdminDependencies adminTestDependencies({
     addressRepository: addresses ?? FakeAddressRepository(),
     bannerRepository: banners ?? fakeBanners(),
     couponRepository: coupons ?? fakeCoupons(),
+    mediaRepository: media ?? FakeMediaRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

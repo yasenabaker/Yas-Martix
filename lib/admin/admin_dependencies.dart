@@ -9,6 +9,7 @@ import 'package:yas_martix/core/data/repositories/admin/crud_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
 import 'package:yas_martix/core/utils/local_storage/app_local_storage.dart';
@@ -25,6 +26,7 @@ class AdminDependencies {
   final AddressRepository addressRepository;
   final CrudRepository<BannerModel> bannerRepository;
   final CrudRepository<CouponModel> couponRepository;
+  final MediaRepository mediaRepository;
   final AppLocalStorage localStorage;
 
   /// The bundled catalogue offered by "Import sample catalogue".
@@ -40,6 +42,7 @@ class AdminDependencies {
     required this.addressRepository,
     required this.bannerRepository,
     required this.couponRepository,
+    required this.mediaRepository,
     required this.localStorage,
     required this.sampleCatalog,
   });
@@ -70,6 +73,7 @@ class AdminDependencies {
       fromJson: BannerModel.fromJson,
     ),
     couponRepository: FirestoreCouponAdminRepository(),
+    mediaRepository: CloudinaryMediaRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: LocalShopRepository(),
   );

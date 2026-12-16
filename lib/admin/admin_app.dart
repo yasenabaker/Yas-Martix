@@ -37,7 +37,10 @@ import 'package:yas_martix/admin/features/products/presentation/screens/product_
 import 'package:yas_martix/admin/features/products/presentation/screens/products_screen.dart';
 import 'package:yas_martix/admin/features/shared/section_in_progress_screen.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
+import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
+import 'package:yas_martix/admin/features/media/presentation/screens/media_screen.dart';
 
 /// The Yas-Martix admin panel (Flutter web).
 class AdminApp extends StatelessWidget {
@@ -53,42 +56,46 @@ class AdminApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deps = dependencies;
-    return BlocProvider(
-      create: (_) => AdminAuthCubit(
-        authRepository: deps.authRepository,
-        userRepository: deps.userRepository,
-        adminRepository: deps.adminRepository,
-        localStorage: deps.localStorage,
-      )..restoreSession(),
-      child: BlocBuilder<AdminAuthCubit, AdminAuthState>(
-        // Rebuild only when access changes, so the right pages open:
-        // the login screen or the panel.
-        buildWhen: (previous, current) =>
-            previous.isAdmin != current.isAdmin ||
-            (previous.status == AdminAuthStatus.checking) !=
-                (current.status == AdminAuthStatus.checking),
-        builder: (context, auth) {
-          if (auth.status == AdminAuthStatus.checking) {
+    // Every image field in the panel can pick from the Media library.
+    return RepositoryProvider<MediaRepository>.value(
+      value: deps.mediaRepository,
+      child: BlocProvider(
+        create: (_) => AdminAuthCubit(
+          authRepository: deps.authRepository,
+          userRepository: deps.userRepository,
+          adminRepository: deps.adminRepository,
+          localStorage: deps.localStorage,
+        )..restoreSession(),
+        child: BlocBuilder<AdminAuthCubit, AdminAuthState>(
+          // Rebuild only when access changes, so the right pages open:
+          // the login screen or the panel.
+          buildWhen: (previous, current) =>
+              previous.isAdmin != current.isAdmin ||
+              (previous.status == AdminAuthStatus.checking) !=
+                  (current.status == AdminAuthStatus.checking),
+          builder: (context, auth) {
+            if (auth.status == AdminAuthStatus.checking) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: YAppTheme.lightTheme,
+                home: const Scaffold(body: AdminLoader()),
+              );
+            }
             return MaterialApp(
+              key: ValueKey(auth.isAdmin),
+              title: "Yas-Martix Admin",
               debugShowCheckedModeBanner: false,
-              theme: YAppTheme.lightTheme,
-              home: const Scaffold(body: AdminLoader()),
+              themeMode: themeMode,
+              theme: _brand(YAppTheme.lightTheme),
+              darkTheme: _brand(YAppTheme.darkTheme),
+              initialRoute: auth.isAdmin
+                  ? AdminRoutes.dashboard
+                  : AdminRoutes.login,
+              onGenerateRoute: (settings) =>
+                  _route(settings, isAdmin: auth.isAdmin, deps: deps),
             );
-          }
-          return MaterialApp(
-            key: ValueKey(auth.isAdmin),
-            title: "Yas-Martix Admin",
-            debugShowCheckedModeBanner: false,
-            themeMode: themeMode,
-            theme: _brand(YAppTheme.lightTheme),
-            darkTheme: _brand(YAppTheme.darkTheme),
-            initialRoute: auth.isAdmin
-                ? AdminRoutes.dashboard
-                : AdminRoutes.login,
-            onGenerateRoute: (settings) =>
-                _route(settings, isAdmin: auth.isAdmin, deps: deps),
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -310,6 +317,10 @@ class AdminApp extends StatelessWidget {
           );
         },
         child: const CouponFormScreen(),
+      ),
+      AdminRoutes.media => BlocProvider(
+        create: (_) => MediaCubit(repository: deps.mediaRepository)..load(),
+        child: const MediaScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };
