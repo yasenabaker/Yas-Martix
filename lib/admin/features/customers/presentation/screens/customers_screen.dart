@@ -27,6 +27,7 @@ class CustomersScreen extends StatelessWidget {
     return AdminLayout(
       route: AdminRoutes.customers,
       child: AdminListTable<CustomerRecord, CustomersCubit>(
+        imagesOf: (c) => [c.user.image],
         createLabel: "",
         onCreate: null,
         canDelete: false,

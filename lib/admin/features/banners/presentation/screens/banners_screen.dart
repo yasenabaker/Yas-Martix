@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +11,6 @@ import 'package:yas_martix/admin/core/widgets/admin_colors.dart';
 import 'package:yas_martix/admin/features/banners/cubit/banners_cubit.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// Banners table (course video 110).
 class BannersScreen extends StatelessWidget {
@@ -33,6 +33,7 @@ class BannersScreen extends StatelessWidget {
     return AdminLayout(
       route: AdminRoutes.banners,
       child: AdminListTable<BannerModel, BannersCubit>(
+        imagesOf: (b) => [b.image],
         createLabel: "Create New Banner",
         onCreate: () => _openForm(context),
         onEdit: (item) => _openForm(context, item),
@@ -53,10 +54,7 @@ class BannersScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: Image(
-                    image: AppImage.provider(item.image),
-                    fit: BoxFit.cover,
-                  ),
+                  child: AppPicture(item.image, fit: BoxFit.cover),
                 ),
               ),
             ),

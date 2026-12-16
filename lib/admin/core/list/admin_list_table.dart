@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/layout/admin_breakpoints.dart';
@@ -79,6 +80,10 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
   /// False hides the delete buttons and the row ticks' delete action.
   final bool canDelete;
 
+  /// The pictures a row shows; they start loading as soon as the list
+  /// arrives, so rows appear with their pictures (ISSUES_LOG UI-02).
+  final Iterable<String> Function(T item)? imagesOf;
+
   const AdminListTable({
     super.key,
     required this.createLabel,
@@ -94,6 +99,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
     this.editTooltip = "Edit",
     this.editIcon = Iconsax.edit,
     this.canDelete = true,
+    this.imagesOf,
   });
 
   Future<void> _delete(BuildContext context, List<T> items) async {
@@ -131,10 +137,16 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
     return AdminCard(
       child: BlocConsumer<C, ListState<T>>(
         listenWhen: (previous, current) =>
-            current.errorMessage.isNotEmpty &&
-            current.errorMessage != previous.errorMessage,
-        listener: (context, state) =>
-            YLoaders.error(context, "Oh snap!", message: state.errorMessage),
+            (current.errorMessage.isNotEmpty &&
+                current.errorMessage != previous.errorMessage) ||
+            (previous.isLoading && !current.isLoading),
+        listener: (context, state) {
+          if (state.errorMessage.isNotEmpty) {
+            YLoaders.error(context, "Oh snap!", message: state.errorMessage);
+          } else if (imagesOf != null) {
+            AppPicture.preload(context, state.all.expand(imagesOf!));
+          }
+        },
         builder: (context, state) {
           final selected = state.visible
               .where((i) => state.selectedIds.contains(cubit.idOf(i)))

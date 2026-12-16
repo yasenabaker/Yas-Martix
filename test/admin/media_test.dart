@@ -7,6 +7,7 @@ import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 
 import '../helpers/app_test_harness.dart';
 import '../helpers/fake_backend.dart';
+import '../helpers/ui_checks.dart';
 import 'admin_screens_test.dart' show close, pumpAdmin;
 
 final _png = Uint8List(1000);
@@ -120,6 +121,7 @@ void main() {
     await tester.tap(find.text("Choose image"));
     await settle(tester);
     expect(find.text("Media library"), findsOneWidget);
+    expect(uiProblems(tester), isEmpty);
     await tester.tap(find.bySemanticsLabel("nike-new.png"));
     await settle(tester);
     await tester.tap(find.text("Add"));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/layout/admin_layout.dart';
@@ -10,7 +11,6 @@ import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// Create and edit a banner (course video 111): picture, where a tap
 /// leads (any brand or category too), active.
@@ -112,10 +112,7 @@ class _BannerFormScreenState extends State<BannerFormScreen> {
                                     Text("Choose image (16:9)"),
                                   ],
                                 )
-                              : Image(
-                                  image: AppImage.provider(_image),
-                                  fit: BoxFit.cover,
-                                ),
+                              : AppPicture(_image, fit: BoxFit.cover),
                         ),
                       ),
                     ),

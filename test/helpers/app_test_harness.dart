@@ -6,6 +6,7 @@ import 'package:yas_martix/core/navigation/app_routes.dart';
 import 'package:yas_martix/core/app/app_dependencies.dart';
 
 import 'fake_backend.dart';
+import 'ui_checks.dart';
 
 /// A screen size the app must support.
 class TestDevice {
@@ -98,6 +99,7 @@ Future<List<String>> pumpScreen(
     await settle(tester);
     await screen.afterOpen?.call(tester);
     await settle(tester);
+    errors.addAll(uiProblems(tester));
 
     final exception = tester.takeException();
     if (exception != null) errors.add(exception.toString().split("\n").first);

@@ -141,6 +141,8 @@ void main() {
     AdminRoutes.media,
     AdminRoutes.profile,
     AdminRoutes.settings,
+    AdminRoutes.pages,
+    AdminRoutes.editPage,
   ]) {
     for (final size in {
       "desktop": const Size(1440, 900),
@@ -264,7 +266,9 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page == AdminRoutes.createCoupon
+                arguments: page == AdminRoutes.editPage
+                    ? "shipping"
+                    : page == AdminRoutes.createCoupon
                     ? (item: null, existing: const <CouponModel>[])
                     : page == AdminRoutes.createBanner
                     ? (item: null, targets: BannerTargets.fixed)

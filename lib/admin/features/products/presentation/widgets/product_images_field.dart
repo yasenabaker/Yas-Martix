@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/media/image_picker_dialog.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// "Product Thumbnail" (course video 101): one picture, picked from the
 /// media sheet. The product keeps one list of pictures, the thumbnail
@@ -53,7 +53,7 @@ class ProductThumbnailField extends StatelessWidget {
           ),
           child: thumbnail == null
               ? const Icon(Iconsax.image, size: 64, color: YAppColors.darkGrey)
-              : Image(image: AppImage.provider(thumbnail)),
+              : AppPicture(thumbnail),
         ),
         const SizedBox(height: YSizes.spaceBtwItems),
         Semantics(
@@ -201,7 +201,7 @@ class _Tile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
                 border: Border.all(color: YAppColors.grey),
               ),
-              child: Image(image: AppImage.provider(path), fit: BoxFit.contain),
+              child: AppPicture(path, fit: BoxFit.contain),
             ),
           ),
         ),

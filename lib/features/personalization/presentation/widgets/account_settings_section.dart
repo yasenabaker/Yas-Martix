@@ -6,7 +6,7 @@ import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 import 'package:yas_martix/core/navigation/app_routes.dart';
 
-/// Addresses, cart, orders and the items planned for the next version.
+/// Addresses, cart, orders, payments, coupons, notifications, privacy.
 class AccountSettingsSection extends StatelessWidget {
   const AccountSettingsSection({super.key});
 
@@ -14,10 +14,6 @@ class AccountSettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     void open(String route) =>
         YHelperFunctions.navigateToScreen(context, route);
-    void comingSoon(String feature) => YHelperFunctions.showSnackBar(
-      context,
-      "$feature is coming in the next version",
-    );
 
     return Column(
       children: [
@@ -46,28 +42,28 @@ class AccountSettingsSection extends StatelessWidget {
           onTap: () => open(AppRoutes.order),
         ),
         SettingsMenuTile(
-          title: "Bank Account",
-          subTitle: "Withdraw balance to registered bank account",
-          icon: Iconsax.bank,
-          onTap: () => comingSoon("Bank Account"),
+          title: "Payment Methods",
+          subTitle: "The ways you can pay at checkout",
+          icon: Iconsax.card,
+          onTap: () => open(AppRoutes.paymentMethods),
         ),
         SettingsMenuTile(
           title: "My Coupons",
-          subTitle: "List of all the discounted coupons",
+          subTitle: "Promo codes you used and how to apply one",
           icon: Iconsax.discount_shape,
-          onTap: () => comingSoon("My Coupons"),
+          onTap: () => open(AppRoutes.myCoupons),
         ),
         SettingsMenuTile(
           title: "Notifications",
-          subTitle: "Set any kind of notifications message",
+          subTitle: "Choose the messages you want",
           icon: Iconsax.notification,
-          onTap: () => comingSoon("Notifications"),
+          onTap: () => open(AppRoutes.notifications),
         ),
         SettingsMenuTile(
           title: "Account Privacy",
-          subTitle: "Manage data usage and connected accounts",
+          subTitle: "Your data, privacy policy and terms",
           icon: Iconsax.security_card,
-          onTap: () => comingSoon("Account Privacy"),
+          onTap: () => open(AppRoutes.accountPrivacy),
         ),
       ],
     );

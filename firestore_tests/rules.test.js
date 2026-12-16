@@ -400,6 +400,19 @@ describe("settings", () => {
   });
 });
 
+describe("store pages", () => {
+  test("everyone reads; only an admin writes the five pages", async () => {
+    const page = { title: "Privacy Policy", body: "# What we collect\nYour name and address." };
+    await assertSucceeds(setDoc(doc(as("boss"), "pages/privacy"), page));
+    await assertSucceeds(getDoc(doc(guest(), "pages/privacy")));
+    await assertFails(setDoc(doc(as("alice"), "pages/privacy"), page));
+    await assertFails(setDoc(doc(as("boss"), "pages/blog"), page));
+    await assertFails(setDoc(doc(as("boss"), "pages/terms"), { ...page, title: "" }));
+    await assertFails(setDoc(doc(as("boss"), "pages/terms"), { ...page, extra: 1 }));
+    await assertFails(setDoc(doc(as("boss"), "pages/terms"), { ...page, body: "x".repeat(20001) }));
+  });
+});
+
 describe("demo data", () => {
   const demoUser = { firstName: "Mona", lastName: "Adel", userName: "mona", email: "mona@demo.yasmartix.com",
     phoneNumber: "01012345678", createdAt: new Date(2026, 10, 1), isDemo: true };
@@ -419,6 +432,29 @@ describe("demo data", () => {
     await assertSucceeds(getDocs(query(collection(boss, "orders"), where("isDemo", "==", true))));
     await assertSucceeds(deleteDoc(doc(boss, "users/demo-customer-01/addresses/home")));
     await assertSucceeds(deleteDoc(doc(boss, "users/demo-customer-01")));
+  });
+
+  test("a demo customer may use a bundled avatar, nothing else", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "users/demo-customer-02"),
+      { ...demoUser, profilePicture: "assets/images/user/avatars/avatar_02.png" }));
+    await assertFails(setDoc(doc(as("boss"), "users/demo-customer-03"),
+      { ...demoUser, profilePicture: "https://evil.com/a.png" }));
+    await assertFails(setDoc(doc(as("boss"), "users/demo-customer-04"),
+      { ...demoUser, profilePicture: "assets/../secret.png" }));
+    // A real customer can't point their picture at a bundled file.
+    await assertFails(updateDoc(doc(as("alice"), "users/alice"),
+      { profilePicture: "assets/images/user/avatars/avatar_02.png" }));
+  });
+
+  test("demo products and banners use demo ids and valid data", async () => {
+    const product = { title: "Demo Shoe", brandId: "nike", categoryIds: ["shoes"], price: 100, salePrice: 0,
+      stock: 3, rating: 4, reviewsCount: 2, isFeatured: false, description: "Nice.", images: ["assets/images/products/NikeAirMax.png"],
+      colors: [], sizes: [], variations: [], isPublished: true, soldQuantity: 0 };
+    await assertSucceeds(setDoc(doc(as("boss"), "products/demo-product-01"), product));
+    await assertSucceeds(deleteDoc(doc(as("boss"), "products/demo-product-01")));
+    await assertFails(setDoc(doc(as("alice"), "products/demo-product-02"), product));
+    await assertSucceeds(setDoc(doc(as("boss"), "banners/demo-banner-1"),
+      { image: "assets/images/banners/banner_2.jpg", target: "all-products", active: true }));
   });
 
   test("demo writes are refused for real ids, non-admins and bad totals", async () => {

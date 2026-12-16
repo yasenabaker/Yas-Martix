@@ -14,6 +14,7 @@ import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/core/data/repositories/pages/store_pages_repository.dart';
 import 'package:yas_martix/core/data/repositories/settings/settings_repository.dart';
 import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
@@ -388,12 +389,14 @@ class FakeAdminRepository implements AdminRepository {
         CustomerRecord(user: c.user, registeredAt: c.registeredAt),
     ]);
     orders.addAll(data.orders);
+    productCount += data.products.length;
   }
 
   @override
   Future<void> removeDemoData() async {
     customers.removeWhere((c) => DemoData.isDemoId(c.user.id));
     orders.removeWhere((o) => DemoData.isDemoId(o.id));
+    productCount -= demo?.products.length ?? 0;
   }
 
   @override
@@ -616,10 +619,12 @@ AdminDependencies adminTestDependencies({
   FakeCrudRepository<CouponModel>? coupons,
   FakeMediaRepository? media,
   FakeSettingsRepository? settings,
+  StorePagesRepository? pages,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
   return AdminDependencies(
+    storePagesRepository: pages ?? const DefaultStorePagesRepository(),
     authRepository: auth ?? FakeAuthRepository(),
     userRepository: FakeUserRepository(),
     adminRepository: admin ?? FakeAdminRepository(),

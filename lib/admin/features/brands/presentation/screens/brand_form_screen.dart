@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/chips/app_filter_chip.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/layout/admin_layout.dart';
@@ -117,8 +118,8 @@ class _BrandFormScreenState extends State<BrandFormScreen> {
                         runSpacing: YSizes.sm,
                         children: [
                           for (final c in cubit.categories)
-                            FilterChip(
-                              label: Text(c.name),
+                            AppFilterChip(
+                              label: c.name,
                               selected: _categoryIds.contains(c.id),
                               onSelected: (selected) => setState(
                                 () => selected

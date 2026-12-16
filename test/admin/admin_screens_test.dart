@@ -16,6 +16,7 @@ import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
 
 import '../helpers/app_test_harness.dart';
 import '../helpers/fake_backend.dart';
+import '../helpers/ui_checks.dart';
 import '../widgets/widget_test_helpers.dart';
 
 /// Orders across this month and last month in every status.
@@ -254,6 +255,8 @@ void main() {
           "dashboard with orders": (true, adminWithData, null),
           "profile": (true, adminWithData, AdminRoutes.profile),
           "settings": (true, adminWithData, AdminRoutes.settings),
+          "store pages": (true, adminWithData, AdminRoutes.pages),
+          "edit store page": (true, adminWithData, AdminRoutes.editPage),
           "media": (true, adminWithData, AdminRoutes.media),
           "coupons": (true, adminWithData, AdminRoutes.coupons),
           "create coupon": (true, adminWithData, AdminRoutes.createCoupon),
@@ -326,7 +329,9 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route == AdminRoutes.createCoupon
+                    arguments: route == AdminRoutes.editPage
+                        ? "shipping"
+                        : route == AdminRoutes.createCoupon
                         ? (item: null, existing: const <CouponModel>[])
                         : route == AdminRoutes.createBanner
                         ? (item: null, targets: BannerTargets.fixed)
@@ -361,11 +366,13 @@ void main() {
                   );
                   await settle(tester);
                 }
+                errors.addAll(uiProblems(tester));
                 // Scroll to the bottom so every section is laid out.
                 final scrollables = find.byType(Scrollable);
                 if (scrollables.evaluate().isNotEmpty) {
                   await tester.drag(scrollables.first, const Offset(0, -3000));
                   await settle(tester);
+                  errors.addAll(uiProblems(tester));
                 }
               } finally {
                 await close(tester);

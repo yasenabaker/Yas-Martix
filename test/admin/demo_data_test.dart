@@ -1,14 +1,50 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/demo/demo_data.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 
 import '../helpers/fake_backend.dart';
 import '../widgets/widget_test_helpers.dart';
 
 void main() {
+  test("demo products, banners and pictures are complete", () async {
+    final catalog = await FakeShopRepository().fetchCatalog();
+    final demo = DemoData.build(catalog, now: DateTime(2026, 12, 16));
+    // Enough products for more than one page of the tables.
+    expect(demo.products.length, greaterThanOrEqualTo(25));
+    expect(catalog.products.length + demo.products.length, greaterThan(30));
+    expect({for (final p in demo.products) p.id}.length, demo.products.length);
+    for (final p in demo.products) {
+      expect(DemoData.isDemoId(p.id), isTrue);
+      expect(p.description.length, greaterThan(40), reason: p.title);
+      expect(p.salePrice < p.price, isTrue, reason: p.title);
+      expect(
+        File(p.images.single).existsSync(),
+        isTrue,
+        reason: p.images.single,
+      );
+    }
+    expect(demo.products.where((p) => p.stock == 0), isNotEmpty);
+    expect(demo.banners.length, 6);
+    expect(demo.banners.where((b) => !b.active).length, 1);
+    for (final b in demo.banners) {
+      expect(DemoData.isDemoId(b.id), isTrue);
+      expect(File(b.image).existsSync(), isTrue, reason: b.image);
+    }
+    // Every customer has their own picture.
+    final pictures = [for (final c in demo.customers) c.user.image];
+    expect(pictures.toSet().length, demo.customers.length);
+    for (final picture in pictures) {
+      expect(UserModel.isDemoAvatar(picture), isTrue);
+      expect(File(picture).existsSync(), isTrue, reason: picture);
+    }
+  });
+
   test("demo data is realistic and passes the store's own checks", () async {
     final catalog = await FakeShopRepository().fetchCatalog();
     final now = DateTime(2026, 12, 16, 12);
@@ -30,7 +66,7 @@ void main() {
       expect(
         OrderPriceCheck.check(
           o,
-          catalog.products,
+          [...catalog.products, ...demo.products],
           coupons: coupons,
           settings: const StoreSettings(),
         ),

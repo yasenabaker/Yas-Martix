@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/media/image_picker_dialog.dart';
@@ -6,7 +7,6 @@ import 'package:yas_martix/admin/features/products/cubit/product_form_cubit.dart
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_variation_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
 /// Colours and sizes of a variable product, then one row per combination
@@ -438,7 +438,7 @@ class _VariationRow extends StatelessWidget {
                             Iconsax.gallery_add,
                             color: YAppColors.darkGrey,
                           )
-                        : Image(image: AppImage.provider(v.image)),
+                        : AppPicture(v.image),
                   ),
                 ),
               ),

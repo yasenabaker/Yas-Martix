@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +12,6 @@ import 'package:yas_martix/admin/features/brands/cubit/brands_cubit.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// Brands table (course videos 87, 98-99): brand, its categories as
 /// chips, featured, date.
@@ -39,6 +39,7 @@ class BrandsScreen extends StatelessWidget {
     return AdminLayout(
       route: AdminRoutes.brands,
       child: AdminListTable<BrandModel, BrandsCubit>(
+        imagesOf: (b) => [b.image],
         createLabel: "Create New Brand",
         onCreate: () => _openForm(context),
         onEdit: (item) => _openForm(context, item),
@@ -63,9 +64,7 @@ class BrandsScreen extends StatelessWidget {
                     color: YAppColors.light,
                     borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
                   ),
-                  child: item.image.isEmpty
-                      ? null
-                      : Image(image: AppImage.provider(item.image)),
+                  child: item.image.isEmpty ? null : AppPicture(item.image),
                 ),
                 const SizedBox(width: YSizes.spaceBtwItems / 2),
                 Expanded(

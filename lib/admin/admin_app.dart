@@ -34,7 +34,11 @@ import 'package:yas_martix/admin/features/orders/presentation/screens/orders_scr
 import 'package:yas_martix/admin/features/products/cubit/product_form_cubit.dart';
 import 'package:yas_martix/admin/features/profile/cubit/profile_cubit.dart';
 import 'package:yas_martix/admin/features/profile/presentation/profile_screen.dart';
+import 'package:yas_martix/admin/features/pages/cubit/store_pages_cubit.dart';
+import 'package:yas_martix/admin/features/pages/presentation/screens/store_page_editor_screen.dart';
+import 'package:yas_martix/admin/features/pages/presentation/screens/store_pages_screen.dart';
 import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
+import 'package:yas_martix/core/data/models/store_page.dart';
 import 'package:yas_martix/admin/features/settings/presentation/settings_screen.dart';
 import 'package:yas_martix/admin/features/products/cubit/products_cubit.dart';
 import 'package:yas_martix/admin/features/products/presentation/screens/product_form_screen.dart';
@@ -64,6 +68,12 @@ class AdminApp extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (_) => MediaCubit(repository: deps.mediaRepository),
+        ),
+        // The text pages (read when Store Pages first opens).
+        BlocProvider(
+          create: (_) =>
+              StorePagesCubit(repository: deps.storePagesRepository)..load(),
+          lazy: true,
         ),
         // The store's name and logo, shown in the sidebar (one read).
         BlocProvider(
@@ -177,6 +187,10 @@ class AdminApp extends StatelessWidget {
       AdminRoutes.customerDetails: (
         AdminRoutes.customers,
         args is CustomerDetailsArgs,
+      ),
+      AdminRoutes.editPage: (
+        AdminRoutes.pages,
+        args is String && StorePage.ids.contains(args),
       ),
     };
     final known = {
@@ -339,6 +353,8 @@ class AdminApp extends StatelessWidget {
       ),
       AdminRoutes.media => const MediaScreen(),
       AdminRoutes.settings => const SettingsScreen(),
+      AdminRoutes.pages => const StorePagesScreen(),
+      AdminRoutes.editPage => StorePageEditorScreen(pageId: args as String),
       AdminRoutes.profile => Builder(
         builder: (context) {
           final admin = context.read<AdminAuthCubit>().state.admin;

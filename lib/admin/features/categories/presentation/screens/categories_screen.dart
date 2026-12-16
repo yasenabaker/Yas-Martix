@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +12,6 @@ import 'package:yas_martix/admin/features/categories/cubit/categories_cubit.dart
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// Categories table (course videos 86, 92-96).
 class CategoriesScreen extends StatelessWidget {
@@ -34,6 +34,7 @@ class CategoriesScreen extends StatelessWidget {
     return AdminLayout(
       route: AdminRoutes.categories,
       child: AdminListTable<CategoryModel, CategoriesCubit>(
+        imagesOf: (c) => [c.image],
         createLabel: "Create New Category",
         onCreate: () => _openForm(context),
         onEdit: (item) => _openForm(context, item),
@@ -58,9 +59,7 @@ class CategoriesScreen extends StatelessWidget {
                     color: YAppColors.light,
                     borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
                   ),
-                  child: item.image.isEmpty
-                      ? null
-                      : Image(image: AppImage.provider(item.image)),
+                  child: item.image.isEmpty ? null : AppPicture(item.image),
                 ),
                 const SizedBox(width: YSizes.spaceBtwItems / 2),
                 Expanded(

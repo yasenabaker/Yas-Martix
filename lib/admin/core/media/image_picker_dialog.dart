@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -9,7 +10,6 @@ import 'package:yas_martix/admin/features/media/presentation/widgets/media_uploa
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// The pictures the admin can choose from. Until the Media library
 /// (uploads) is built, these are the images bundled with the app,
@@ -250,7 +250,7 @@ class _AssetTile extends StatelessWidget {
               width: isSelected ? 2 : 1,
             ),
           ),
-          child: Image(image: AppImage.provider(path), fit: BoxFit.contain),
+          child: AppPicture(path, fit: BoxFit.contain),
         ),
       ),
     );
@@ -297,7 +297,7 @@ class ImageChooserField extends StatelessWidget {
               ),
               child: value.isEmpty
                   ? const Center(child: Text("No image"))
-                  : Image(image: AppImage.provider(value), fit: BoxFit.contain),
+                  : AppPicture(value, fit: BoxFit.contain),
             ),
             const SizedBox(width: YSizes.spaceBtwItems),
             Flexible(

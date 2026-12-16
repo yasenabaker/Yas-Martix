@@ -45,11 +45,12 @@ abstract class AdminRepository {
 
   Future<void> deleteOrder(String id);
 
-  /// Writes [data]: demo customers with their addresses, demo orders, the
-  /// demo promo codes, and the banners if there are none yet.
+  /// Writes [data]: demo customers (each with a picture) and addresses,
+  /// demo orders, products, banners and promo codes.
   Future<void> loadDemoData(DemoData data);
 
-  /// Deletes every demo customer (with addresses) and demo order.
+  /// Deletes every demo customer (with addresses), order, product and
+  /// banner. The sample catalogue and promo codes stay.
   Future<void> removeDemoData();
 }
 
@@ -232,6 +233,7 @@ class FirestoreAdminRepository implements AdminRepository {
           "userName": c.user.userName,
           "email": c.user.email,
           "phoneNumber": c.user.phoneNumber,
+          "profilePicture": c.user.image,
           "createdAt": Timestamp.fromDate(c.registeredAt),
           "isDemo": true,
         }),
@@ -274,16 +276,23 @@ class FirestoreAdminRepository implements AdminRepository {
         }),
       );
     }
-    final banners = _db.collection("banners");
-    if ((await banners.limit(1).get()).docs.isEmpty) {
-      for (final banner in data.banners) {
-        writes.add(
-          (b) => b.set(banners.doc(), {
-            ...banner.toJson(),
-            "createdAt": FieldValue.serverTimestamp(),
-          }),
-        );
-      }
+    // Demo banners and products have "demo-" ids, so loading twice
+    // overwrites them and "Remove demo data" finds them.
+    for (final banner in data.banners) {
+      writes.add(
+        (b) => b.set(_db.collection("banners").doc(banner.id), {
+          ...banner.toJson(),
+          "createdAt": FieldValue.serverTimestamp(),
+        }),
+      );
+    }
+    for (final product in data.products) {
+      writes.add(
+        (b) => b.set(_db.collection("products").doc(product.id), {
+          ...product.toJson(),
+          "createdAt": FieldValue.serverTimestamp(),
+        }),
+      );
     }
     await _write(writes);
   });
@@ -308,6 +317,19 @@ class FirestoreAdminRepository implements AdminRepository {
         .get();
     for (final o in orders.docs) {
       writes.add((b) => b.delete(o.reference));
+    }
+    for (final collection in ["products", "banners"]) {
+      final demo = await _db
+          .collection(collection)
+          .where(
+            FieldPath.documentId,
+            isGreaterThanOrEqualTo: DemoData.idPrefix,
+          )
+          .where(FieldPath.documentId, isLessThan: "demo.")
+          .get();
+      for (final d in demo.docs) {
+        writes.add((b) => b.delete(d.reference));
+      }
     }
     await _write(writes);
   });

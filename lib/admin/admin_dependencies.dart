@@ -10,6 +10,7 @@ import 'package:yas_martix/core/data/repositories/authentication/auth_repository
 import 'package:yas_martix/core/data/repositories/coupon/coupon_repository.dart';
 import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
+import 'package:yas_martix/core/data/repositories/pages/store_pages_repository.dart';
 import 'package:yas_martix/core/data/repositories/settings/settings_repository.dart';
 import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
@@ -31,6 +32,9 @@ class AdminDependencies {
   final SettingsRepository settingsRepository;
   final AppLocalStorage localStorage;
 
+  /// Help, shipping, privacy, terms and about pages shown in the app.
+  final StorePagesRepository storePagesRepository;
+
   /// The bundled catalogue used by "Load demo data".
   final ShopRepository sampleCatalog;
 
@@ -48,6 +52,7 @@ class AdminDependencies {
     required this.settingsRepository,
     required this.localStorage,
     required this.sampleCatalog,
+    this.storePagesRepository = const DefaultStorePagesRepository(),
   });
 
   factory AdminDependencies.firebase() => AdminDependencies(
@@ -80,5 +85,6 @@ class AdminDependencies {
     settingsRepository: FirestoreSettingsRepository(),
     localStorage: AppLocalStorage(),
     sampleCatalog: LocalShopRepository(),
+    storePagesRepository: FirestoreStorePagesRepository(),
   );
 }

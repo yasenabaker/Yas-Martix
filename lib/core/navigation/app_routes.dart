@@ -23,4 +23,9 @@ class AppRoutes {
   static const String userProfile = "/user-profile";
   static const String address = "/address";
   static const String addNewAddress = "/add-new-address";
+  static const String storePage = "/page";
+  static const String paymentMethods = "/payment-methods";
+  static const String myCoupons = "/my-coupons";
+  static const String notifications = "/notifications";
+  static const String accountPrivacy = "/account-privacy";
 }

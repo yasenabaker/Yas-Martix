@@ -28,6 +28,11 @@ import 'package:yas_martix/features/product_details/cubits/product_details_cubit
 import 'package:yas_martix/features/product_details/presentation/screens/product_details_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/product_reviews_screen.dart';
 import 'package:yas_martix/features/product_details/presentation/screens/write_review_screen.dart';
+import 'package:yas_martix/features/store_info/presentation/screens/account_privacy_screen.dart';
+import 'package:yas_martix/features/store_info/presentation/screens/my_coupons_screen.dart';
+import 'package:yas_martix/features/store_info/presentation/screens/notifications_screen.dart';
+import 'package:yas_martix/features/store_info/presentation/screens/payment_methods_screen.dart';
+import 'package:yas_martix/features/store_info/presentation/screens/store_page_screen.dart';
 import 'package:yas_martix/features/sub_category/presentation/screens/sub_categories_screen.dart';
 
 class AppRouter {
@@ -111,6 +116,21 @@ class AppRouter {
 
       case AppRoutes.writeReview when args is ProductModel:
         return page(WriteReviewScreen(product: args));
+
+      case AppRoutes.storePage when args is String:
+        return page(StorePageScreen(pageId: args));
+
+      case AppRoutes.paymentMethods:
+        return page(const PaymentMethodsScreen());
+
+      case AppRoutes.myCoupons:
+        return page(const MyCouponsScreen());
+
+      case AppRoutes.notifications:
+        return page(const NotificationsScreen());
+
+      case AppRoutes.accountPrivacy:
+        return page(const AccountPrivacyScreen());
 
       case AppRoutes.productDetails when args is ProductModel:
         return page(

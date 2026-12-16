@@ -17,7 +17,9 @@ class ProductDescription extends StatelessWidget {
         const SectionHeading(title: "Description", showSectionButton: false),
         const SizedBox(height: YSizes.spaceBtwItems),
         ExpandableText(
-          description,
+          description.trim().isEmpty
+              ? "The store hasn't added a description for this product yet."
+              : description,
           trimLength: 120,
           moreText: " Show More",
           lessText: " Show Less",

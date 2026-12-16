@@ -43,6 +43,7 @@ class App extends StatelessWidget {
         RepositoryProvider.value(value: deps.shopRepository),
         RepositoryProvider.value(value: deps.networkInfo),
         RepositoryProvider.value(value: deps.localStorage),
+        RepositoryProvider.value(value: deps.storePagesRepository),
       ],
       child: MultiBlocProvider(
         providers: [

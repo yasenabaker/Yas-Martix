@@ -13,7 +13,7 @@ class YElvatedButtonTheme {
           disabledForegroundColor: YAppColors.grey,
           disabledBackgroundColor: YAppColors.grey,
           side: const BorderSide(color: YAppColors.primary),
-          padding: const EdgeInsets.symmetric(vertical: 18.0),
+          padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 24.0),
           textStyle: const TextStyle(
             fontFamily: "Inter",
             fontSize: 16.0,
@@ -35,7 +35,7 @@ class YElvatedButtonTheme {
           disabledForegroundColor: YAppColors.grey,
           disabledBackgroundColor: YAppColors.grey,
           side: const BorderSide(color: YAppColors.primary),
-          padding: const EdgeInsets.symmetric(vertical: 18.0),
+          padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 24.0),
           textStyle: const TextStyle(
             fontFamily: "Inter",
             fontSize: 16.0,

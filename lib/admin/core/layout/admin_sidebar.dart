@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/admin/features/auth/cubit/admin_auth_cubit.dart';
 import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
@@ -61,8 +61,8 @@ class AdminSidebar extends StatelessWidget {
                 }
                 return Row(
                   children: [
-                    Image(
-                      image: AppImage.provider(s.logo),
+                    AppPicture(
+                      s.logo,
                       height: 48,
                       width: 48,
                       fit: BoxFit.contain,

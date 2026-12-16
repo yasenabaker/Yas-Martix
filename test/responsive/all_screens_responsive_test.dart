@@ -124,6 +124,12 @@ final screens = <ScreenCase>[
   const ScreenCase("user profile", AppRoutes.userProfile),
   const ScreenCase("addresses", AppRoutes.address),
   const ScreenCase("add address", AppRoutes.addNewAddress),
+  ScreenCase("help page", AppRoutes.storePage, arguments: (_) => "help"),
+  ScreenCase("privacy page", AppRoutes.storePage, arguments: (_) => "privacy"),
+  const ScreenCase("payment methods", AppRoutes.paymentMethods),
+  const ScreenCase("my coupons", AppRoutes.myCoupons),
+  const ScreenCase("notifications", AppRoutes.notifications),
+  const ScreenCase("account privacy", AppRoutes.accountPrivacy),
 ];
 
 extension on ScreenCase {

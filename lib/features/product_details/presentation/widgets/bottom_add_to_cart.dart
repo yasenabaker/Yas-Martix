@@ -81,10 +81,11 @@ class BottomAddToCart extends StatelessWidget {
                       backgroundColor: YAppColors.black,
                       side: const BorderSide(color: YAppColors.black),
                     ),
-                    child: Text(
-                      inStock ? "Add To Cart" : "Out of Stock",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    // On a narrow screen with large text the label shrinks
+                    // to fit instead of being cut (ISSUES_LOG UI-01).
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(inStock ? "Add To Cart" : "Out of Stock"),
                     ),
                   ),
                 ),

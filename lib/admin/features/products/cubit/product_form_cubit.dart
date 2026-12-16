@@ -92,6 +92,16 @@ class ProductFormCubit extends Cubit<ProductFormState> {
     return null;
   }
 
+  /// The app shows it on the product page, so a product needs one.
+  static String? validateDescription(String? value) {
+    final text = value?.trim() ?? "";
+    if (text.length < 20) {
+      return "Describe the product (at least 20 characters).";
+    }
+    if (text.length > 5000) return "Use at most 5000 characters.";
+    return null;
+  }
+
   static String? validatePrice(String? value) {
     final price = double.tryParse(value?.trim() ?? "");
     if (price == null || price <= 0) return "Enter a price above 0.";
@@ -142,6 +152,7 @@ class ProductFormCubit extends Cubit<ProductFormState> {
   String? validate(ProductInput input) {
     final problem =
         validateTitle(input.title) ??
+        validateDescription(input.description) ??
         validatePrice(input.price) ??
         validateSalePrice(input.salePrice, input.price);
     if (problem != null) return problem;

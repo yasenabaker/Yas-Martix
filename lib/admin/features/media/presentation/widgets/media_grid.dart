@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// "Media Folders" dropdown, the pictures of that folder (20 at a time,
 /// "Load More"), as in course video 94. Either opens a picture
@@ -189,10 +189,7 @@ class _Tile extends StatelessWidget {
                         width: isSelected ? 2 : 1,
                       ),
                     ),
-                    child: Image(
-                      image: AppImage.provider(item.url),
-                      fit: BoxFit.contain,
-                    ),
+                    child: AppPicture(item.url, fit: BoxFit.contain),
                   ),
                   if (selectable)
                     Positioned(

@@ -1,5 +1,5 @@
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 
 import '../../../constants/sizes.dart';
 
@@ -47,7 +47,7 @@ class RoundedImage extends StatelessWidget {
           borderRadius: applyImageRadius
               ? BorderRadius.circular(borderRadius)
               : BorderRadius.zero,
-          child: Image(image: AppImage.provider(imageURL), fit: fit),
+          child: AppPicture(imageURL, fit: fit),
         ),
       ),
     );

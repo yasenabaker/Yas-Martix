@@ -55,7 +55,9 @@ class UserModel {
       userName: read("userName"),
       email: read("email"),
       phoneNumber: read("phoneNumber"),
-      image: isPictureUrl(read("profilePicture"))
+      image:
+          isPictureUrl(read("profilePicture")) ||
+              isDemoAvatar(read("profilePicture"))
           ? read("profilePicture")
           : YImageStrings.user,
     );
@@ -67,6 +69,11 @@ class UserModel {
       RegExp(
         r"^https://res\.cloudinary\.com/[a-z0-9_-]+/image/upload/",
       ).hasMatch(url);
+
+  /// The illustrated avatars bundled for demo customers.
+  static bool isDemoAvatar(String path) => RegExp(
+    r"^assets/images/user/avatars/avatar_[0-9]{2}\.png$",
+  ).hasMatch(path);
 
   UserModel copyWith({
     String? id,

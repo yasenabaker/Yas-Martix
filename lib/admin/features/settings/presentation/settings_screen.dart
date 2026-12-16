@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -14,7 +15,6 @@ import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/image_strings.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/core/extensions/price_extension.dart';
 
@@ -251,14 +251,12 @@ class _LogoCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: YAppColors.grey),
                   ),
-                  child: Image(
-                    image: AppImage.provider(
-                      state.settings.logo.isNotEmpty
-                          ? state.settings.logo
-                          : dark
-                          ? YImageStrings.darkSplashMark
-                          : YImageStrings.lightSplashMark,
-                    ),
+                  child: AppPicture(
+                    state.settings.logo.isNotEmpty
+                        ? state.settings.logo
+                        : dark
+                        ? YImageStrings.darkSplashMark
+                        : YImageStrings.lightSplashMark,
                     fit: BoxFit.contain,
                   ),
                 ),

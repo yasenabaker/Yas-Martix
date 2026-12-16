@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -153,9 +154,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     color: YAppColors.light,
                     borderRadius: BorderRadius.circular(YSizes.borderRadiusSm),
                   ),
-                  child: Image(
-                    image: AppImage.provider(order.paymentMethod.image),
-                  ),
+                  child: AppPicture(order.paymentMethod.image),
                 ),
                 const SizedBox(width: YSizes.sm),
                 Text(order.paymentMethod.label, style: textTheme.bodyLarge),
@@ -389,9 +388,7 @@ class _ItemRow extends StatelessWidget {
               color: YAppColors.light,
               borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
             ),
-            child: item.image.isEmpty
-                ? null
-                : Image(image: AppImage.provider(item.image)),
+            child: item.image.isEmpty ? null : AppPicture(item.image),
           ),
           const SizedBox(width: YSizes.spaceBtwItems),
           Expanded(

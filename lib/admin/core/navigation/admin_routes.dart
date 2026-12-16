@@ -27,6 +27,8 @@ class AdminRoutes {
   static const String coupons = "/coupons";
   static const String createCoupon = "/coupons/create";
   static const String editCoupon = "/coupons/edit";
+  static const String pages = "/pages";
+  static const String editPage = "/pages/edit";
   static const String profile = "/profile";
   static const String settings = "/settings";
 }
@@ -56,6 +58,7 @@ class AdminMenu {
   ];
 
   static const List<AdminMenuItem> other = [
+    AdminMenuItem(AdminRoutes.pages, "Store Pages", Iconsax.document_text),
     AdminMenuItem(AdminRoutes.profile, "Profile", Iconsax.user),
     AdminMenuItem(AdminRoutes.settings, "Settings", Iconsax.setting_2),
   ];

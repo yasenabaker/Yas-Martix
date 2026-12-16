@@ -47,6 +47,7 @@ const _shirt = ProductModel(
 const _sneaker = ProductModel(
   id: "p2",
   title: "Air Runner",
+  description: "A light runner with a soft sole and a breathable upper.",
   brandId: "nike",
   categoryIds: ["shoes"],
   price: 100,
@@ -69,6 +70,7 @@ const _sneaker = ProductModel(
 
 ProductInput _input({
   String title = "Runner",
+  String description = "A light running shoe for every day.",
   String price = "100",
   String salePrice = "",
   String stock = "5",
@@ -79,6 +81,7 @@ ProductInput _input({
   Set<String> categoryIds = const {"shoes"},
 }) => ProductInput(
   title: title,
+  description: description,
   price: price,
   salePrice: salePrice,
   stock: stock,
@@ -98,6 +101,15 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  test("a product needs a description the app can show", () {
+    expect(ProductFormCubit.validateDescription(""), isNotNull);
+    expect(ProductFormCubit.validateDescription("Too short"), isNotNull);
+    expect(
+      ProductFormCubit.validateDescription("A light shoe for every day."),
+      isNull,
+    );
+  });
+
   group("ProductModel variations (customer app)", () {
     test("stock and price follow the colour and size", () {
       expect(_sneaker.stockFor("Black", "EU 42"), 3);
@@ -341,6 +353,10 @@ void main() {
       await tester.enterText(
         find.widgetWithText(TextFormField, "Product Title"),
         "Trail Shoe",
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, "Product Description"),
+        "A grippy trail shoe for rocky paths.",
       );
       await tester.enterText(find.widgetWithText(TextFormField, "Price"), "90");
       await tester.enterText(find.widgetWithText(TextFormField, "Stock"), "6");

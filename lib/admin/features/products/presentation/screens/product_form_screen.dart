@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/chips/app_filter_chip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -240,6 +241,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         const SizedBox(height: YSizes.spaceBtwInputFields),
         TextFormField(
           controller: _description,
+          validator: ProductFormCubit.validateDescription,
           minLines: 4,
           maxLines: 8,
           maxLength: 5000,
@@ -382,8 +384,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         runSpacing: YSizes.sm,
         children: [
           for (final c in cubit.categories)
-            FilterChip(
-              label: Text(c.name),
+            AppFilterChip(
+              label: c.name,
               selected: _categoryIds.contains(c.id),
               onSelected: (on) => setState(
                 () => on ? _categoryIds.add(c.id) : _categoryIds.remove(c.id),

@@ -88,6 +88,11 @@ and add one line to the index.
 | APP-36 | Tax and shipping were fixed in the app code | Fixed |
 | APP-37 | The app crashed at start on the web (splash) | Fixed |
 | APP-38 | No test customers or orders to try the panel with | Done |
+| UI-01 | Button text touching/leaving its button; dark text on selected chips | Fixed + checked by tests |
+| UI-02 | Pictures popped in over empty boxes while loading | Fixed |
+| APP-43 | Demo data too thin to test (no products/banners, one face for every customer) | Fixed |
+| APP-44 | App screens said "coming soon"; no privacy/terms/help pages | Fixed |
+| APP-45 | Products could be saved with no description | Fixed |
 
 ---
 
@@ -388,6 +393,57 @@ and add one line to the index.
   - Emulator: 39/39, with the logo cases in the settings test.
   - Rules published on 2026-12-16 at 19:05.
 - **Note:** While publishing, an old rules version (10:17) was opened by mistake. Nothing was published from it. The draft was refilled from the repo and checked by length and checksum before Publish.
+
+### UI-01: Text outside its button, dark text on selected chips (reported by Tikno)
+- **Symptom:**
+  - The "Add" in the picture sheet ran past the edge of its button.
+  - Selected filters ("All", "Pending"…) had black text on the blue fill, while their check mark was white.
+  - On a 320 px phone with large text, "Add To Cart" was cut off.
+- **Cause:**
+  - The elevated-button theme had vertical padding only, so a button sized to its text had no side room.
+  - The chip theme used one dark label colour for every state.
+  - FilterChip ignores the theme's selected label style.
+- **Fix:**
+  - Elevated buttons now have 24 px side padding.
+  - Chip theme: `secondaryLabelStyle` is white (ChoiceChip).
+  - New shared `AppFilterChip` gives ticked chips a white label (FilterChip).
+  - "Add To Cart" scales down to fit instead of being cut off.
+  - A state-based label style (`WidgetStateTextStyle`) was tried first. It made the unselected chips' text blank, and the screenshot showed it, so it was replaced.
+- **Verify:** `test/helpers/ui_checks.dart` runs on every page and size of both apps (admin matrix and customer matrix) and fails when:
+  - text touches or leaves its button, measured on screen after any scaling;
+  - a button or chip label is cut off;
+  - a selected chip has dark text;
+  - an unselected chip has white text in light mode.
+- **Rule:** Every new screen goes into the matrices. A UI error the user can see must be one a test can catch.
+
+### UI-02: Pictures popped in over empty boxes
+- **Symptom:** On the web, list rows showed empty picture boxes first, then the pictures appeared one by one.
+- **Fix:**
+  - New `AppPicture` widget: the picture fades in over 250 ms, and a broken link shows a quiet icon.
+  - Every admin picture and the shared image widgets (`RoundedImage`, `CircularImage`…) use it.
+  - `AdminListTable(imagesOf:)` starts loading the pictures as soon as the list arrives (`AppPicture.preload`) for products, brands, categories, banners and customers.
+
+### APP-43: Demo data too thin to test with
+- **Fix:**
+  - "Load demo data" now adds **27 demo products** (ids `demo-product-NN`, each with a description, some on sale, one out of stock, some featured), so the tables have several pages.
+  - It also adds **6 demo banners** (`demo-banner-N`, one hidden) and gives each of the 12 customers **their own illustrated avatar**: `assets/images/user/avatars/`, drawn by `tools/brand/render_avatars.py`, no real people.
+  - Demo orders also use the demo products.
+  - "Remove demo data" removes the demo products and banners too, by id prefix. The catalogue and promo codes stay.
+- **Security:** Demo customers may only point `profilePicture` at one of the bundled avatars (`validDemoProfile`). Real customers still need a Cloudinary link.
+- **Verify:** `demo_data_test.dart` checks that every file exists, the pictures are all different, and the prices pass the store's checks. Emulator: the avatar and demo product/banner cases.
+
+### APP-44: App screens said "coming soon"; no privacy, terms or help pages
+- **Fix:**
+  - New `pages/{id}` documents: help, shipping, privacy, terms and about. Each has default text and is edited in the admin's new **Store Pages** page (editor with a live preview and "Restore the default text").
+  - Customer app:
+    - New **Help & Legal** section in Profile, and a `StorePageScreen`.
+    - The sign-up "Privacy Policy" and "Terms of Use" links now open those pages.
+    - The four "coming soon" tiles became real screens: **Payment Methods**, **My Coupons** (codes used and how much each saved, plus how to apply one), **Notifications** (choices saved per account) and **Account Privacy**.
+- **Rules:** Everyone can read pages. Only an admin can write them: only those five ids, `title` 1-80 characters, `body` up to 20 000.
+- **Verify:** `test/flows/store_info_test.dart`, `test/admin/store_pages_test.dart`, both screen matrices, and the emulator "store pages" test.
+
+### APP-45: Products could be saved with no description
+- **Fix:** The product form requires a description of at least 20 characters (`validateDescription`). The app's product page shows a short note instead of an empty space when an older product has none.
 
 ## TOOL: Flutter / Dart tooling
 

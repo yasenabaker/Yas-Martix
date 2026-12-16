@@ -1,5 +1,5 @@
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:yas_martix/core/helpers/helper_functions.dart';
 
 import '../../../constants/app_colors.dart';
@@ -39,8 +39,8 @@ class VerticalImageText extends StatelessWidget {
                 color: isDarkMode ? YAppColors.black : backgroundColor,
                 borderRadius: BorderRadius.circular(100),
               ),
-              child: Image(
-                image: AppImage.provider(image),
+              child: AppPicture(
+                image,
                 fit: BoxFit.cover,
                 color: isDarkMode ? YAppColors.light : YAppColors.black,
               ),

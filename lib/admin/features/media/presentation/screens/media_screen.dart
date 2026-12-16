@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -13,7 +14,6 @@ import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// The Media library (course videos 92-96): "Upload Images" opens the
 /// upload area; a folder is read 20 pictures at a time; a picture opens
@@ -121,7 +121,7 @@ class _MediaScreenState extends State<MediaScreen> {
                       color: YAppColors.light,
                       borderRadius: BorderRadius.circular(YSizes.cardRadiusMd),
                     ),
-                    child: Image(image: AppImage.provider(item.url)),
+                    child: AppPicture(item.url),
                   ),
                   const Divider(height: YSizes.spaceBtwSections),
                   row(

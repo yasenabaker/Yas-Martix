@@ -1,5 +1,5 @@
-import 'package:yas_martix/core/helpers/app_image.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../constants/sizes.dart';
@@ -37,11 +37,7 @@ class CircularImage extends StatelessWidget {
             (isDarkMode ? YAppColors.black : YAppColors.white),
         borderRadius: BorderRadius.circular(100),
       ),
-      child: Image(
-        image: AppImage.provider(imageURL),
-        fit: fit,
-        color: overlayColor,
-      ),
+      child: AppPicture(imageURL, fit: fit, color: overlayColor),
     );
   }
 }

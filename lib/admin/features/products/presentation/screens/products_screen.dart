@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:yas_martix/core/common/widgets/images/app_picture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:yas_martix/admin/core/layout/admin_layout.dart';
@@ -10,7 +11,6 @@ import 'package:yas_martix/admin/features/products/cubit/products_cubit.dart';
 import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
 import 'package:yas_martix/core/data/models/product_model.dart';
-import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// Products table (course videos 100, 104): product, stock, sold, brand,
 /// price, date. Hidden products are marked so they are not mistaken for
@@ -48,6 +48,7 @@ class ProductsScreen extends StatelessWidget {
     return AdminLayout(
       route: AdminRoutes.products,
       child: AdminListTable<ProductModel, ProductsCubit>(
+        imagesOf: (p) => p.images.take(1),
         createLabel: "Add Product",
         onCreate: () => _openForm(context),
         onEdit: (item) => _openForm(context, item),
@@ -81,7 +82,7 @@ class ProductsScreen extends StatelessWidget {
                     ),
                     child: item.images.isEmpty
                         ? null
-                        : Image(image: AppImage.provider(item.thumbnail)),
+                        : AppPicture(item.thumbnail),
                   ),
                   const SizedBox(width: YSizes.spaceBtwItems / 2),
                   Expanded(
@@ -136,7 +137,7 @@ class ProductsScreen extends StatelessWidget {
                           YSizes.borderRadiusSm,
                         ),
                       ),
-                      child: Image(image: AppImage.provider(brand.image)),
+                      child: AppPicture(brand.image),
                     ),
                     const SizedBox(width: YSizes.sm),
                   ],
