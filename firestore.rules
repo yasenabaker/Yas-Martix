@@ -244,9 +244,24 @@ service cloud.firestore {
         && data.width is int && data.height is int;
     }
 
+    // Demo pictures ("Load demo data") point at files bundled with the
+    // app instead of Cloudinary.
+    function validDemoMedia(data) {
+      return data.keys().hasOnly(['url', 'folder', 'name', 'bytes', 'width', 'height',
+                                  'createdAt'])
+        && data.url is string && data.url.size() <= 200
+        && data.url.matches('^assets/(images|icons|logos)/[A-Za-z0-9_/-]+[.](png|jpg|jpeg|webp)$')
+        && data.folder in ['products', 'categories', 'brands', 'banners', 'users', 'app']
+        && isText(data.name, 200)
+        && data.bytes is int && data.bytes >= 0 && data.bytes <= 5242880
+        && data.width is int && data.height is int;
+    }
+
     match /media/{id} {
       allow read, delete: if isAdmin();
-      allow create: if isAdmin() && validMedia(request.resource.data);
+      allow create: if isAdmin()
+        && (validMedia(request.resource.data)
+            || (id.matches('^demo-media-[0-9]+$') && validDemoMedia(request.resource.data)));
     }
 
     // Tax and shipping for the app's checkout.

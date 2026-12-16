@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:yas_martix/core/data/demo/demo_media.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
@@ -43,13 +45,31 @@ class DemoData {
   /// pages to test with.
   final List<ProductModel> products;
 
+  /// The bundled pictures as Media library entries, in every folder.
+  final List<MediaModel> media;
+
   const DemoData({
     required this.customers,
     required this.orders,
     required this.coupons,
     required this.banners,
     this.products = const [],
+    this.media = const [],
   });
+
+  static List<MediaModel> demoMedia() => [
+    for (final (i, (folder, path, bytes, width, height))
+        in demoMediaFiles.indexed)
+      MediaModel(
+        id: "${idPrefix}media-${(i + 1).toString().padLeft(3, "0")}",
+        url: path,
+        folder: folder,
+        name: path.split("/").last,
+        bytes: bytes,
+        width: width,
+        height: height,
+      ),
+  ];
 
   // (title, brand, categories, price, sale, stock, image, featured, about)
   static const List<
@@ -581,6 +601,7 @@ class DemoData {
       coupons: demoCoupons,
       banners: banners,
       products: demoProducts(catalog),
+      media: demoMedia(),
     );
   }
 

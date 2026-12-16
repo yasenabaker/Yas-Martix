@@ -5,7 +5,9 @@ import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/demo/demo_data.dart';
 import 'package:yas_martix/core/data/models/order_stock.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/utils/validators/validation.dart';
 
 import '../helpers/fake_backend.dart';
@@ -35,6 +37,23 @@ void main() {
     for (final b in demo.banners) {
       expect(DemoData.isDemoId(b.id), isTrue);
       expect(File(b.image).existsSync(), isTrue, reason: b.image);
+    }
+    // Every Media folder has pictures; Products needs "Load More".
+    for (final folder in MediaFolder.values) {
+      expect(
+        demo.media.where((m) => m.folder == folder),
+        isNotEmpty,
+        reason: folder.name,
+      );
+    }
+    expect(
+      demo.media.where((m) => m.folder == MediaFolder.products).length,
+      greaterThan(MediaRepository.pageSize),
+    );
+    for (final m in demo.media) {
+      expect(DemoData.isDemoId(m.id), isTrue);
+      expect(RegExp(r"^demo-media-[0-9]+$").hasMatch(m.id), isTrue);
+      expect(File(m.url).lengthSync(), m.bytes, reason: m.url);
     }
     // Every customer has their own picture.
     final pictures = [for (final c in demo.customers) c.user.image];

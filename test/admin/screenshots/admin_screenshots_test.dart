@@ -13,6 +13,7 @@ import 'package:yas_martix/admin/admin_app.dart';
 import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
 import 'package:yas_martix/core/data/models/banner_model.dart';
 import 'package:yas_martix/core/data/models/coupon_model.dart';
+import 'package:yas_martix/core/data/demo/demo_data.dart';
 import 'package:yas_martix/core/data/models/media_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yas_martix/admin/features/media/cubit/media_cubit.dart';
@@ -43,6 +44,19 @@ Future<void> _loadIconFonts() async {
       ).readAsBytes().then((b) => ByteData.view(b.buffer)),
     );
   await material.load();
+}
+
+/// Pictures load in the background and fade in (AppPicture); wait for
+/// them, so a screenshot shows the real page.
+Future<void> _waitForPictures(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final element in find.byType(Image).evaluate()) {
+      final image = element.widget as Image;
+      await precacheImage(image.image, element, onError: (_, _) {});
+    }
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -76,6 +90,7 @@ void main() {
           ),
         );
         await settle(tester);
+        await _waitForPictures(tester);
         await expectLater(
           find.byType(AdminApp),
           matchesGoldenFile("out/dashboard_${entry.key}_${mode.name}.png"),
@@ -92,6 +107,7 @@ void main() {
     addTearDown(() => resetView(tester));
     await tester.pumpWidget(AdminApp(dependencies: adminTestDependencies()));
     await settle(tester);
+    await _waitForPictures(tester);
     await expectLater(
       find.byType(AdminApp),
       matchesGoldenFile("out/login_desktop_light.png"),
@@ -166,27 +182,8 @@ void main() {
                 admin: adminWithData(),
                 media: FakeMediaRepository(
                   canUpload: true,
-                  items: [
-                    for (final (i, path) in const [
-                      "assets/images/products/NikeAirMax.png",
-                      "assets/images/products/NikeWildhorse.png",
-                      "assets/images/products/leather_jacket_1.png",
-                      "assets/images/banners/banner_2.jpg",
-                      "assets/icons/brands/nike.png",
-                      "assets/icons/brands/zara-logo.png",
-                    ].indexed)
-                      MediaModel(
-                        id: "m$i",
-                        url: path,
-                        folder: i < 3
-                            ? MediaFolder.products
-                            : i == 3
-                            ? MediaFolder.banners
-                            : MediaFolder.brands,
-                        name: path.split("/").last,
-                        bytes: 180000 + i * 9000,
-                      ),
-                  ],
+                  // The same pictures "Load demo data" adds.
+                  items: DemoData.demoMedia(),
                 ),
                 coupons: fakeCoupons([
                   const CouponModel(
@@ -310,6 +307,7 @@ void main() {
                 .showFolder(MediaFolder.products);
             await settle(tester);
           }
+          await _waitForPictures(tester);
           await expectLater(
             find.byType(AdminApp),
             matchesGoldenFile("out/$name.png"),
@@ -321,6 +319,7 @@ void main() {
             await tester.pumpAndSettle();
             await tester.tap(tile);
             await settle(tester);
+            await _waitForPictures(tester);
             await expectLater(
               find.byType(AdminApp),
               matchesGoldenFile("out/${name}_details.png"),
@@ -331,6 +330,7 @@ void main() {
               find.bySemanticsLabel(RegExp("^Choose banner image")),
             );
             await settle(tester);
+            await _waitForPictures(tester);
             await expectLater(
               find.byType(AdminApp),
               matchesGoldenFile("out/${name}_picker.png"),

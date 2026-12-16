@@ -446,6 +446,16 @@ describe("demo data", () => {
       { profilePicture: "assets/images/user/avatars/avatar_02.png" }));
   });
 
+  test("demo media may point at bundled files, only with demo ids", async () => {
+    const m = { url: "assets/images/products/NikeAirMax.png", folder: "products", name: "NikeAirMax.png",
+      bytes: 1000, width: 100, height: 100 };
+    await assertSucceeds(setDoc(doc(as("boss"), "media/demo-media-001"), m));
+    await assertFails(setDoc(doc(as("boss"), "media/123-abc"), m));
+    await assertFails(setDoc(doc(as("alice"), "media/demo-media-002"), m));
+    await assertFails(setDoc(doc(as("boss"), "media/demo-media-003"), { ...m, url: "assets/../x.png" }));
+    await assertFails(setDoc(doc(as("boss"), "media/demo-media-004"), { ...m, url: "https://evil.com/a.png" }));
+  });
+
   test("demo products and banners use demo ids and valid data", async () => {
     const product = { title: "Demo Shoe", brandId: "nike", categoryIds: ["shoes"], price: 100, salePrice: 0,
       stock: 3, rating: 4, reviewsCount: 2, isFeatured: false, description: "Nice.", images: ["assets/images/products/NikeAirMax.png"],

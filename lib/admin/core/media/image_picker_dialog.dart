@@ -74,7 +74,8 @@ Future<List<String>?> pickImages(
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    constraints: const BoxConstraints(maxWidth: 1200),
+    // The whole screen, as in the course (video 96).
+    constraints: const BoxConstraints(),
     builder: (_) => BlocProvider.value(
       value: cubit,
       child: _MediaSheet(
@@ -145,8 +146,9 @@ class _MediaSheetState extends State<_MediaSheet> {
     ];
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.85,
-      maxChildSize: 0.95,
+      initialChildSize: 1,
+      minChildSize: 0.5,
+      maxChildSize: 1,
       builder: (context, scroll) => ListView(
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(YSizes.lg, 0, YSizes.lg, YSizes.lg),
