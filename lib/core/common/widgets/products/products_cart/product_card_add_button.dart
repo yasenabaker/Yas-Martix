@@ -29,10 +29,12 @@ class ProductCardAddButton extends StatelessWidget {
         final quantity = state.quantityOf(_defaultItem.key);
         return GestureDetector(
           onTap: () {
-            if (!product.inStock) {
+            if (_defaultItem.stock <= 0) {
               YHelperFunctions.showSnackBar(
                 context,
-                "${product.title} is out of stock",
+                product.inStock
+                    ? "Choose a colour and size on the product page"
+                    : "${product.title} is out of stock",
               );
               return;
             }

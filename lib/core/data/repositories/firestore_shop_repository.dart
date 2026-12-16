@@ -51,7 +51,8 @@ class FirestoreShopRepository implements ShopRepository {
       return CatalogData(
         categories: results[0] as List<CategoryModel>,
         brands: results[1] as List<BrandModel>,
-        products: productList,
+        // Hidden products stay in the admin panel only.
+        products: productList.where((p) => p.isPublished).toList(),
         reviews: sample.reviews,
       );
     } catch (error) {

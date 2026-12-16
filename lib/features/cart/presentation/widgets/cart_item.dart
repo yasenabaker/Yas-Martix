@@ -67,7 +67,7 @@ class CartItem extends StatelessWidget {
                   children: [
                     ProductQuantityWithAddRemoveButton(
                       quantity: item.quantity,
-                      onAdd: item.quantity < item.product.stock
+                      onAdd: item.quantity < item.stock
                           ? () => cartCubit.increaseQuantity(item.key)
                           : null,
                       onRemove: () => cartCubit.decreaseQuantity(item.key),

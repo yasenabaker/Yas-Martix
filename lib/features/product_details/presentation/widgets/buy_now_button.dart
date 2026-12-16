@@ -14,14 +14,16 @@ class BuyNowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<ProductDetailsCubit>();
 
-    return AppButton(
-      text: "Buy Now",
-      onPressed: cubit.product.inStock
-          ? () {
-              cubit.addSelectionToCart(context.read<CartCubit>());
-              YHelperFunctions.navigateToScreen(context, AppRoutes.cart);
-            }
-          : null,
+    return BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
+      builder: (context, state) => AppButton(
+        text: "Buy Now",
+        onPressed: cubit.stock > 0
+            ? () {
+                cubit.addSelectionToCart(context.read<CartCubit>());
+                YHelperFunctions.navigateToScreen(context, AppRoutes.cart);
+              }
+            : null,
+      ),
     );
   }
 }

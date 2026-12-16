@@ -5,6 +5,7 @@ import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/admin/admin_dependencies.dart';
@@ -399,6 +400,13 @@ FakeCrudRepository<CategoryModel> fakeCategories([
   withId: (c, id, at) => c.copyWith(id: id, createdAt: at),
 );
 
+FakeCrudRepository<ProductModel> fakeProducts([List<ProductModel>? items]) =>
+    FakeCrudRepository<ProductModel>(
+      items: items,
+      idOf: (p) => p.id,
+      withId: (p, id, at) => p.copyWith(id: id, createdAt: at),
+    );
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -438,6 +446,7 @@ AdminDependencies adminTestDependencies({
   FakeAdminRepository? admin,
   FakeCrudRepository<CategoryModel>? categories,
   FakeCrudRepository<BrandModel>? brands,
+  FakeCrudRepository<ProductModel>? products,
 }) {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
@@ -447,6 +456,7 @@ AdminDependencies adminTestDependencies({
     adminRepository: admin ?? FakeAdminRepository(),
     categoryRepository: categories ?? fakeCategories(),
     brandRepository: brands ?? fakeBrands(),
+    productRepository: products ?? fakeProducts(),
     localStorage: AppLocalStorage(),
     sampleCatalog: FakeShopRepository(),
   );

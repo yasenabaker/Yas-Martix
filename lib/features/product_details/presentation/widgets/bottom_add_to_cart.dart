@@ -15,8 +15,6 @@ class BottomAddToCart extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDarkMode = YHelperFunctions.isDarkMode(context);
     final cubit = context.read<ProductDetailsCubit>();
-    final inStock = cubit.product.inStock;
-
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -31,9 +29,8 @@ class BottomAddToCart extends StatelessWidget {
           ),
         ),
         child: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
-          buildWhen: (previous, current) =>
-              previous.quantity != current.quantity,
           builder: (context, state) {
+            final inStock = cubit.stock > 0;
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -61,7 +58,7 @@ class BottomAddToCart extends StatelessWidget {
                       width: 40,
                       height: 40,
                       iconColor: YAppColors.white,
-                      onPressed: state.quantity < cubit.product.stock
+                      onPressed: state.quantity < cubit.stock
                           ? cubit.increaseQuantity
                           : null,
                     ),

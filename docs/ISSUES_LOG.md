@@ -78,6 +78,9 @@ and add one line to the index.
 | APP-27 | Dark theme: unticked checkboxes and blue links hard to read | Fixed |
 | APP-28 | Brands: the course keeps brand–category links in a separate collection | Improved |
 | APP-29 | "ONLINE STORE" looked like it started before the Y | Fixed |
+| APP-30 | Dark theme: field labels invisible once a field has a value | Fixed |
+| APP-31 | Products: course design for variations, images and stock | Improved |
+| APP-32 | Admin radios / toggles in Flutter's default purple | Fixed (admin) |
 
 ---
 
@@ -230,6 +233,26 @@ and add one line to the index.
 - **Cause:** the dark checkbox theme set no border; `data_table_2` also uses its own checkbox theme; the dark card (#4F4F4F) was too light for blue text.
 - **Fix:** grey 2 px border for unticked boxes in the dark theme (customer app too), passed to the table; `AdminColors`: dark page #232323, card #272727 with a border, link blue #8EA0FF (6.1:1). Buttons keep the brand blue. Chart grid dimmed in dark.
 - **Rule:** every new colour pair is measured, not judged by eye.
+
+### APP-30: Dark theme: field labels invisible once a field has a value
+- **Symptom:** in dark mode "Product Title", "Brand", "Price" disappeared above filled fields (customer app too).
+- **Cause:** the course's dark input theme sets the floating label to black, and the focused border to black12.
+- **Fix:** white floating label and grey focused border in the dark theme.
+
+### APP-31: Products: the course's design for variations, images and stock
+- **Course:** any attribute names; every variation needs its own price; product stock typed separately from variation stock; thumbnail and extra images in two fields.
+- **Here:**
+  - Variations are colour × size, because those are the only pickers the app shows. Each has its own stock; price, sale price and picture are optional (empty = the product's).
+  - The product's stock, colours and sizes are worked out from its variations when saving, so they can never disagree. Regenerating variations keeps what was already typed.
+  - One image list; the first is the thumbnail.
+  - "Hidden" products stay in the panel and are dropped from the store and from saved carts.
+  - The customer app now uses the chosen variation's stock and price (product page, cart, order lines), so an order can't take more than that colour/size has.
+- **Rules:** `validProduct` (keys, title, price > sale price, whole-number stock ≥ 0, 1–10 images, 1–10 categories, ≤ 100 variations). 31 emulator tests.
+- **Open:** checking each variation's fields on the server needs a Cloud Function (paid plan); the form checks them. Orders do not lower the stock yet (SEC-05, Orders page).
+
+### APP-32: Admin radios and toggles in Flutter's default purple
+- **Cause:** the shared theme sets no colour scheme, so Material widgets fall back to purple.
+- **Fix:** the admin panel sets the brand blue as its colour scheme. **Open:** the customer app has the same gap; to fix during polish (checked screen by screen).
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).
@@ -386,7 +409,7 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Fix:** `firestore.rules`: everything denied by default; a user reads and writes only their own profile with checked fields; the catalogue is read-only for customers.
 - **Where:** `firestore.rules`, `firebase.json`
 - **Verify:** `cd firestore_tests && npm test` (13 tests on the Firestore emulator)
-- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17, brand validation 10:39; the old test-mode version stays in the console's history).
+- **Deployed:** published to the yas-martix project from the Firebase console on 2026-12-15 (first version 21:28, addresses and orders 22:21, category validation 2026-12-16 10:17, brand validation 10:39, product validation 11:21; the old test-mode version stays in the console's history).
 - **Rule:** rules change only together with a test in `firestore_tests/rules.test.js`.
 
 ### SEC-03: Admin access checked only inside the app

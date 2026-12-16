@@ -66,6 +66,9 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
   final String Function(T item) describe;
   final String pluralName;
 
+  /// Below this width the table scrolls sideways.
+  final double minWidth;
+
   const AdminListTable({
     super.key,
     required this.createLabel,
@@ -76,6 +79,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
     required this.describe,
     required this.pluralName,
     this.onEdit,
+    this.minWidth = 760,
   });
 
   Future<void> _delete(BuildContext context, List<T> items) async {
@@ -167,7 +171,7 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
                     : PaginatedDataTable2(
                         rowsPerPage: 10,
                         availableRowsPerPage: const [10, 25, 50],
-                        minWidth: 760,
+                        minWidth: minWidth,
                         columnSpacing: YSizes.md,
                         horizontalMargin: YSizes.md,
                         wrapInCard: false,

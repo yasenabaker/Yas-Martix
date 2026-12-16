@@ -51,7 +51,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, "users/alice"), { ...profile("alice@mail.com"), createdAt: new Date() });
     await setDoc(doc(db, "users/boss"), { ...profile("boss@mail.com"), role: "admin", createdAt: new Date() });
-    await setDoc(doc(db, "products/p1"), { title: "Shoe", price: 50 });
+    await setDoc(doc(db, "products/p1"), product());
   });
 });
 
@@ -115,7 +115,36 @@ describe("catalogue", () => {
   test("an admin can change products", async () => {
     await assertSucceeds(updateDoc(doc(as("boss"), "products/p1"), { price: 45 }));
   });
+
+  test("an admin creates single and variable products", async () => {
+    await assertSucceeds(setDoc(doc(as("boss"), "products/p2"), product()));
+    await assertSucceeds(setDoc(doc(as("boss"), "products/p3"), product({
+      colors: ["Black"], sizes: ["EU 42"], stock: 4,
+      variations: [{ color: "Black", size: "EU 42", stock: 4, price: 0, salePrice: 0, image: "" }],
+    })));
+  });
+
+  test("a product with bad data is refused, even from an admin", async () => {
+    const bad = [
+      { title: "" }, { price: 0 }, { price: "50" }, { salePrice: 60 },
+      { stock: -1 }, { stock: 2.5 }, { images: [] }, { categoryIds: [] },
+      { isPublished: "yes" }, { variations: "none" }, { secret: true },
+    ];
+    for (const extra of bad) {
+      await assertFails(setDoc(doc(as("boss"), "products/p9"), product(extra)));
+    }
+    await assertFails(updateDoc(doc(as("boss"), "products/p1"), { salePrice: 80 }));
+  });
 });
+
+function product(extra = {}) {
+  return {
+    title: "Shoe", brandId: "nike", categoryIds: ["shoes"], price: 50, salePrice: 0,
+    stock: 10, rating: 0, reviewsCount: 0, isFeatured: false, description: "",
+    images: ["assets/images/products/NikeAirMax.png"], colors: [], sizes: [],
+    variations: [], isPublished: true, soldQuantity: 0, ...extra,
+  };
+}
 
 const address = (extra = {}) => ({
   name: "Sara Ali",

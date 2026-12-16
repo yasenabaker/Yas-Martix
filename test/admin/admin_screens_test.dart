@@ -7,6 +7,8 @@ import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_
 import 'package:yas_martix/core/constants/enums.dart';
 import 'package:yas_martix/core/data/models/brand_model.dart';
 import 'package:yas_martix/core/data/models/category_model.dart';
+import 'package:yas_martix/core/data/models/product_model.dart';
+import 'package:yas_martix/core/data/models/product_variation_model.dart';
 import 'package:yas_martix/core/data/models/order_item_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
@@ -73,6 +75,20 @@ Future<void> pumpAdmin(
   );
   await settle(tester);
 }
+
+/// A sample product turned into a variable one (each colour and size).
+ProductModel variableSample(ProductModel product) => product.copyWith(
+  variations: [
+    for (final color in product.colors)
+      for (final size in product.sizes)
+        ProductVariationModel(
+          color: color,
+          size: size,
+          stock: (color.length + size.length) % 5,
+          price: size.endsWith("44") ? product.price + 10 : 0,
+        ),
+  ],
+);
 
 Future<void> close(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
@@ -162,10 +178,10 @@ void main() {
           admin: adminWithData(),
         ),
       );
-      await tester.tap(find.text("Products"));
+      await tester.tap(find.text("Coupons"));
       await settle(tester);
       expect(find.text("Dashboard  /  "), findsNothing);
-      expect(find.text("Products"), findsWidgets);
+      expect(find.text("Coupons"), findsWidgets);
       expect(find.text("This section is being built"), findsOneWidget);
 
       await tester.tap(find.text("Logout"));
@@ -231,6 +247,13 @@ void main() {
           "create category": (true, adminWithData, AdminRoutes.createCategory),
           "brands": (true, adminWithData, AdminRoutes.brands),
           "create brand": (true, adminWithData, AdminRoutes.createBrand),
+          "products": (true, adminWithData, AdminRoutes.products),
+          "create product": (true, adminWithData, AdminRoutes.createProduct),
+          "edit variable product": (
+            true,
+            adminWithData,
+            AdminRoutes.editProduct,
+          ),
         };
 
     for (final page in pages.entries) {
@@ -267,6 +290,9 @@ void main() {
                     brands: fakeBrands(
                       (await FakeShopRepository().fetchCatalog()).brands,
                     ),
+                    products: fakeProducts(
+                      (await FakeShopRepository().fetchCatalog()).products,
+                    ),
                   ),
                 );
                 if (route != null) {
@@ -276,7 +302,15 @@ void main() {
                   final sample = await FakeShopRepository().fetchCatalog();
                   navigator.pushReplacementNamed(
                     route,
-                    arguments: route.startsWith(AdminRoutes.brands)
+                    arguments: route.startsWith(AdminRoutes.products)
+                        ? (
+                            item: route == AdminRoutes.editProduct
+                                ? variableSample(sample.products.first)
+                                : null,
+                            brands: sample.brands,
+                            categories: sample.categories,
+                          )
+                        : route.startsWith(AdminRoutes.brands)
                         ? (
                             item: null,
                             existing: const <BrandModel>[],

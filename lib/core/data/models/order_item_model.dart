@@ -31,7 +31,7 @@ class OrderItemModel {
     color: item.color,
     size: item.size,
     quantity: item.quantity,
-    unitPrice: item.product.finalPrice,
+    unitPrice: item.unitPrice,
   );
 
   double get totalPrice => unitPrice * quantity;

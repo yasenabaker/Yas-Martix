@@ -16,7 +16,12 @@ class CartItemModel {
   /// Same product with a different colour or size is a different cart line.
   String get key => "${product.id}|${color ?? ""}|${size ?? ""}";
 
-  double get totalPrice => product.finalPrice * quantity;
+  /// A variation may have its own price.
+  double get unitPrice => product.finalPriceFor(color, size);
+
+  int get stock => product.stockFor(color, size);
+
+  double get totalPrice => unitPrice * quantity;
 
   /// Saved without the product: it is looked up again in the catalogue,
   /// so prices and stock are always current.

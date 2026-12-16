@@ -31,16 +31,15 @@ class CartCubit extends Cubit<CartState> {
     for (final entry in raw == null ? const [] : jsonDecode(raw) as List) {
       final json = entry as Map<String, dynamic>;
       final product = byId[json["productId"]];
-      final quantity = _limit(product, json["quantity"] as int? ?? 0);
-      if (product == null || quantity <= 0) continue;
-      items.add(
-        CartItemModel(
-          product: product,
-          color: json["color"] as String?,
-          size: json["size"] as String?,
-          quantity: quantity,
-        ),
+      if (product == null || !product.isPublished) continue;
+      final item = CartItemModel(
+        product: product,
+        color: json["color"] as String?,
+        size: json["size"] as String?,
       );
+      final quantity = _limit(item, json["quantity"] as int? ?? 0);
+      if (quantity <= 0) continue;
+      items.add(item.copyWith(quantity: quantity));
     }
     emit(CartState(items: items));
   }
@@ -73,7 +72,7 @@ class CartCubit extends Cubit<CartState> {
     String? size,
     int quantity = 1,
   }) {
-    if (!product.inStock || quantity <= 0) return;
+    if (product.stockFor(color, size) <= 0 || quantity <= 0) return;
 
     final newItem = CartItemModel(
       product: product,
@@ -85,10 +84,10 @@ class CartCubit extends Cubit<CartState> {
     final index = items.indexWhere((item) => item.key == newItem.key);
 
     if (index == -1) {
-      items.add(newItem.copyWith(quantity: _limit(product, quantity)));
+      items.add(newItem.copyWith(quantity: _limit(newItem, quantity)));
     } else {
       final total = items[index].quantity + quantity;
-      items[index] = items[index].copyWith(quantity: _limit(product, total));
+      items[index] = items[index].copyWith(quantity: _limit(newItem, total));
     }
     emit(CartState(items: items));
   }
@@ -96,7 +95,7 @@ class CartCubit extends Cubit<CartState> {
   void increaseQuantity(String key) {
     final items = state.items.map((item) {
       if (item.key != key) return item;
-      return item.copyWith(quantity: _limit(item.product, item.quantity + 1));
+      return item.copyWith(quantity: _limit(item, item.quantity + 1));
     }).toList();
     emit(CartState(items: items));
   }
@@ -122,8 +121,7 @@ class CartCubit extends Cubit<CartState> {
 
   void clearCart() => emit(const CartState());
 
-  int _limit(ProductModel? product, int quantity) {
-    if (product == null) return 0;
-    return quantity > product.stock ? product.stock : quantity;
-  }
+  /// Never more than the stock of that colour and size.
+  int _limit(CartItemModel item, int quantity) =>
+      quantity > item.stock ? item.stock : quantity;
 }

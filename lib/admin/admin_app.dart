@@ -15,7 +15,12 @@ import 'package:yas_martix/admin/features/categories/presentation/screens/catego
 import 'package:yas_martix/admin/features/categories/presentation/screens/category_form_screen.dart';
 import 'package:yas_martix/admin/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:yas_martix/admin/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:yas_martix/admin/features/products/cubit/product_form_cubit.dart';
+import 'package:yas_martix/admin/features/products/cubit/products_cubit.dart';
+import 'package:yas_martix/admin/features/products/presentation/screens/product_form_screen.dart';
+import 'package:yas_martix/admin/features/products/presentation/screens/products_screen.dart';
 import 'package:yas_martix/admin/features/shared/section_in_progress_screen.dart';
+import 'package:yas_martix/core/constants/app_colors.dart';
 import 'package:yas_martix/core/theme/app_theme.dart';
 
 /// The Yas-Martix admin panel (Flutter web).
@@ -59,8 +64,8 @@ class AdminApp extends StatelessWidget {
             title: "Yas-Martix Admin",
             debugShowCheckedModeBanner: false,
             themeMode: themeMode,
-            theme: YAppTheme.lightTheme,
-            darkTheme: YAppTheme.darkTheme,
+            theme: _brand(YAppTheme.lightTheme),
+            darkTheme: _brand(YAppTheme.darkTheme),
             initialRoute: auth.isAdmin
                 ? AdminRoutes.dashboard
                 : AdminRoutes.login,
@@ -71,6 +76,19 @@ class AdminApp extends StatelessWidget {
       ),
     );
   }
+
+  /// The shared theme leaves Flutter's default purple on radios, segmented
+  /// buttons and filled icon buttons; the panel uses the brand blue.
+  static ThemeData _brand(ThemeData theme) => theme.copyWith(
+    colorScheme: theme.colorScheme.copyWith(
+      primary: YAppColors.primary,
+      onPrimary: Colors.white,
+      secondaryContainer: YAppColors.primary.withValues(alpha: 0.16),
+      onSecondaryContainer: theme.brightness == Brightness.dark
+          ? Colors.white
+          : YAppColors.primary,
+    ),
+  );
 
   /// The route guard (the course's middleware, video 60): without admin
   /// access every path shows the login page; with it, /login and unknown
@@ -99,6 +117,14 @@ class AdminApp extends StatelessWidget {
       AdminRoutes.editBrand: (
         AdminRoutes.brands,
         args is BrandFormArgs && args.item != null,
+      ),
+      AdminRoutes.createProduct: (
+        AdminRoutes.products,
+        args is ProductFormArgs,
+      ),
+      AdminRoutes.editProduct: (
+        AdminRoutes.products,
+        args is ProductFormArgs && args.item != null,
       ),
     };
     final known = {
@@ -159,6 +185,26 @@ class AdminApp extends StatelessWidget {
           );
         },
         child: const BrandFormScreen(),
+      ),
+      AdminRoutes.products => BlocProvider(
+        create: (_) => ProductsCubit(
+          repository: deps.productRepository,
+          brandRepository: deps.brandRepository,
+          categoryRepository: deps.categoryRepository,
+        )..load(),
+        child: const ProductsScreen(),
+      ),
+      AdminRoutes.createProduct || AdminRoutes.editProduct => BlocProvider(
+        create: (_) {
+          final form = args as ProductFormArgs;
+          return ProductFormCubit(
+            repository: deps.productRepository,
+            brands: form.brands,
+            categories: form.categories,
+            original: form.item,
+          );
+        },
+        child: const ProductFormScreen(),
       ),
       _ => SectionInProgressScreen(route: name),
     };

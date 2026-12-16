@@ -158,9 +158,35 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    // Each variation (colour / size / stock / prices / image) is checked in
+    // the admin form; here the shape and the limits that protect the store.
+    function validProduct(data) {
+      return data.keys().hasOnly(
+               ['title', 'brandId', 'categoryIds', 'price', 'salePrice', 'stock',
+                'rating', 'reviewsCount', 'isFeatured', 'description', 'images',
+                'colors', 'sizes', 'variations', 'isPublished', 'soldQuantity',
+                'createdAt', 'updatedAt'])
+        && isText(data.title, 120) && data.title.size() > 0
+        && isText(data.brandId, 100)
+        && data.categoryIds is list && data.categoryIds.size() > 0
+        && data.categoryIds.size() <= 10
+        && data.price is number && data.price > 0
+        && data.salePrice is number && data.salePrice >= 0
+        && data.salePrice < data.price
+        && data.stock is int && data.stock >= 0
+        && data.images is list && data.images.size() > 0 && data.images.size() <= 10
+        && isText(data.description, 5000)
+        && data.isFeatured is bool
+        && data.isPublished is bool
+        && data.soldQuantity is int && data.soldQuantity >= 0
+        && data.variations is list && data.variations.size() <= 100
+        && data.colors is list && data.sizes is list;
+    }
+
     match /products/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && validProduct(request.resource.data);
+      allow delete: if isAdmin();
     }
   }
 }

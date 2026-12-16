@@ -62,7 +62,7 @@ class YTextFormFieldTheme {
           color: YAppColors.white,
         ),
         errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
-        floatingLabelStyle: const TextStyle().copyWith(color: YAppColors.black),
+        floatingLabelStyle: const TextStyle().copyWith(color: YAppColors.white),
 
         border: const OutlineInputBorder().copyWith(
           borderRadius: BorderRadius.circular(16.0),
@@ -74,9 +74,10 @@ class YTextFormFieldTheme {
           borderSide: const BorderSide(color: YAppColors.darkGrey, width: 1.0),
         ),
 
+        // Black borders and labels vanish on the dark background.
         focusedBorder: const OutlineInputBorder().copyWith(
           borderRadius: BorderRadius.circular(16.0),
-          borderSide: const BorderSide(color: YAppColors.black12, width: 1.0),
+          borderSide: const BorderSide(color: YAppColors.grey, width: 1.0),
         ),
 
         errorBorder: const OutlineInputBorder().copyWith(

@@ -15,7 +15,7 @@ import 'package:yas_martix/core/navigation/app_routes.dart';
 
 import '../../helpers/app_test_harness.dart';
 import '../../helpers/fake_backend.dart';
-import '../admin_screens_test.dart' show adminWithData;
+import '../admin_screens_test.dart' show adminWithData, variableSample;
 import '../../widgets/widget_test_helpers.dart';
 
 Future<void> _loadIconFonts() async {
@@ -111,10 +111,15 @@ void main() {
     AdminRoutes.createCategory,
     AdminRoutes.brands,
     AdminRoutes.createBrand,
+    AdminRoutes.products,
+    AdminRoutes.createProduct,
+    AdminRoutes.editProduct,
   ]) {
-    for (final size in const {
-      "desktop": Size(1440, 900),
-      "mobile": Size(390, 844),
+    for (final size in {
+      "desktop": const Size(1440, 900),
+      "mobile": const Size(390, 844),
+      // The whole product form, variations included.
+      if (page == AdminRoutes.editProduct) "full": const Size(1440, 2400),
     }.entries) {
       for (final mode in [ThemeMode.light, ThemeMode.dark]) {
         final name =
@@ -147,6 +152,17 @@ void main() {
                       }.toList(),
                     ),
                 ]),
+                products: fakeProducts([
+                  for (var i = 0; i < sample.products.length; i++)
+                    (i == 0
+                            ? variableSample(sample.products[i])
+                            : sample.products[i])
+                        .copyWith(
+                          createdAt: DateTime(2026, 12, 1 + i % 28, 10, 30),
+                          soldQuantity: (i * 7) % 23,
+                          isPublished: i != 2,
+                        ),
+                ]),
               ),
               themeMode: mode,
             ),
@@ -156,7 +172,15 @@ void main() {
               .state<NavigatorState>(find.byType(Navigator).first)
               .pushReplacementNamed(
                 page,
-                arguments: page.startsWith(AdminRoutes.brands)
+                arguments: page.startsWith(AdminRoutes.products)
+                    ? (
+                        item: page == AdminRoutes.editProduct
+                            ? variableSample(sample.products.first)
+                            : null,
+                        brands: sample.brands,
+                        categories: categories,
+                      )
+                    : page.startsWith(AdminRoutes.brands)
                     ? (
                         item: null,
                         existing: sample.brands,

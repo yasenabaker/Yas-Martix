@@ -13,6 +13,7 @@ class AdminImageLibrary {
   static const String categoryIcons = "assets/icons/categories/";
   static const String brandIcons = "assets/icons/brands/";
   static const String banners = "assets/images/banners/";
+  static const String products = "assets/images/products/";
 
   static Future<List<String>> list(String folder) async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
