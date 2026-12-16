@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
@@ -9,6 +12,7 @@ class ProfileState {
   final UserModel user;
   final bool isSaving;
   final bool isSendingReset;
+  final bool isUploading;
   final String errorMessage;
   final String doneMessage;
 
@@ -16,6 +20,7 @@ class ProfileState {
     required this.user,
     this.isSaving = false,
     this.isSendingReset = false,
+    this.isUploading = false,
     this.errorMessage = "",
     this.doneMessage = "",
   });
@@ -27,14 +32,49 @@ class ProfileState {
 class ProfileCubit extends Cubit<ProfileState> {
   final UserRepository _users;
   final AuthRepository _auth;
+  final MediaRepository _media;
 
   ProfileCubit({
     required UserModel user,
     required UserRepository userRepository,
     required AuthRepository authRepository,
+    required MediaRepository mediaRepository,
   }) : _users = userRepository,
        _auth = authRepository,
+       _media = mediaRepository,
        super(ProfileState(user: user));
+
+  bool get canUpload => _media.canUpload;
+
+  /// The camera on the avatar (course video 112): the picture goes to the
+  /// Media library's Users folder and its link onto the profile.
+  Future<void> uploadPicture(String name, Uint8List bytes) async {
+    emit(ProfileState(user: state.user, isUploading: true));
+    try {
+      final item = await _media.upload(
+        bytes: bytes,
+        name: name,
+        folder: MediaFolder.users,
+      );
+      if (!UserModel.isPictureUrl(item.url)) {
+        throw const AppException("The picture link was not accepted.");
+      }
+      await _users.updateFields(state.user.id, {"profilePicture": item.url});
+      emit(
+        ProfileState(
+          user: state.user.copyWith(image: item.url),
+          doneMessage: "Profile picture updated",
+        ),
+      );
+    } catch (error) {
+      emit(
+        ProfileState(
+          user: state.user,
+          errorMessage: AppException.from(error).message,
+        ),
+      );
+    }
+  }
 
   Future<void> save({
     required String firstName,

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
@@ -10,6 +11,7 @@ import 'package:yas_martix/admin/features/profile/cubit/profile_cubit.dart';
 import 'package:yas_martix/core/common/widgets/buttons/app_button.dart';
 import 'package:yas_martix/core/common/widgets/loaders/app_loaders.dart';
 import 'package:yas_martix/core/constants/sizes.dart';
+import 'package:yas_martix/core/data/repositories/media/media_repository.dart';
 import 'package:yas_martix/core/helpers/app_image.dart';
 
 /// The admin's own profile (course video 112).
@@ -41,6 +43,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  Future<void> _pickPicture(ProfileCubit cubit) async {
+    final files = await FilePicker.pickFiles(type: FileType.image);
+    if (files.isEmpty) return;
+    final file = files.first;
+    final bytes = await file.readAsBytes();
+    final problem = MediaRepository.problemWith(file.name, bytes.length);
+    if (problem != null) {
+      if (mounted) YLoaders.error(context, "Not uploaded", message: problem);
+      return;
+    }
+    await cubit.uploadPicture(file.name, bytes);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProfileCubit>();
@@ -58,123 +73,165 @@ class _ProfileScreenState extends State<ProfileScreen> {
         },
         builder: (context, state) {
           final user = state.user;
-          return Align(
-            alignment: Alignment.topLeft,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AdminCard(
-                    padding: const EdgeInsets.all(YSizes.lg),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 40,
-                          backgroundImage: AppImage.provider(user.image),
-                        ),
-                        const SizedBox(width: YSizes.spaceBtwItems),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(user.fullName, style: textTheme.titleLarge),
-                              Text(user.email, style: textTheme.bodyMedium),
-                              const SizedBox(height: YSizes.xs),
-                              Text("Admin", style: textTheme.labelMedium),
-                            ],
-                          ),
-                        ),
-                      ],
+          final picture = AdminCard(
+            padding: const EdgeInsets.all(YSizes.lg),
+            child: Column(
+              children: [
+                Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 64,
+                      backgroundImage: AppImage.provider(user.image),
                     ),
-                  ),
-                  const SizedBox(height: YSizes.spaceBtwSections),
-                  AdminCard(
-                    padding: const EdgeInsets.all(YSizes.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Profile Details", style: textTheme.titleLarge),
-                        const SizedBox(height: YSizes.spaceBtwSections),
-                        Wrap(
-                          spacing: YSizes.spaceBtwItems,
-                          runSpacing: YSizes.spaceBtwInputFields,
-                          children: [
-                            for (final (controller, label, icon) in [
-                              (_first, "First Name", Iconsax.user),
-                              (_last, "Last Name", Iconsax.user),
-                              (_userName, "Username", Iconsax.user_edit),
-                              (_phone, "Phone Number", Iconsax.call),
-                            ])
-                              SizedBox(
-                                width: AdminBreakpoints.isMobile(context)
-                                    ? double.infinity
-                                    : 270,
-                                child: TextField(
-                                  controller: controller,
-                                  decoration: InputDecoration(
-                                    labelText: label,
-                                    prefixIcon: Icon(icon),
+                    if (cubit.canUpload)
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: IconButton.filled(
+                          tooltip: "Change picture",
+                          onPressed: state.isUploading
+                              ? null
+                              : () => _pickPicture(cubit),
+                          icon: state.isUploading
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
                                   ),
-                                ),
-                              ),
-                          ],
+                                )
+                              : const Icon(Iconsax.camera),
                         ),
-                        const SizedBox(height: YSizes.spaceBtwInputFields),
-                        TextField(
-                          enabled: false,
-                          controller: TextEditingController(text: user.email),
-                          decoration: const InputDecoration(
-                            labelText: "E-Mail",
-                            helperText:
-                                "The sign-in email can't be changed here.",
-                            prefixIcon: Icon(Iconsax.direct),
-                          ),
-                        ),
-                        const SizedBox(height: YSizes.spaceBtwSections),
-                        AppButton(
-                          text: "Update Profile",
-                          isLoading: state.isSaving,
-                          onPressed: () => cubit.save(
-                            firstName: _first.text,
-                            lastName: _last.text,
-                            userName: _userName.text,
-                            phoneNumber: _phone.text,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: YSizes.spaceBtwSections),
-                  AdminCard(
-                    padding: const EdgeInsets.all(YSizes.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Password", style: textTheme.titleLarge),
-                        const SizedBox(height: YSizes.xs),
-                        Text(
-                          "We email you a link to choose a new password.",
-                          style: textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: YSizes.spaceBtwItems),
-                        SizedBox(
-                          width: 280,
-                          child: OutlinedButton.icon(
-                            onPressed: state.isSendingReset
-                                ? null
-                                : cubit.sendPasswordReset,
-                            icon: const Icon(Iconsax.password_check),
-                            label: const Text("Send reset email"),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: YSizes.spaceBtwItems),
+                Text(
+                  user.fullName,
+                  style: textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                Text(
+                  user.email,
+                  style: textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: YSizes.xs),
+                Text("Admin", style: textTheme.labelMedium),
+              ],
             ),
           );
+          final details = AdminCard(
+            padding: const EdgeInsets.all(YSizes.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Profile Details", style: textTheme.titleLarge),
+                const SizedBox(height: YSizes.spaceBtwSections),
+                Wrap(
+                  spacing: YSizes.spaceBtwItems,
+                  runSpacing: YSizes.spaceBtwInputFields,
+                  children: [
+                    for (final (controller, label, icon) in [
+                      (_first, "First Name", Iconsax.user),
+                      (_last, "Last Name", Iconsax.user),
+                      (_userName, "Username", Iconsax.user_edit),
+                      (_phone, "Phone Number", Iconsax.call),
+                    ])
+                      SizedBox(
+                        width: AdminBreakpoints.isMobile(context)
+                            ? double.infinity
+                            : 270,
+                        child: TextField(
+                          controller: controller,
+                          decoration: InputDecoration(
+                            labelText: label,
+                            prefixIcon: Icon(icon),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: YSizes.spaceBtwInputFields),
+                TextField(
+                  enabled: false,
+                  controller: TextEditingController(text: user.email),
+                  decoration: const InputDecoration(
+                    labelText: "E-Mail",
+                    helperText: "The sign-in email can't be changed here.",
+                    prefixIcon: Icon(Iconsax.direct),
+                  ),
+                ),
+                const SizedBox(height: YSizes.spaceBtwSections),
+                AppButton(
+                  text: "Update Profile",
+                  isLoading: state.isSaving,
+                  onPressed: () => cubit.save(
+                    firstName: _first.text,
+                    lastName: _last.text,
+                    userName: _userName.text,
+                    phoneNumber: _phone.text,
+                  ),
+                ),
+              ],
+            ),
+          );
+          final password = AdminCard(
+            padding: const EdgeInsets.all(YSizes.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Password", style: textTheme.titleLarge),
+                const SizedBox(height: YSizes.xs),
+                Text(
+                  "We email you a link to choose a new password.",
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: YSizes.spaceBtwItems),
+                SizedBox(
+                  width: 280,
+                  child: OutlinedButton.icon(
+                    onPressed: state.isSendingReset
+                        ? null
+                        : cubit.sendPasswordReset,
+                    icon: const Icon(Iconsax.password_check),
+                    label: const Text("Send reset email"),
+                  ),
+                ),
+              ],
+            ),
+          );
+          // As in the course: the picture on the left, the details on the
+          // right; one column on smaller screens.
+          return AdminBreakpoints.isDesktop(context)
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: picture),
+                    const SizedBox(width: YSizes.spaceBtwSections),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          details,
+                          const SizedBox(height: YSizes.spaceBtwSections),
+                          password,
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    picture,
+                    const SizedBox(height: YSizes.spaceBtwSections),
+                    details,
+                    const SizedBox(height: YSizes.spaceBtwSections),
+                    password,
+                  ],
+                );
         },
       ),
     );

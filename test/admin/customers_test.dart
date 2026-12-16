@@ -53,6 +53,9 @@ void main() {
     final addresses = FakeAddressRepository();
     final cubit = CustomerDetailsCubit(
       addressRepository: addresses,
+      productRepository: fakeProducts(),
+      couponRepository: fakeCoupons(),
+      settingsRepository: FakeSettingsRepository(),
       customer: CustomerRecord(user: demoUser),
       orders: const [],
     );
@@ -60,6 +63,26 @@ void main() {
     expect(cubit.state.isLoading, isFalse);
     expect(cubit.state.addresses, isNotEmpty);
     expect(cubit.state.selectedAddressId, cubit.state.addresses.first.id);
+  });
+
+  test("totals skip cancelled orders; the last order is the newest", () {
+    final orders = sampleOrders();
+    final cubit = CustomerDetailsCubit(
+      addressRepository: FakeAddressRepository(),
+      productRepository: fakeProducts(),
+      couponRepository: fakeCoupons(),
+      settingsRepository: FakeSettingsRepository(),
+      customer: sara,
+      orders: orders,
+    );
+    final live = orders.where((o) => o.status != OrderStatus.cancelled);
+    final spent = live.fold<double>(0, (s, o) => s + o.total);
+    expect(cubit.totalSpent, closeTo(spent, 0.001));
+    expect(cubit.averageOrderValue, closeTo(spent / live.length, 0.001));
+    expect(
+      cubit.lastOrder!.orderDate,
+      orders.map((o) => o.orderDate).reduce((a, b) => a.isAfter(b) ? a : b),
+    );
   });
 
   testWidgets("open a customer from the table", (tester) async {
@@ -77,8 +100,16 @@ void main() {
     await tester.tap(find.byTooltip("View").first);
     await settle(tester);
     expect(find.text("Customer Information"), findsOneWidget);
-    expect(find.text("Addresses"), findsOneWidget);
+    expect(find.text("Shipping Address"), findsOneWidget);
     expect(find.text("No saved addresses"), findsOneWidget);
+    expect(find.textContaining("Total Spent"), findsOneWidget);
+    // An order opens its details page, as in the course.
+    final first = find.bySemanticsLabel(RegExp("^Open order"));
+    expect(first, findsWidgets);
+    await tester.ensureVisible(first.first);
+    await tester.tap(first.first);
+    await settle(tester);
+    expect(find.text("Order Information"), findsOneWidget);
     await close(tester);
   });
 }

@@ -187,6 +187,7 @@ class FakeUserRepository implements UserRepository {
       lastName: fields["lastName"],
       userName: fields["userName"],
       phoneNumber: fields["phoneNumber"],
+      image: fields["profilePicture"],
     );
   }
 
@@ -507,8 +508,14 @@ class FakeMediaRepository implements MediaRepository {
   final List<MediaModel> items;
   int _next = 1;
 
-  FakeMediaRepository({this.canUpload = false, List<MediaModel>? items})
-    : items = items ?? [];
+  /// The "link" an upload gets (a bundled picture by default).
+  final String uploadUrl;
+
+  FakeMediaRepository({
+    this.canUpload = false,
+    List<MediaModel>? items,
+    this.uploadUrl = "assets/images/products/NikeAirMax.png",
+  }) : items = items ?? [];
 
   /// How many pages were read (to check nothing is read twice).
   int reads = 0;
@@ -536,7 +543,7 @@ class FakeMediaRepository implements MediaRepository {
     if (problem != null) throw AppException(problem);
     final item = MediaModel(
       id: "m${_next++}",
-      url: "assets/images/products/NikeAirMax.png",
+      url: uploadUrl,
       folder: folder,
       name: name,
       bytes: bytes.length,

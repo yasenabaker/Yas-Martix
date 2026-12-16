@@ -26,6 +26,7 @@ class FirestoreUserRepository implements UserRepository {
     "lastName",
     "userName",
     "phoneNumber",
+    "profilePicture",
   };
 
   final FirebaseFirestore _db;

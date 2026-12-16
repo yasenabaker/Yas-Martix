@@ -352,6 +352,29 @@ and add one line to the index.
 - **Where:** `lib/admin/features/products/presentation/`, `lib/admin/core/layout/admin_layout.dart`
 - **Verify:** `test/admin/attributes_test.dart` and `products_test.dart`. Screenshots: `products_create_*`, `products_edit_*`.
 
+### APP-41: Customer, order and profile pages did not follow the course (videos 109-112)
+- **Symptom:**
+  - Customer details: totals were shown in a grid, all addresses were listed, and the orders were not a table and could not be opened.
+  - Order details: there was no Contact Person or Billing card, and the payment method was off on its own.
+  - Profile: the picture was small and could not be changed.
+- **Fix:**
+  - **Customer:**
+    - "Customer Information" lists Username, Country, Phone, Last Order with its id, Average Order and Registered.
+    - "Shipping Address" shows the default address.
+    - "Orders" shows "Total Spent … on N orders", a search box, and an Order ID / Date / Items / Status / Amount table. A row opens the order.
+    - Products, coupons and settings are read only when the first order is opened.
+  - **Order:** the payment method sits in Order Information. The side cards are Customer, Contact Person, Shipping Address, and Billing Address ("same as shipping", because the app asks for one address).
+  - **Profile:**
+    - A large avatar with a camera button. The picture uploads to the Media library's Users folder and is saved as `profilePicture`.
+    - The app shows only `https://res.cloudinary.com/.../image/upload/` links (`UserModel.isPictureUrl`).
+    - The rules allow the owner to set `profilePicture` only to such a link, up to 500 characters (`validPicture`).
+- **Where:** `customer_details_*`, `order_details_screen.dart`, `profile_*`, `user_model.dart`, `user_repository.dart`, `firestore.rules`
+- **Verify:**
+  - `customers_test.dart`: totals, and opening an order.
+  - `profile_settings_test.dart`: the upload, and bad links refused.
+  - Emulator: 39/39, including "a profile picture must be a Cloudinary https link".
+  - Rules published on 2026-12-16 at 18:43.
+
 ## TOOL: Flutter / Dart tooling
 
 ### TOOL-01: `dart fix --apply` swapped the imports

@@ -280,6 +280,9 @@ class AdminApp extends StatelessWidget {
           final details = args as CustomerDetailsArgs;
           return CustomerDetailsCubit(
             addressRepository: deps.addressRepository,
+            productRepository: deps.productRepository,
+            couponRepository: deps.couponRepository,
+            settingsRepository: deps.settingsRepository,
             customer: details.customer,
             orders: details.orders,
           )..load();
@@ -338,6 +341,7 @@ class AdminApp extends StatelessWidget {
               user: admin,
               userRepository: deps.userRepository,
               authRepository: deps.authRepository,
+              mediaRepository: deps.mediaRepository,
             ),
             child: const ProfileScreen(),
           );

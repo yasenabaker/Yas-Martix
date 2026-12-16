@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yas_martix/admin/features/profile/cubit/profile_cubit.dart';
 import 'package:yas_martix/admin/features/settings/cubit/settings_cubit.dart';
+import 'package:yas_martix/core/constants/image_strings.dart';
+import 'package:yas_martix/core/data/models/media_model.dart';
+import 'package:yas_martix/core/data/models/user_model.dart';
 import 'package:yas_martix/core/data/models/store_settings.dart';
 import 'package:yas_martix/features/checkout/cubits/checkout_cubit/checkout_cubit.dart';
 
@@ -44,6 +50,50 @@ void main() {
     );
     expect(repo.settings.taxRate, 14);
     expect(cubit.state.saved, isTrue);
+  });
+
+  test("profile picture: uploaded to Users, its link saved", () async {
+    final users = FakeUserRepository();
+    const url =
+        "https://res.cloudinary.com/inazwvpv/image/upload/v1/yas-martix/users/me.png";
+    final media = FakeMediaRepository(canUpload: true, uploadUrl: url);
+    final cubit = ProfileCubit(
+      user: demoUser,
+      userRepository: users,
+      authRepository: FakeAuthRepository(signedIn: true),
+      mediaRepository: media,
+    );
+    await cubit.uploadPicture("me.png", Uint8List(100));
+    expect(cubit.state.user.image, url);
+    expect(users.users[demoUser.id]!.image, url);
+    expect(media.items.single.folder, MediaFolder.users);
+    expect(cubit.state.doneMessage, "Profile picture updated");
+
+    await cubit.uploadPicture("notes.pdf", Uint8List(100));
+    expect(cubit.state.errorMessage, contains("not a JPG"));
+    expect(cubit.state.user.image, url, reason: "the old picture stays");
+  });
+
+  test("only Cloudinary https links are shown as pictures", () {
+    expect(
+      UserModel.isPictureUrl(
+        "https://res.cloudinary.com/inazwvpv/image/upload/v1/a.png",
+      ),
+      isTrue,
+    );
+    for (final bad in [
+      "http://res.cloudinary.com/inazwvpv/image/upload/a.png",
+      "https://evil.com/res.cloudinary.com/image/upload/a.png",
+      "javascript:alert(1)",
+      "",
+    ]) {
+      expect(UserModel.isPictureUrl(bad), isFalse, reason: bad);
+    }
+    final user = UserModel.fromJson("u1", {
+      "firstName": "A",
+      "profilePicture": "https://evil.com/x.png",
+    });
+    expect(user.image, YImageStrings.user);
   });
 
   testWidgets("profile: change the name; the header shows it", (tester) async {

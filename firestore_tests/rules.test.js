@@ -92,6 +92,15 @@ describe("users", () => {
     await assertFails(updateDoc(doc(as("alice"), "users/alice"), { email: "other@mail.com" }));
   });
 
+  test("a profile picture must be a Cloudinary https link", async () => {
+    const ok = "https://res.cloudinary.com/inazwvpv/image/upload/v1/yas-martix/users/a.png";
+    await assertSucceeds(updateDoc(doc(as("alice"), "users/alice"), { profilePicture: ok }));
+    await assertFails(updateDoc(doc(as("alice"), "users/alice"), { profilePicture: "https://evil.com/a.png" }));
+    await assertFails(updateDoc(doc(as("alice"), "users/alice"), { profilePicture: "http://res.cloudinary.com/x/image/upload/a.png" }));
+    await assertFails(updateDoc(doc(as("alice"), "users/alice"), { profilePicture: ok + "x".repeat(500) }));
+    await assertFails(updateDoc(doc(as("alice"), "users/boss"), { profilePicture: ok }));
+  });
+
   test("a user deletes only their own profile", async () => {
     await assertFails(deleteDoc(doc(as("alice"), "users/boss")));
     await assertSucceeds(deleteDoc(doc(as("alice"), "users/alice")));

@@ -30,7 +30,14 @@ service cloud.firestore {
       return isText(data.firstName, 50)
         && isText(data.lastName, 50)
         && isText(data.userName, 50)
-        && isText(data.phoneNumber, 20);
+        && isText(data.phoneNumber, 20)
+        && (!('profilePicture' in data) || validPicture(data.profilePicture));
+    }
+
+    // A profile picture is an https link to a Cloudinary upload.
+    function validPicture(url) {
+      return url is string && url.size() <= 500
+        && url.matches('^https://res[.]cloudinary[.]com/[a-z0-9_-]+/image/upload/.+');
     }
 
     function validAddress(data) {
@@ -67,7 +74,7 @@ service cloud.firestore {
       // Profile edits only: email, createdAt and role cannot change.
       allow update: if isOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['firstName', 'lastName', 'userName', 'phoneNumber'])
+             .hasOnly(['firstName', 'lastName', 'userName', 'phoneNumber', 'profilePicture'])
         && validProfile(request.resource.data);
 
       // Demo customers (ids "demo-...", isDemo) come from the admin's

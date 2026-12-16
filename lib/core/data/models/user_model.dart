@@ -13,7 +13,8 @@ class UserModel {
   final String email;
   final String phoneNumber;
 
-  /// A bundled asset path until profile photos are uploaded.
+  /// The uploaded profile picture (a Cloudinary link, `profilePicture`
+  /// in Firestore), or the bundled default.
   final String image;
 
   const UserModel({
@@ -54,8 +55,18 @@ class UserModel {
       userName: read("userName"),
       email: read("email"),
       phoneNumber: read("phoneNumber"),
+      image: isPictureUrl(read("profilePicture"))
+          ? read("profilePicture")
+          : YImageStrings.user,
     );
   }
+
+  /// Only https links to Cloudinary are shown (the rules check the same).
+  static bool isPictureUrl(String url) =>
+      url.length <= 500 &&
+      RegExp(
+        r"^https://res\.cloudinary\.com/[a-z0-9_-]+/image/upload/",
+      ).hasMatch(url);
 
   UserModel copyWith({
     String? id,
@@ -64,6 +75,7 @@ class UserModel {
     String? userName,
     String? email,
     String? phoneNumber,
+    String? image,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -72,7 +84,7 @@ class UserModel {
       userName: userName ?? this.userName,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      image: image,
+      image: image ?? this.image,
     );
   }
 }

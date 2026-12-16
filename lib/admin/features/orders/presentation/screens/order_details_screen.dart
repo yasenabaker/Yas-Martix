@@ -50,7 +50,12 @@ class OrderDetailsScreen extends StatelessWidget {
           if (state.order.status == OrderStatus.pending) _priceCheck(context),
           _items(context, state),
         ];
-        final side = [_customer(context), _payment(context, state)];
+        final side = [
+          _customer(context),
+          _contact(context),
+          _shipping(context, state),
+          _billing(context),
+        ];
         return PopScope(
           canPop: false,
           // The table gets the changed order back.
@@ -132,6 +137,30 @@ class OrderDetailsScreen extends StatelessWidget {
             context,
             "Total",
             Text(order.total.asPrice, style: textTheme.titleMedium),
+          ),
+          // As in the course, the payment method sits with the order.
+          _field(
+            context,
+            "Payment Method",
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 28,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: YAppColors.light,
+                    borderRadius: BorderRadius.circular(YSizes.borderRadiusSm),
+                  ),
+                  child: Image(
+                    image: AppImage.provider(order.paymentMethod.image),
+                  ),
+                ),
+                const SizedBox(width: YSizes.sm),
+                Text(order.paymentMethod.label, style: textTheme.bodyLarge),
+              ],
+            ),
           ),
           _field(
             context,
@@ -251,13 +280,33 @@ class OrderDetailsScreen extends StatelessWidget {
     ]);
   }
 
+  /// "Label  value" lines, as in the course's side cards.
+  Widget _line(BuildContext context, String label, String value) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: YSizes.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 90, child: Text(label, style: textTheme.labelLarge)),
+          Expanded(
+            child: Text(
+              value.isEmpty ? "-" : value,
+              style: textTheme.bodyLarge,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _customer(BuildContext context) {
-    final cubit = context.read<OrderDetailsCubit>();
-    final user = cubit.customer?.user;
-    final address = cubit.state.order.address;
+    final user = context.read<OrderDetailsCubit>().customer?.user;
     final textTheme = Theme.of(context).textTheme;
     return _card(context, "Customer", [
-      if (user != null) ...[
+      if (user == null)
+        Text("Customer account not found", style: textTheme.bodyMedium)
+      else
         Row(
           children: [
             CircleAvatar(
@@ -280,41 +329,43 @@ class OrderDetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: YSizes.spaceBtwItems),
-        if (user.phoneNumber.isNotEmpty)
-          Text("Phone: ${user.phoneNumber}", style: textTheme.bodyMedium),
-      ] else
-        Text("Customer account not found", style: textTheme.bodyMedium),
-      const SizedBox(height: YSizes.spaceBtwSections),
-      Text("Shipping Address", style: textTheme.titleMedium),
-      const SizedBox(height: YSizes.sm),
-      Text(address.name, style: textTheme.bodyLarge),
-      Text(address.phoneNumber, style: textTheme.bodyMedium),
-      Text(address.fullAddress, style: textTheme.bodyMedium),
     ]);
   }
 
-  Widget _payment(BuildContext context, OrderDetailsState state) {
-    final method = state.order.paymentMethod;
-    return _card(context, "Payment", [
-      Row(
-        children: [
-          Container(
-            width: 56,
-            height: 36,
-            padding: const EdgeInsets.all(YSizes.xs),
-            decoration: BoxDecoration(
-              color: YAppColors.light,
-              borderRadius: BorderRadius.circular(YSizes.borderRadiusMd),
-            ),
-            child: Image(image: AppImage.provider(method.image)),
-          ),
-          const SizedBox(width: YSizes.spaceBtwItems),
-          Text(method.label, style: Theme.of(context).textTheme.bodyLarge),
-        ],
+  /// Who to call about the order: the account, else the address.
+  Widget _contact(BuildContext context) {
+    final cubit = context.read<OrderDetailsCubit>();
+    final user = cubit.customer?.user;
+    final address = cubit.state.order.address;
+    return _card(context, "Contact Person", [
+      _line(context, "Name", user?.fullName ?? address.name),
+      _line(context, "Email", user?.email ?? ""),
+      _line(
+        context,
+        "Phone",
+        (user?.phoneNumber.isNotEmpty ?? false)
+            ? user!.phoneNumber
+            : address.phoneNumber,
       ),
     ]);
   }
+
+  Widget _shipping(BuildContext context, OrderDetailsState state) {
+    final a = state.order.address;
+    return _card(context, "Shipping Address", [
+      _line(context, "Name", a.name),
+      _line(context, "Phone", a.phoneNumber),
+      _line(context, "Address", a.fullAddress),
+    ]);
+  }
+
+  /// The app asks for one address; the bill goes to it too.
+  Widget _billing(BuildContext context) => _card(context, "Billing Address", [
+    Text(
+      "Same as the shipping address",
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+  ]);
 }
 
 class _ItemRow extends StatelessWidget {
