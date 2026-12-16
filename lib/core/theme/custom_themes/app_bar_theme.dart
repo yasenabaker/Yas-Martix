@@ -12,17 +12,27 @@ class YAppBarTheme {
     surfaceTintColor: YAppColors.transparent,
     iconTheme: const IconThemeData(color: YAppColors.black, size: 24.0),
     actionsIconTheme: const IconThemeData(color: YAppColors.black, size: 24.0),
-    titleTextStyle: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: YAppColors.black),
+    titleTextStyle: const TextStyle(
+      fontFamily: "Inter",
+      fontSize: 18.0,
+      fontWeight: FontWeight.w600,
+      color: YAppColors.black,
+    ),
   );
 
   static final AppBarTheme darkAppBarTheme = AppBarTheme(
-     elevation: 0,
+    elevation: 0,
     centerTitle: false,
     scrolledUnderElevation: 0,
     backgroundColor: YAppColors.transparent,
     surfaceTintColor: YAppColors.transparent,
     iconTheme: const IconThemeData(color: YAppColors.black, size: 24.0),
     actionsIconTheme: const IconThemeData(color: YAppColors.white, size: 24.0),
-    titleTextStyle: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600, color: YAppColors.white),
+    titleTextStyle: const TextStyle(
+      fontFamily: "Inter",
+      fontSize: 18.0,
+      fontWeight: FontWeight.w600,
+      color: YAppColors.white,
+    ),
   );
 }

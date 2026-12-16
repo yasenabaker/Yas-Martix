@@ -15,6 +15,7 @@ class YElvatedButtonTheme {
           side: const BorderSide(color: YAppColors.primary),
           padding: const EdgeInsets.symmetric(vertical: 18.0),
           textStyle: const TextStyle(
+            fontFamily: "Inter",
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
             color: YAppColors.white,
@@ -36,6 +37,7 @@ class YElvatedButtonTheme {
           side: const BorderSide(color: YAppColors.primary),
           padding: const EdgeInsets.symmetric(vertical: 18.0),
           textStyle: const TextStyle(
+            fontFamily: "Inter",
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
             color: YAppColors.white,

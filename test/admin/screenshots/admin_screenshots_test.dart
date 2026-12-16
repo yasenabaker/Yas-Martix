@@ -27,6 +27,15 @@ Future<void> _loadIconFonts() async {
       ).readAsBytes().then((b) => ByteData.view(b.buffer)),
     );
   await iconsax.load();
+  // Flutter's own icons (pagination arrows, chip ticks) from the SDK.
+  final sdk = Platform.environment["FLUTTER_ROOT"]!;
+  final material = FontLoader("MaterialIcons")
+    ..addFont(
+      File(
+        "$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf",
+      ).readAsBytes().then((b) => ByteData.view(b.buffer)),
+    );
+  await material.load();
 }
 
 void main() {

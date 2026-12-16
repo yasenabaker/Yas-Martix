@@ -165,13 +165,16 @@ class AdminListTable<T, C extends BaseListCubit<T>> extends StatelessWidget {
               ],
               const SizedBox(height: YSizes.spaceBtwItems),
               SizedBox(
-                height: 640,
+                // Heading + 10 rows of 64 + the page footer.
+                height: 56 + 10 * 64 + 64,
                 child: state.isLoading
                     ? const AdminLoader()
                     : PaginatedDataTable2(
                         rowsPerPage: 10,
                         availableRowsPerPage: const [10, 25, 50],
                         minWidth: minWidth,
+                        // Room around the thumbnails so rows don't touch.
+                        dataRowHeight: 64,
                         columnSpacing: YSizes.md,
                         horizontalMargin: YSizes.md,
                         wrapInCard: false,

@@ -125,9 +125,17 @@ class ProductsScreen extends StatelessWidget {
               Row(
                 children: [
                   if (brand != null && brand.image.isNotEmpty) ...[
-                    SizedBox(
-                      width: 28,
-                      height: 28,
+                    // Light tile: black logos stay visible in dark mode.
+                    Container(
+                      width: 32,
+                      height: 32,
+                      padding: const EdgeInsets.all(YSizes.xs),
+                      decoration: BoxDecoration(
+                        color: YAppColors.light,
+                        borderRadius: BorderRadius.circular(
+                          YSizes.borderRadiusSm,
+                        ),
+                      ),
                       child: Image(image: AppImage.provider(brand.image)),
                     ),
                     const SizedBox(width: YSizes.sm),

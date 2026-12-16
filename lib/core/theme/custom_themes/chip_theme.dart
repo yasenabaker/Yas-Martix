@@ -6,17 +6,17 @@ class YChipTheme {
 
   static final ChipThemeData lightChipTheme = ChipThemeData(
     disabledColor: YAppColors.grey,
-    labelStyle: const TextStyle(color: YAppColors.black),
+    labelStyle: const TextStyle(fontFamily: "Inter", color: YAppColors.black),
     selectedColor: YAppColors.primary,
     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-    checkmarkColor: YAppColors.white
+    checkmarkColor: YAppColors.white,
   );
 
   static final ChipThemeData darkChipTheme = ChipThemeData(
     disabledColor: YAppColors.grey,
-    labelStyle: const TextStyle(color: YAppColors.white),
+    labelStyle: const TextStyle(fontFamily: "Inter", color: YAppColors.white),
     selectedColor: YAppColors.primary,
     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
-    checkmarkColor: YAppColors.white
+    checkmarkColor: YAppColors.white,
   );
 }

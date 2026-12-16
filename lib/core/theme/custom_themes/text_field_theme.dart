@@ -10,16 +10,18 @@ class YTextFormFieldTheme {
         prefixIconColor: YAppColors.darkGrey,
         suffixIconColor: YAppColors.darkGrey,
 
-        labelStyle: const TextStyle().copyWith(
-          fontSize: 14.0,
-          color: YAppColors.black,
-        ),
-        hintStyle: const TextStyle().copyWith(
-          fontSize: 14.0,
-          color: YAppColors.black,
-        ),
-        errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
-        floatingLabelStyle: const TextStyle().copyWith(color: YAppColors.black),
+        labelStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontSize: 14.0, color: YAppColors.black),
+        hintStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontSize: 14.0, color: YAppColors.black),
+        errorStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontStyle: FontStyle.normal),
+        floatingLabelStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(color: YAppColors.black),
 
         border: const OutlineInputBorder().copyWith(
           borderRadius: BorderRadius.circular(16.0),
@@ -53,16 +55,18 @@ class YTextFormFieldTheme {
         prefixIconColor: YAppColors.darkGrey,
         suffixIconColor: YAppColors.darkGrey,
 
-        labelStyle: const TextStyle().copyWith(
-          fontSize: 14.0,
-          color: YAppColors.white,
-        ),
-        hintStyle: const TextStyle().copyWith(
-          fontSize: 14.0,
-          color: YAppColors.white,
-        ),
-        errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
-        floatingLabelStyle: const TextStyle().copyWith(color: YAppColors.white),
+        labelStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontSize: 14.0, color: YAppColors.white),
+        hintStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontSize: 14.0, color: YAppColors.white),
+        errorStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(fontStyle: FontStyle.normal),
+        floatingLabelStyle: const TextStyle(
+          fontFamily: "Inter",
+        ).copyWith(color: YAppColors.white),
 
         border: const OutlineInputBorder().copyWith(
           borderRadius: BorderRadius.circular(16.0),

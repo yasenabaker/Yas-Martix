@@ -81,6 +81,7 @@ and add one line to the index.
 | APP-30 | Dark theme: field labels invisible once a field has a value | Fixed |
 | APP-31 | Products: course design for variations, images and stock | Improved |
 | APP-32 | Admin radios / toggles in Flutter's default purple | Fixed (admin) |
+| APP-33 | Table rows touching; buttons and chips not in Inter | Fixed |
 
 ---
 
@@ -253,6 +254,12 @@ and add one line to the index.
 ### APP-32: Admin radios and toggles in Flutter's default purple
 - **Cause:** the shared theme sets no colour scheme, so Material widgets fall back to purple.
 - **Fix:** the admin panel sets the brand blue as its colour scheme. **Open:** the customer app has the same gap; to fix during polish (checked screen by screen).
+
+### APP-33: Table rows touching; buttons and chips not in the app's font
+- **Symptom (Tikno, products on mobile):** the product pictures touched each other. Buttons and chips showed only blocks in the review screenshots.
+- **Cause:** rows were 48 px for 48 px pictures. The button, chip, app-bar and field themes (from the course) set a `TextStyle` without a font, so they fell back to Roboto instead of Inter (a font the tests don't have, hence the blocks).
+- **Fix:** 64 px rows (table height grows to fit 10 rows), compact chips in the brands table, brand logos on a light tile (black logos were invisible in dark mode), `fontFamily: "Inter"` in those themes. The review screenshots also load Flutter's icon font now.
+- **Rule:** before sending screenshots, look at every page in light and dark at desktop and mobile, not just the new one.
 
 ### APP-29: "ONLINE STORE" looked like it started before the Y
 - **Symptom:** the O sat under the tip of the Y's top arm, so to the eye it started before the Y (the eye compares it with the part of the Y right above it).

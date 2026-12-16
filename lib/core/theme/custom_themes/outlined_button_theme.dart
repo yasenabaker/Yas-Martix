@@ -12,6 +12,7 @@ class YOutlinedButtonTheme {
           side: const BorderSide(color: YAppColors.grey),
           padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20),
           textStyle: const TextStyle(
+            fontFamily: "Inter",
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
             color: YAppColors.black,
@@ -30,6 +31,7 @@ class YOutlinedButtonTheme {
           side: const BorderSide(color: YAppColors.darkGrey),
           padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20),
           textStyle: const TextStyle(
+            fontFamily: "Inter",
             fontSize: 16.0,
             fontWeight: FontWeight.w600,
             color: YAppColors.white,

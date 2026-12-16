@@ -91,6 +91,8 @@ class BrandsScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(right: YSizes.xs),
                       child: Chip(
                         label: Text(name),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
