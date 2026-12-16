@@ -205,7 +205,7 @@ void main() {
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await settle(tester);
-      expect(find.text("This section is being built"), findsOneWidget);
+      expect(find.text("Search name, email or phone"), findsOneWidget);
       expect(find.text("Customers"), findsWidgets);
       await close(tester);
     });
