@@ -48,7 +48,7 @@ class AppDependencies {
     if (!await localStorage.isOnboardingSeen()) {
       return AppRoutes.onboardingScreens;
     }
-    final account = authRepository.currentUser;
+    final account = await authRepository.waitForSession();
     if (account == null) return AppRoutes.loginScreen;
     if (!account.emailVerified) return AppRoutes.verifyEmailScreen;
     return AppRoutes.navigationMenu;

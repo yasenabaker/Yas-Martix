@@ -5,7 +5,10 @@ import 'package:yas_martix/core/app/app_dependencies.dart';
 import 'package:yas_martix/core/data/models/address_model.dart';
 import 'package:yas_martix/core/data/models/order_model.dart';
 import 'package:yas_martix/core/data/models/user_model.dart';
+import 'package:yas_martix/admin/admin_dependencies.dart';
 import 'package:yas_martix/core/data/repositories/address/address_repository.dart';
+import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
+import 'package:yas_martix/core/data/repositories/shop_repository.dart';
 import 'package:yas_martix/core/data/repositories/order/order_repository.dart';
 import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
 import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
@@ -70,6 +73,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   AuthUser? get currentUser => _current == null ? null : _map(_current!);
+
+  @override
+  Future<AuthUser?> waitForSession() async => currentUser;
 
   @override
   Future<AuthUser> signUp({
@@ -278,6 +284,46 @@ class FakeOrderRepository implements OrderRepository {
   }
 }
 
+/// In-memory admin side of Firestore. [admins] holds admin uids.
+class FakeAdminRepository implements AdminRepository {
+  final Set<String> admins;
+  final List<OrderModel> orders;
+  final List<CustomerRecord> customers;
+  int productCount;
+  CatalogData? imported;
+  bool failImport = false;
+
+  FakeAdminRepository({
+    Set<String>? admins,
+    List<OrderModel>? orders,
+    List<CustomerRecord>? customers,
+    this.productCount = 0,
+  }) : admins = admins ?? {demoUser.id},
+       orders = orders ?? [],
+       customers = customers ?? [];
+
+  @override
+  Future<bool> isAdmin(String uid) async => admins.contains(uid);
+
+  @override
+  Future<List<OrderModel>> fetchAllOrders() async => [...orders];
+
+  @override
+  Future<List<CustomerRecord>> fetchCustomers() async => [...customers];
+
+  @override
+  Future<int> countProducts() async => productCount;
+
+  @override
+  Future<void> importCatalog(CatalogData catalog) async {
+    if (failImport) {
+      throw const AppException("You don't have permission to do this.");
+    }
+    imported = catalog;
+    productCount = catalog.products.length;
+  }
+}
+
 class FakeNetworkInfo implements NetworkInfo {
   bool connected;
   FakeNetworkInfo({this.connected = true});
@@ -308,5 +354,21 @@ AppDependencies testDependencies({
     shopRepository: FakeShopRepository(),
     networkInfo: network ?? FakeNetworkInfo(),
     localStorage: AppLocalStorage(),
+  );
+}
+
+/// The admin panel's services, in memory. The demo account is an admin.
+AdminDependencies adminTestDependencies({
+  FakeAuthRepository? auth,
+  FakeAdminRepository? admin,
+}) {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
+  return AdminDependencies(
+    authRepository: auth ?? FakeAuthRepository(),
+    userRepository: FakeUserRepository(),
+    adminRepository: admin ?? FakeAdminRepository(),
+    localStorage: AppLocalStorage(),
+    sampleCatalog: FakeShopRepository(),
   );
 }

@@ -1,0 +1,85 @@
+// Renders the admin panel to PNG files for review (not part of the
+// normal test run):
+//   ADMIN_SHOTS=1 flutter test test/admin/screenshots --update-goldens
+@Tags(["screenshots"])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yas_martix/admin/admin_app.dart';
+
+import '../../helpers/app_test_harness.dart';
+import '../../helpers/fake_backend.dart';
+import '../admin_screens_test.dart' show adminWithData;
+
+Future<void> _loadIconFonts() async {
+  final home = Platform.environment["HOME"]!;
+  final iconsax = FontLoader("packages/iconsax/iconsax")
+    ..addFont(
+      File(
+        "$home/.pub-cache/hosted/pub.dev/iconsax-0.0.8/lib/assets/fonts/iconsax.ttf",
+      ).readAsBytes().then((b) => ByteData.view(b.buffer)),
+    );
+  await iconsax.load();
+}
+
+void main() {
+  final enabled = Platform.environment.containsKey("ADMIN_SHOTS");
+
+  setUpAll(() async {
+    if (enabled) await _loadIconFonts();
+  });
+
+  const cases = {
+    "desktop": Size(1440, 900),
+    "tablet": Size(1024, 768),
+    "mobile": Size(390, 844),
+  };
+
+  for (final entry in cases.entries) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets("dashboard ${entry.key} ${mode.name}", skip: !enabled, (
+        tester,
+      ) async {
+        tester.view.physicalSize = entry.value * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(() => resetView(tester));
+        await tester.pumpWidget(
+          AdminApp(
+            dependencies: adminTestDependencies(
+              auth: FakeAuthRepository(signedIn: true),
+              admin: adminWithData(),
+            ),
+            themeMode: mode,
+          ),
+        );
+        await settle(tester);
+        await expectLater(
+          find.byType(AdminApp),
+          matchesGoldenFile("out/dashboard_${entry.key}_${mode.name}.png"),
+        );
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      });
+    }
+  }
+
+  testWidgets("login desktop light", skip: !enabled, (tester) async {
+    tester.view.physicalSize = const Size(1440, 900) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(() => resetView(tester));
+    await tester.pumpWidget(
+      AdminApp(dependencies: adminTestDependencies()),
+    );
+    await settle(tester);
+    await expectLater(
+      find.byType(AdminApp),
+      matchesGoldenFile("out/login_desktop_light.png"),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+}

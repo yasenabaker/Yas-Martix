@@ -1,0 +1,34 @@
+import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
+import 'package:yas_martix/core/data/repositories/authentication/auth_repository.dart';
+import 'package:yas_martix/core/data/repositories/local_shop_repository.dart';
+import 'package:yas_martix/core/data/repositories/shop_repository.dart';
+import 'package:yas_martix/core/data/repositories/user/user_repository.dart';
+import 'package:yas_martix/core/utils/local_storage/app_local_storage.dart';
+
+/// The admin panel's services, created once (tests pass fakes).
+/// It shares the models and repositories with the customer app.
+class AdminDependencies {
+  final AuthRepository authRepository;
+  final UserRepository userRepository;
+  final AdminRepository adminRepository;
+  final AppLocalStorage localStorage;
+
+  /// The bundled catalogue offered by "Import sample catalogue".
+  final ShopRepository sampleCatalog;
+
+  const AdminDependencies({
+    required this.authRepository,
+    required this.userRepository,
+    required this.adminRepository,
+    required this.localStorage,
+    required this.sampleCatalog,
+  });
+
+  factory AdminDependencies.firebase() => AdminDependencies(
+    authRepository: FirebaseAuthRepository(),
+    userRepository: FirestoreUserRepository(),
+    adminRepository: FirestoreAdminRepository(),
+    localStorage: AppLocalStorage(),
+    sampleCatalog: LocalShopRepository(),
+  );
+}

@@ -1,0 +1,283 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yas_martix/admin/admin_app.dart';
+import 'package:yas_martix/admin/admin_dependencies.dart';
+import 'package:yas_martix/admin/core/navigation/admin_routes.dart';
+import 'package:yas_martix/admin/features/dashboard/presentation/widgets/import_catalog_card.dart';
+import 'package:yas_martix/core/constants/enums.dart';
+import 'package:yas_martix/core/data/models/order_item_model.dart';
+import 'package:yas_martix/core/data/models/order_model.dart';
+import 'package:yas_martix/core/data/repositories/admin/admin_repository.dart';
+
+import '../helpers/app_test_harness.dart';
+import '../helpers/fake_backend.dart';
+
+/// Orders across this month and last month in every status.
+List<OrderModel> sampleOrders() {
+  final now = DateTime.now();
+  var n = 0;
+  OrderModel order(int daysAgo, double subtotal, OrderStatus status) =>
+      OrderModel(
+        id: "order${n++}xyz",
+        userId: "c${n % 3}",
+        items: [
+          OrderItemModel(
+            productId: "p$n",
+            title: "Product $n",
+            image: "a.png",
+            brandId: "b",
+            quantity: 1 + n % 3,
+            unitPrice: subtotal,
+          ),
+        ],
+        address: demoAddresses.first,
+        paymentMethod: PaymentMethod.visa,
+        subtotal: subtotal,
+        shippingFee: 10,
+        taxFee: 5,
+        status: status,
+        orderDate: now.subtract(Duration(days: daysAgo)),
+      );
+  return [
+    for (var i = 0; i < 24; i++)
+      order(i * 2, 50.0 + i * 37, OrderStatus.values[i % 5]),
+  ];
+}
+
+FakeAdminRepository adminWithData() => FakeAdminRepository(
+  orders: sampleOrders(),
+  productCount: 15,
+  customers: [
+    for (var i = 0; i < 5; i++)
+      CustomerRecord(
+        user: demoUser.copyWith(id: "c$i"),
+        registeredAt: DateTime.now().subtract(Duration(days: i * 9)),
+      ),
+  ],
+);
+
+Future<void> pumpAdmin(
+  WidgetTester tester, {
+  required AdminDependencies deps,
+  Size size = const Size(1440, 900),
+  ThemeMode themeMode = ThemeMode.light,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(() => resetView(tester));
+  await tester.pumpWidget(
+    AdminApp(key: UniqueKey(), dependencies: deps, themeMode: themeMode),
+  );
+  await settle(tester);
+}
+
+Future<void> close(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
+}
+
+Future<void> signIn(WidgetTester tester) async {
+  await tester.enterText(
+    find.widgetWithText(TextFormField, "E-Mail"),
+    demoEmail,
+  );
+  await tester.enterText(
+    find.widgetWithText(TextFormField, "Password"),
+    demoPassword,
+  );
+  await tester.tap(find.text("Sign In"));
+  await settle(tester);
+}
+
+void main() {
+  group("admin flows", () {
+    testWidgets("an admin signs in and lands on the dashboard", (tester) async {
+      await pumpAdmin(
+        tester,
+        deps: adminTestDependencies(admin: adminWithData()),
+      );
+      expect(find.text("Welcome Back"), findsOneWidget);
+
+      await signIn(tester);
+
+      expect(find.text("Dashboard"), findsWidgets);
+      expect(find.text("Sales total"), findsOneWidget);
+      expect(find.text("Recent Orders"), findsOneWidget);
+      expect(find.textContaining("NaN"), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets("a customer account stays on the login page", (tester) async {
+      final auth = FakeAuthRepository();
+      await pumpAdmin(
+        tester,
+        deps: adminTestDependencies(
+          auth: auth,
+          admin: FakeAdminRepository(admins: {}),
+        ),
+      );
+      await signIn(tester);
+
+      expect(
+        find.text("This account does not have admin access."),
+        findsOneWidget,
+      );
+      expect(find.text("Sales total"), findsNothing);
+      expect(auth.currentUser, isNull);
+      await close(tester);
+    });
+
+    testWidgets("an empty store offers the import, which fills it", (
+      tester,
+    ) async {
+      final admin = FakeAdminRepository();
+      await pumpAdmin(
+        tester,
+        deps: adminTestDependencies(
+          auth: FakeAuthRepository(signedIn: true),
+          admin: admin,
+        ),
+      );
+      expect(find.byType(ImportCatalogCard), findsOneWidget);
+
+      await tester.tap(find.text("Import sample catalogue"));
+      await settle(tester);
+
+      expect(admin.productCount, greaterThan(0));
+      expect(find.byType(ImportCatalogCard), findsNothing);
+      expect(find.text("Catalogue imported"), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets("sidebar opens a section; logout returns to login", (
+      tester,
+    ) async {
+      await pumpAdmin(
+        tester,
+        deps: adminTestDependencies(
+          auth: FakeAuthRepository(signedIn: true),
+          admin: adminWithData(),
+        ),
+      );
+      await tester.tap(find.text("Products"));
+      await settle(tester);
+      expect(find.text("Dashboard  /  "), findsNothing);
+      expect(find.text("Products"), findsWidgets);
+      expect(find.text("This section is being built"), findsOneWidget);
+
+      await tester.tap(find.text("Logout"));
+      await settle(tester);
+      expect(find.text("Welcome Back"), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets("page search opens the matching page", (tester) async {
+      await pumpAdmin(
+        tester,
+        deps: adminTestDependencies(
+          auth: FakeAuthRepository(signedIn: true),
+          admin: adminWithData(),
+        ),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, "Search pages..."),
+        "cust",
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+      expect(find.text("This section is being built"), findsOneWidget);
+      expect(find.text("Customers"), findsWidgets);
+      await close(tester);
+    });
+
+    testWidgets("below desktop the menu is a drawer", (tester) async {
+      await pumpAdmin(
+        tester,
+        size: const Size(390, 844),
+        deps: adminTestDependencies(
+          auth: FakeAuthRepository(signedIn: true),
+          admin: adminWithData(),
+        ),
+      );
+      expect(find.text("Brands"), findsNothing);
+      await tester.tap(find.byTooltip("Menu"));
+      await settle(tester);
+      await tester.tap(find.text("Brands"));
+      await settle(tester);
+      expect(find.text("This section is being built"), findsOneWidget);
+      await close(tester);
+    });
+  });
+
+  group("every admin page fits every screen", () {
+    const sizes = {
+      "android phone": Size(360, 690),
+      "iphone": Size(390, 844),
+      "tablet": Size(768, 1024),
+      "tablet landscape": Size(1024, 768),
+      "laptop": Size(1366, 768),
+      "desktop": Size(1440, 900),
+    };
+    final pages =
+        <String, (bool signedIn, FakeAdminRepository Function(), String?)>{
+          "login": (false, FakeAdminRepository.new, null),
+          "dashboard, empty store": (true, FakeAdminRepository.new, null),
+          "dashboard with orders": (true, adminWithData, null),
+          "section page": (true, adminWithData, AdminRoutes.orders),
+        };
+
+    for (final page in pages.entries) {
+      for (final size in sizes.entries) {
+        for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {
+          for (final textScale in [1.0, 1.3]) {
+            final name =
+                "${page.key} | ${size.key} | ${themeMode.name} | x$textScale";
+            testWidgets(name, (tester) async {
+              final errors = <String>[];
+              final previous = FlutterError.onError;
+              FlutterError.onError = (details) {
+                final first = details.exceptionAsString().split("\n").first;
+                final source = RegExp(
+                  r"lib/(\S+\.dart):(\d+)",
+                ).firstMatch(details.toString());
+                errors.add(
+                  "$first${source == null ? "" : " [${source.group(1)}:${source.group(2)}]"}",
+                );
+              };
+              tester.platformDispatcher.textScaleFactorTestValue = textScale;
+              try {
+                final (signedIn, admin, route) = page.value;
+                await pumpAdmin(
+                  tester,
+                  size: size.value,
+                  themeMode: themeMode,
+                  deps: adminTestDependencies(
+                    auth: FakeAuthRepository(signedIn: signedIn),
+                    admin: admin(),
+                  ),
+                );
+                if (route != null) {
+                  final navigator = tester.state<NavigatorState>(
+                    find.byType(Navigator).first,
+                  );
+                  navigator.pushReplacementNamed(route);
+                  await settle(tester);
+                }
+                // Scroll to the bottom so every section is laid out.
+                final scrollables = find.byType(Scrollable);
+                if (scrollables.evaluate().isNotEmpty) {
+                  await tester.drag(scrollables.first, const Offset(0, -3000));
+                  await settle(tester);
+                }
+              } finally {
+                await close(tester);
+                FlutterError.onError = previous;
+              }
+              expect(errors, isEmpty, reason: errors.join("\n"));
+            });
+          }
+        }
+      }
+    }
+  });
+}

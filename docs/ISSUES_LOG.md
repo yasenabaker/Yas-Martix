@@ -69,6 +69,8 @@ and add one line to the index.
 | SEC-05 | Order prices come from the phone (no server code on the free plan) | Mitigated |
 | SEC-06 | Console paste added the new rules beside the old ones | Fixed |
 | TOOL-06 | Flutter 3.50 marks `package:flutter/material.dart` deprecated | Open |
+| TOOL-07 | `data_table_2` 3.x is built on `material_ui`, the rest of the app is not | Pinned 2.x |
+| APP-24 | Admin logo nearly invisible: the logo file names were read backwards | Fixed |
 
 ---
 
@@ -198,6 +200,12 @@ and add one line to the index.
 - **Where:** `cart_item.dart`, `product_quantity_with_add_remove_button.dart`
 - **Verify:** responsive case "cart, large quantities" (every product at its full stock).
 - **Rule:** every `Row` that shows a number that can grow (price, quantity, count) needs a part that can shrink.
+### APP-24: Admin logo nearly invisible
+- **Symptom:** the sidebar logo on the light theme showed only a faint mark.
+- **Cause:** `darkAppLogo` is the logo *for dark backgrounds* (white letters); it was used on the white sidebar.
+- **Fix:** `dark ? darkAppLogo : lightAppLogo`, as the customer app's login already does; the extra "Yas-Martix" text next to it was removed because the logo already contains the name.
+- **Verify:** `ADMIN_SHOTS=1 flutter test test/admin/screenshots --update-goldens` and look at `test/admin/screenshots/out/`.
+- **Rule:** look at every new screen in both themes before committing.
 ---
 
 ## TOOL: Flutter / Dart tooling
@@ -292,6 +300,11 @@ The script is `tools/screenshots/take_screenshots.py`. The comments in it point 
 - **Symptom:** `flutter analyze` shows ~160 infos: "Use package:material_ui/material_ui.dart instead".
 - **Cause:** Flutter 3.50 (stable, Dec 2026) moves Material out of the framework into its own package.
 - **Fix:** planned as one separate migration commit for the whole app, so it does not mix with feature work. Errors and warnings stay at zero.
+
+### TOOL-07: `data_table_2` 3.x is built on `material_ui`
+- **Symptom:** `PaginatedDataTable2` would not accept the app's `DataTableSource` ("can't be assigned").
+- **Cause:** version 3 moved to the new `material_ui` package (see TOOL-06); its `DataTableSource`, `Theme` and `Material` are different classes from `flutter/material`'s, so mixing them would also lose the app's theme.
+- **Fix:** pinned `data_table_2: ^2.6.0` (2.8.0 uses `flutter/material`). Move to 3.x in the same commit as the TOOL-06 migration.
 
 ## TEST: tests
 

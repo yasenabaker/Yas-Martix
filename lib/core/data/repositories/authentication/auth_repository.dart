@@ -18,6 +18,10 @@ class AuthUser {
 abstract class AuthRepository {
   AuthUser? get currentUser;
 
+  /// Waits until Firebase has restored the saved session. On the web the
+  /// session loads asynchronously, so [currentUser] is null at first.
+  Future<AuthUser?> waitForSession();
+
   Future<AuthUser> signUp({required String email, required String password});
 
   Future<AuthUser> signIn({required String email, required String password});
@@ -69,6 +73,10 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   AuthUser? get currentUser => _map(_auth.currentUser);
+
+  @override
+  Future<AuthUser?> waitForSession() async =>
+      _map(await _auth.authStateChanges().first);
 
   @override
   Future<AuthUser> signUp({required String email, required String password}) =>
